@@ -100,3 +100,30 @@ The Android test APK carries the original pages separately.
 `VectorArtworkTest` compares their visible
 colors and opacity to the Android output and checks that the menu can be
 recreated. The release verifier includes this test in `--artwork`.
+
+### Full Android QA
+
+Build the local test APK and matching test runner as described in
+[the porting notes](PORTING_STATUS.md). Run each suite on its own on the
+selected emulator. The default suite checks menus, scores and saves.
+`--extended` covers the smaller combat effects, checkpoint launches,
+pause inputs and a save earned by completing Stage 1. It also drives
+the simulation one tick at a time, rendering a sample every 240 ticks
+and saving one frame per stage. The separate `--campaign-touch` run
+uses Android touch events in real time through the ending and Mission 2.
+
+```powershell
+$serial = "emulator-5556"
+foreach ($suite in "default", "artwork", "mobile", "audio", "extended", "campaign-touch") {
+    $options = @("--serial", $serial, "--evidence", "captures/qa/$suite")
+    if ($suite -ne "default") { $options += "--$suite" }
+    if ($suite -eq "campaign-touch") { $options += @("--seed", "1") }
+    python -B tools/verify_local_release.py @options
+    if ($LASTEXITCODE -ne 0) { throw "QA failed in $suite" }
+}
+```
+
+The verifier restores the original settings, scores and saves from private
+storage after each run. It leaves the locally signed universal APK installed
+after successful verification. Screenshots and decoded music are local test
+evidence and stay out of the release.

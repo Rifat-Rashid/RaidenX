@@ -156,8 +156,11 @@ def save_evidence(adb, evidence, screenshots):
 def preserve_preferences(adb, files):
     force_stop(adb)
     package_shell = [*adb, "shell", "run-as", PACKAGE]
-    backup_dir = run(package_shell, "mktemp", "-d", "cache/raidenx-checkpoint-XXXXXX").stdout.decode().strip()
-    if not re.fullmatch(r"cache/raidenx-checkpoint-[A-Za-z0-9]+", backup_dir):
+    # Android may evict cache entries while installing the bundle-derived APK.
+    # Use private persistent storage that is also excluded from Android backup.
+    run(package_shell, "mkdir", "-p", "no_backup")
+    backup_dir = run(package_shell, "mktemp", "-d", "no_backup/raidenx-checkpoint-XXXXXX").stdout.decode().strip()
+    if not re.fullmatch(r"no_backup/raidenx-checkpoint-[A-Za-z0-9]+", backup_dir):
         raise RuntimeError(f"Unexpected checkpoint backup path: {backup_dir!r}")
 
     backups = {}
@@ -194,27 +197,31 @@ def preserve_preferences(adb, files):
         run(package_shell, "rmdir", backup_dir)
 
 
+def check_restart(adb, *, natural):
+    """Exercise an installed debug or release APK inside the caller's preferences backup."""
+    if natural:
+        writer = run_case(adb, NATURAL_TEST, {"naturalCheckpointPhase": "write"},
+                          {"checkpointWriterPid": PID, "naturalCheckpointExpected": FINGERPRINT}, timeout=420)
+        reader_args = {**writer, "naturalCheckpointPhase": "read"}
+        test = NATURAL_TEST
+    else:
+        writer = run_case(adb, TEST, {"keepLifecycleSlot": "true"}, {"checkpointWriterPid": PID})
+        reader_args = writer
+        test = TEST
+    writer_pid = writer["checkpointWriterPid"]
+    force_stop(adb)
+    reader_pid = run_case(adb, test, reader_args, {"checkpointReaderPid": PID})["checkpointReaderPid"]
+    if reader_pid == writer_pid:
+        raise RuntimeError("Checkpoint loaded in the original Android process")
+    print(f"Checkpoint saved in PID {writer_pid} and loaded in PID {reader_pid} after force-stop.")
+
+
 def verify(adb, evidence=None, *, natural=False):
     files = (PREFS, SETTINGS) if natural else (PREFS,)
     with preserve_preferences(adb, files):
-        if natural:
-            writer = run_case(adb, NATURAL_TEST, {"naturalCheckpointPhase": "write"},
-                              {"checkpointWriterPid": PID, "naturalCheckpointExpected": FINGERPRINT}, timeout=420)
-            reader_args = {"naturalCheckpointPhase": "read", "checkpointWriterPid": writer["checkpointWriterPid"],
-                           "naturalCheckpointExpected": writer["naturalCheckpointExpected"]}
-            test, screenshots = NATURAL_TEST, NATURAL_SCREENSHOTS
-        else:
-            writer = run_case(adb, TEST, {"keepLifecycleSlot": "true"}, {"checkpointWriterPid": PID})
-            reader_args = {"checkpointWriterPid": writer["checkpointWriterPid"]}
-            test, screenshots = TEST, SCREENSHOTS
-        writer_pid = writer["checkpointWriterPid"]
-        force_stop(adb)
-        reader_pid = run_case(adb, test, reader_args, {"checkpointReaderPid": PID})["checkpointReaderPid"]
-        if reader_pid == writer_pid:
-            raise RuntimeError("Checkpoint loaded in the original Android process")
-        print(f"Checkpoint saved in PID {writer_pid} and loaded in PID {reader_pid} after force-stop.")
+        check_restart(adb, natural=natural)
         if evidence is not None:
-            save_evidence(adb, evidence, screenshots)
+            save_evidence(adb, evidence, NATURAL_SCREENSHOTS if natural else SCREENSHOTS)
 
 
 def verify_campaign(adb, evidence=None, *, touch=False, seed=None):

@@ -16,7 +16,8 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from verify_android_checkpoint_lifecycle import (
-    CAMPAIGN_END_SCREENSHOTS, CAMPAIGN_STAGES, PACKAGE, PID, PREFS, SCORES, SETTINGS, TEST as CHECKPOINT_TEST,
+    CAMPAIGN_END_SCREENSHOTS, CAMPAIGN_STAGES, NATURAL_SCREENSHOTS, check_restart,
+    PACKAGE, PID, PREFS, SCORES, SETTINGS, TEST as CHECKPOINT_TEST,
     force_stop, preserve_preferences, run, run_campaign, run_case, save_evidence,
 )
 
@@ -60,6 +61,33 @@ AUDIO_CASES = (
     "mutedStageMusicAdvancesAndOnlyPausesWithTheGame",
     "audioInterruptionPausesRunAndDoesNotAutoResumeOnGain",
     "bootsInPortraitAndAcceptsMovementFireBombAndCancellationTogether",
+)
+EXTENDED_CASES = (
+    "drawsBothTitleMuzzleGlowsAtTheAircraft",
+    "movesSponsorStarsWhileTheArtworkFrameIsHeld",
+    "rendersTheTitleAsteroidAtItsLiveAnchor",
+    "drawsTheAuthoredMildewForestFlyerDefeat",
+    "drawsVulcanSpreadAndTwinSparksAtTheirSourceTransforms",
+    "drawsTheRegisteredMildewForestTankHullAndMuzzleFlash",
+    "drawsTheMildewForestTankDefeatAndScrollsItsWreckAfterPause",
+    "drawsTheAuthoredSatelliteSmokeAndDestruction",
+    "drawsTheRedBombShakeAtTheSourceScale",
+    "drawsTheAuthoredShipBurstBeforeDebitingTheCredit",
+    "holdsVolumeArrowAndCancelsPauseVolumePreview",
+    "restartsThePauseGlintWhenTheOpeningKeyIsReleased",
+    "discardsPauseTouchesWhenTheKeyboardChangesPanels",
+    "mainMenuWaitsForBothOverlappingHardwareKeysToRelease",
+    "loadsBasaltCityThroughTheCheckpointMenu",
+    "drawsTheRockyHarbourFlyerDiveAndDefeat",
+    "loadsGoldenDesertThroughTheCheckpointMenu",
+    "loadsNuclearFactoryThroughTheCheckpointMenu",
+    "loadsAsteroidBeltThroughTheCheckpointMenu",
+    "loadsDreadBattleshipThroughTheCheckpointMenu",
+    "loadsRaidenHqAndRestoresTheMissionNumber",
+    "drawsTheAuthoredStageSevenAsteroidDefeat",
+    "showsBothFairyRescueClipsAndPausesTheirTimeline",
+    "showsResidualCombatOnTheHeldStageClearMenu",
+    "confirmsEndingOnKeyDownAndContinuesAfterBothKeysRelease",
 )
 MOBILE_CASES = (
     "transparentControlsFadeOnlyNearTheJet",
@@ -123,14 +151,20 @@ def install(adb, apk, *, test=False):
     print(f"Installed {apk.name} SHA-256 {digest}", flush=True)
 
 
-def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=False):
+def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=False, extended=False):
     for apk in (DEBUG, TEST, RELEASE):
         if not apk.is_file():
             raise FileNotFoundError(apk)
     runner = build_local_runner(adb)
     install(adb, DEBUG)
     install(adb, runner, test=True)
-    if audio:
+    if extended:
+        captures = [*NATURAL_SCREENSHOTS, "basalt-city.png", "golden-desert.png", "nuclear-factory.png",
+                    "asteroid-belt.png", "dread-battleship.png", "raiden-hq.png",
+                    "fairy-departure-paused-portrait.png", "fairy-return-paused-portrait.png",
+                    "stage-clear-live-shot-portrait.png"]
+        captures.extend(f"rendered-stage-{n}.png" for n in CAMPAIGN_STAGES)
+    elif audio:
         captures = ["main-menu-portrait.png", "controls-idle.png"]
     elif artwork:
         captures = [
@@ -189,6 +223,13 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
                     run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
             elif campaign:
                 run_campaign(adb, [], touch=True, seed=seed)
+            elif extended:
+                run_case(adb, f"{PACKAGE}.ExampleInstrumentedTest#useAppContext", {}, {})
+                run_case(adb, f"{PACKAGE}.PortraitGameplayTest#rendersAllEightStagesWithTickByTickPilotInput",
+                         {}, {}, timeout=420)
+                for case in EXTENDED_CASES:
+                    run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
+                check_restart(adb, natural=True)
             else:
                 for case in CASES:
                     run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
@@ -221,10 +262,11 @@ if __name__ == "__main__":
     mode.add_argument("--campaign-touch", action="store_true")
     mode.add_argument("--artwork", action="store_true", help="Test the lightweight package, menu, bosses and ending")
     mode.add_argument("--audio", action="store_true", help="Test playback and export decoded PCM with --evidence")
+    mode.add_argument("--extended", action="store_true", help="Check remaining scene details and an earned save after restart")
     mode.add_argument("--mobile", action="store_true", help="Test interruptions, input and same-key APK replacement")
     parser.add_argument("--seed", type=int)
     args = parser.parse_args()
     if args.seed is not None and (not args.campaign_touch or not -(2**63) <= args.seed < 2**63):
         parser.error("--seed requires --campaign-touch and a signed 64-bit integer")
     verify([args.adb, "-s", args.serial], args.evidence, args.campaign_touch, args.seed, args.mobile,
-           args.artwork, args.audio)
+           args.artwork, args.audio, args.extended)

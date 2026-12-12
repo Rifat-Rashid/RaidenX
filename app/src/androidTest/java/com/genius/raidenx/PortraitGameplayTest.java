@@ -3389,6 +3389,74 @@ public final class PortraitGameplayTest {
     }
 
     @Test
+    public void rendersAllEightStagesWithTickByTickPilotInput() throws Exception {
+        // Keep the full campaign reproducible on slow emulators. This checks game
+        // logic and the renderer. The live input test below exercises Android touch.
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().stage.width > 0);
+            var field = RaidenXGame.class.getDeclaredField("renderer");
+            field.setAccessible(true);
+            GameRenderer renderer = (GameRenderer) field.get(activity.game);
+            ViewportLayout layout = activity.game.viewport();
+            double top = layout.flightTop(), bottom = layout.flightBottom();
+            GameSimulation game = new GameSimulation(1);
+            game.setPortraitFlightBounds(top, bottom);
+            game.start(GameSimulation.Difficulty.EASY);
+            int lastScore = 0;
+            for (int stage = 1; stage <= 8; stage++) {
+                String label = "Stage " + stage;
+                for (int i = 0; i < 5000 && !game.controlsEnabled(); i++) game.tick(GameSimulation.Input.NONE);
+                assertTrue(label, game.controlsEnabled());
+                assertEquals(label, stage, game.stageNumber());
+                AndroidCampaignPilot pilot = new AndroidCampaignPilot(0, Math.ceil(top + 15), Math.floor(bottom - 15));
+                GameSimulation.Input input = GameSimulation.Input.NONE;
+                for (int i = 0; i < 25000 && game.phase() == GameSimulation.Phase.PLAYING; i++) {
+                    input = pilot.input(game, input, 1);
+                    game.tick(input);
+                    if (i % 240 == 0) {
+                        boolean capture = i == 480;
+                        onRenderThread(activity, () -> {
+                            renderFlyerFrame(renderer, game, (GameInput) Gdx.input.getInputProcessor());
+                            if (capture) saveCampaignFrame(activity, game.stageNumber());
+                            return null;
+                        });
+                    }
+                }
+                assertEquals(label, GameSimulation.Phase.STAGE_CLEAR, game.phase());
+                for (int i = 0; i < 3000 && !game.stageResultsReady(); i++) game.tick(GameSimulation.Input.NONE);
+                assertTrue(label, game.stageResultsReady());
+                assertTrue(label, game.score() > lastScore);
+                lastScore = game.score();
+                Bundle result = new Bundle();
+                result.putString("renderedStage", stage + ",score=" + lastScore);
+                instrumentation.sendStatus(0, result);
+                assertTrue(label, game.advanceStage());
+            }
+            assertEquals(GameSimulation.Phase.ENDING, game.phase());
+            for (int i = 0; i < 20000 && !game.endingContinueAvailable(); i++) game.tick(GameSimulation.Input.NONE);
+            assertTrue(game.endingContinueAvailable());
+            assertTrue(game.continueCampaign());
+            assertEquals(2, game.missionNumber());
+            assertEquals(1, game.stageNumber());
+            assertEquals(lastScore + 1_000_000, game.score());
+        } finally {
+            finish(activity);
+        }
+    }
+
+    private static void saveCampaignFrame(AndroidLauncher activity, int stage) {
+        Pixmap image = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(),
+                Gdx.graphics.getBackBufferHeight());
+        try {
+            File file = new File(activity.getCacheDir(), "rendered-stage-" + stage + ".png");
+            PixmapIO.writePNG(Gdx.files.absolute(file.getPath()), image, -1, true);
+        } finally {
+            image.dispose();
+        }
+    }
+
+    @Test
     public void playsCampaignThroughNormalAndroidControls() throws Exception {
         assumeTrue("Run the host campaign driver to retain and restore the emulator settings",
                 "true".equals(InstrumentationRegistry.getArguments().getString("naturalCampaign")));
