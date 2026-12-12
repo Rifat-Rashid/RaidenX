@@ -9,13 +9,12 @@ import json
 from pathlib import Path
 import shutil
 import struct
-import subprocess
 import tempfile
 from threading import Thread
 
 from PIL import Image
 
-from prepare_assets import checked_call, placement, tagged, tags, visual_definitions
+from prepare_assets import checked_call, export_effect, placement, tagged, tags, visual_definitions
 from prepare_start_screen import extend_galaxy, write_title_movie
 from reference_stage1 import QuietHandler, root_tags
 
@@ -158,9 +157,8 @@ def main():
         button_idle.crop((x, y, right, bottom)).save(assets / idle, optimize=True)
         button_active.crop((x, y, right, bottom)).save(assets / active, optimize=True)
     cue = "audio/game-over-cue.wav"
-    subprocess.run([str(options.ffmpeg), "-hide_banner", "-loglevel", "error", "-y", "-i",
-                    ROOT / "reverse_engineering/resources/sounds/1622.flv", "-c:a", "pcm_s16le", assets / cue],
-                   check=True)
+    export_effect(options.ffmpeg, ROOT / "reverse_engineering/resources/sounds/1622.flv",
+                  assets / cue, definitions, 1622)
     manifest = {
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "announcement_path": announcement, "announcement_dimmer_alpha": dimmer[3], "ranking_backdrop_path": backdrop,

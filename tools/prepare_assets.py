@@ -15,6 +15,7 @@ import shutil
 import struct
 import subprocess
 from tempfile import TemporaryDirectory
+import wave
 import zlib
 
 from PIL import Image, ImageChops, ImageFilter, ImageOps
@@ -115,10 +116,20 @@ WEAPON_PICTURES = {
        for frame in range(2, frames + 1)},
 }
 WEAPON_AUDIO = {
+    "laser-fire.wav": (1474, None),
     "nuclear-impact.wav": (1400, None), "homing-impact.wav": (46, None),
     "plasma-hit.wav": (1461, None), "plasma-discharge.wav": (1463, None),
     "bomb-blue-launch.wav": (1356, None), "bomb-blue-blast.wav": (1357, None),
     "bomb-purple-crackle.wav": (1360, None),
+}
+EFFECTS = {
+    "vulcan.wav": (1484, None), "projectile.wav": (42, None),
+    "bomb.wav": (1349, None), "bomb-blast.wav": (1350, None), "explosion.wav": (1350, None),
+    "fighter-hit.wav": (167, None), "tank-hit.wav": (147, None),
+    "item.wav": (1048, "itemget1"), "pause.wav": (1054, "pausesfx"), "confirm.wav": (1067, "back"),
+    "startup-enemy-shot.wav": (1058, "eneshot"), "ending-bonus.wav": (1747, None),
+    "boss1-charge.wav": (139, None),
+    **WEAPON_AUDIO,
 }
 
 
@@ -289,6 +300,43 @@ def checked_call(args):
                              errors="replace", check=False)
     if process.returncode:
         raise RuntimeError(process.stdout)
+
+
+def export_effect(ffmpeg, source, path, definitions, symbol):
+    """Decode a JPEXS sound at its native rate and keep only the SWF playback window."""
+    sound = next(body for kind, body in definitions
+                 if kind == 14 and struct.unpack_from("<H", body)[0] == symbol)
+    flags, samples = struct.unpack_from("<BI", sound, 2)
+    rate = {1: 11025, 2: 22050}[(flags >> 2) & 3]
+    channels = 1 + (flags & 1)
+    seek = 0
+    if flags >> 4 == 2:
+        seek, = struct.unpack_from("<h", sound, 7)
+        if seek < 0 or source.read_bytes() != sound[9:]:
+            raise ValueError(f"Unexpected MP3 payload or seek for sound {symbol}")
+    # Both plasma sprites specify an out point in 44.1 kHz units. Other effects
+    # use the full DefineSound interval, including script-linked bonus playback.
+    if symbol in (1461, 1463):
+        sprite = next(body for kind, body in definitions
+                      if kind == 39 and struct.unpack_from("<H", body)[0] == symbol + 1)
+        cue, = (body for kind, body in tags(sprite, 4)
+                if kind == 15 and struct.unpack_from("<H", body)[0] == symbol)
+        options, out_point = struct.unpack_from("<BI", cue, 2)
+        if options != 0x12:  # SyncNoMultiple | HasOutPoint
+            raise ValueError(f"Unexpected plasma sound options for {symbol}")
+        samples = min(samples, out_point * rate // 44100)
+    decoded = subprocess.check_output([str(ffmpeg), "-v", "error", "-i", str(source), "-vn",
+                                       "-f", "s16le", "-c:a", "pcm_s16le", "-"])
+    stride = channels * 2
+    pcm = decoded[seek * stride:(seek + samples) * stride]
+    if len(pcm) != samples * stride or not any(pcm):
+        raise ValueError(f"Missing audio in authored window for sound {symbol}")
+    with wave.open(str(path), "wb") as clip:
+        clip.setnchannels(channels)
+        clip.setsampwidth(2)
+        clip.setframerate(rate)
+        clip.writeframes(pcm)
+    return {"sample_rate": rate, "samples": samples, "seek_samples": seek}
 
 
 def half_rgb(source):
@@ -591,6 +639,7 @@ def weapon_index():
             "shots_by_level": [asset(f"laser-{level}") for level in range(1, 6)],
             "impact_frames": [asset(f"laser-impact-{frame}") for frame in range(1, 6)],
             "source_controller": 1384, "source_impact": 819, "impact_frame_rate": 60,
+            "fire_sound": "audio/laser-fire.wav", "fire_source_frame": 3,
             "impact_y_offset": -24, "impact_sound": "audio/projectile.wav",
         },
         "plasma": {
@@ -677,12 +726,7 @@ def main():
         "stage-5-takeoff.mp3": (1072, "takeoff"),
         "boss-2.mp3": (1051, "lvboss2"), "ending.mp3": (1071, "lv8"),
         "title.mp3": (1055, "intro1"), "menu.mp3": (1057, "intro2"),
-        "vulcan.wav": (1484, None), "projectile.wav": (42, None),
-        "bomb.wav": (1349, None), "bomb-blast.wav": (1350, None), "explosion.wav": (1350, None),
-        "fighter-hit.wav": (167, None), "tank-hit.wav": (147, None),
-        "item.wav": (1048, "itemget1"),
-        "pause.wav": (1054, "pausesfx"), "confirm.wav": (1067, "back"),
-        **WEAPON_AUDIO,
+        **EFFECTS,
     }
     manifest = {"source_sha256": SOURCE_DIGEST, "graphics": {}, "audio": {}}
     definitions = visual_definitions(swf)
@@ -731,12 +775,12 @@ def main():
             stem = f"{identifier}_{linkage}" if linkage else str(identifier)
             source = next(clip for clip in clips if clip.stem == stem)
             path = output / "audio" / name
+            entry = {"swf_sound": identifier, "linkage": linkage}
             if source.suffix == path.suffix == ".mp3":
                 shutil.copyfile(source, path)
             else:
-                checked_call([args.ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
-                              "-vn", "-c:a", "pcm_s16le", "-ar", "22050", str(path)])
-            manifest["audio"][f"audio/{name}"] = {"swf_sound": identifier, "linkage": linkage}
+                entry.update(export_effect(args.ffmpeg, source, path, definitions, identifier))
+            manifest["audio"][f"audio/{name}"] = entry
 
     manifest["screens"] = {"gfx/title.png": "Ruffle title capture", "gfx/menu.png": "Ruffle main menu capture"}
     manifest["portrait_menu"] = {"path": "gfx/menu-portrait.png", "size": [600, 1350],

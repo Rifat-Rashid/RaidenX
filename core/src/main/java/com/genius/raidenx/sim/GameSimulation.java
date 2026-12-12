@@ -24,6 +24,8 @@ public final class GameSimulation {
     private static final int RESPAWN_FLIGHT = 18;
     private static final int RESPAWN_INVULNERABILITY = 90;
     private static final int ENEMY_SHOT_LIMIT = 12;
+    // Sprites 1462 and 1464 both set syncNoMultiple with outPoint 2928 at 44.1 kHz.
+    private static final int PLASMA_SOUND_TICKS = (2928 * TICKS_PER_SECOND + 44100 - 1) / 44100;
     private static final int ASTEROID_DEFEAT_FRAME = 6;
     private static final int ASTEROID_BURST_FRAME = 7;
     private static final int ASTEROID_REMOVE_FRAME = 17;
@@ -35,6 +37,8 @@ public final class GameSimulation {
             .comparingInt((ProjectileContact hit) -> isPrimaryProjectile(hit.shot.type) ? 0 : 1)
             .thenComparingInt(hit -> hit.shot.vulcanLane).thenComparingInt(hit -> hit.shot.group);
     private static final int SATELLITE_DETECTOR_FRAME = 11;
+    private static final int[] BOSS1A_CHARGE_FRAMES = {21, 41, 81, 101, 181, 201, 281, 301, 450, 470};
+    private static final int[] BOSS1B_CHARGE_FRAMES = {21, 41, 81, 101, 243, 263, 343, 363, 443, 463, 545, 565};
     private static final int[] DESERT_BOSS_VOLLEY_ANGLES = {252, 72, 342, 162};
     private static final int FAIRY_DEPARTURE_LAST_FRAME = 72;
     private static final int FAIRY_RETURN_LAST_FRAME = 95;
@@ -68,6 +72,7 @@ public final class GameSimulation {
     private static final int ENDING_AUDIO_FRAMES = 1427;
     private static final int ENDING_POSTLUDE_FRAME = 1428;
     private static final int ENDING_BONUS_PLACEMENT = 410;
+    private static final int ENDING_BONUS_SOUND_FRAME = 140;
     private static final int ENDING_BONUS_AWARD_FRAME = 175;
     private static final int ENDING_BONUS_LAST_FRAME = 243;
 
@@ -340,15 +345,17 @@ public final class GameSimulation {
     }
 
     public enum Event {
-        LAUNCH, FIRE, VULCAN_HIT, VULCAN_BLAST, LASER_HIT, NUCLEAR_HIT, HOMING_HIT, PLASMA_ACTIVE, PLASMA_LOCK,
-        BOMB, ENEMY_FIRE, BASALT_SWARM, BASALT_SWARM_TRANSITION, BASALT_BURST, BASALT_ENEMY_SHOT,
+        LAUNCH, FIRE, VULCAN_HIT, VULCAN_BLAST, LASER_FIRE, LASER_HIT, NUCLEAR_HIT, HOMING_HIT,
+        PLASMA_ACTIVE, PLASMA_LOCK, PLASMA_HIT_SOUND,
+        BOMB, ENEMY_FIRE, ENEMY_VOLLEY, BOSS1_CHARGE, BOSS1_TURN, BOSS1_RETURN,
+        BASALT_SWARM, BASALT_SWARM_TRANSITION, BASALT_BURST, BASALT_ENEMY_SHOT,
         FACTORY_WARNING, FACTORY_TAKEOFF, FACTORY_AIR_LAUNCH, FACTORY_FINAL_TRANSITION, FACTORY_SHOT, FACTORY_FUEL,
         ASTEROID_ENGAGE, ASTEROID_BLAST, ASTEROID_SHOT,
         BATTLESHIP_DEPLOY, BATTLESHIP_BLAST, BATTLESHIP_SHOT,
         HQ_BLAST, HQ_TRANSITION, HQ_LARGE_BLAST, HQ_SHOT, HQ_SUPPORT_SHOT,
         ROCKY_OPENING_VOLLEY, ROCKY_ENEMY_SHOT, ENEMY_DESTROYED, PICKUP, SHIP_DESTROYED, SHIP_DEATH_CONTROL_CLOSED, RESPAWN,
         GAME_OVER, STAGE_CLEAR, RESULTS_REVEAL, RESULTS_ROW, RESULTS_COUNT, RESULTS_TRANSFER, RESULTS_READY,
-        ENDING_BONUS
+        ENDING_BONUS_SOUND, ENDING_BONUS
     }
 
     public static final class Input {
@@ -1048,6 +1055,8 @@ public final class GameSimulation {
     private int homingDelay;
     private int nextHomingGroup;
     private int plasmaTicks;
+    private int nextPlasmaDischargeTick;
+    private int nextPlasmaHitTick;
     private int plasmaAim;
     private int plasmaLevel;
     private double plasmaContactDamage;
@@ -1248,6 +1257,7 @@ public final class GameSimulation {
         boolean enteringFromTakeoff = stage == 6 && phase == Phase.TAKEOFF;
         stageNumber = stage;
         plasmaGlareAngle = 0;
+        nextPlasmaDischargeTick = nextPlasmaHitTick = 0;
         if (stage == 1) Arrays.fill(vulcanUpgradedLanes, 0);
         phase = stage == 1 ? Phase.LAUNCHING : Phase.PLAYING;
         stageTick = 0;
@@ -1410,6 +1420,7 @@ public final class GameSimulation {
         }
         if (endingFrame >= ENDING_BONUS_PLACEMENT && endingBonusFrame < ENDING_BONUS_LAST_FRAME) {
             endingBonusFrame++;
+            if (endingBonusFrame == ENDING_BONUS_SOUND_FRAME) emit(Event.ENDING_BONUS_SOUND, shipX, shipY);
             if (endingBonusFrame == ENDING_BONUS_AWARD_FRAME) {
                 score = (int) Math.min(Integer.MAX_VALUE, score + missionNumber * 1_000_000L);
                 emit(Event.ENDING_BONUS, shipX, shipY);
@@ -2419,6 +2430,8 @@ public final class GameSimulation {
             laserLevel = level;
             laserCursor = 0;
             laserVolleyTick = 0;
+            // Sprites 1475–1482 jump to frame 3, starting 1474 and the first lane together.
+            emit(Event.LASER_FIRE, shipX, shipY);
         }
         if (laserVolley[laserCursor].delayTicks() == laserVolleyTick) {
             launchShot(ProjectileType.LASER, laserVolley[laserCursor++], level, 0);
@@ -2632,8 +2645,19 @@ public final class GameSimulation {
             }
         }
         if ((plasmaTicks & 3) == 1) {
-            emit(Event.PLASMA_ACTIVE, shipX, shipY);
-            if (plasmaLocked) emit(Event.PLASMA_LOCK, plasmaTargets[0].x, plasmaTargets[0].y);
+            // Changing beam level restarts its four-frame controller, but neither sound restarts early.
+            if (stageTick >= nextPlasmaDischargeTick) {
+                emit(Event.PLASMA_ACTIVE, shipX, shipY);
+                nextPlasmaDischargeTick = stageTick + PLASMA_SOUND_TICKS;
+            }
+            if (plasmaLocked) {
+                Enemy first = plasmaTargets[0];
+                emit(Event.PLASMA_LOCK, first.x, first.y);
+                if (stageTick >= nextPlasmaHitTick) {
+                    emit(Event.PLASMA_HIT_SOUND, first.x, first.y);
+                    nextPlasmaHitTick = stageTick + PLASMA_SOUND_TICKS;
+                }
+            }
         }
     }
 
@@ -3067,6 +3091,10 @@ public final class GameSimulation {
         } else if (enemy.type == EnemyType.BOSS1B && enemy.hp <= difficulty.scale * 1250
                 && (enemy.frame >= 263 && enemy.frame < 282 || enemy.frame >= 463 && enemy.frame < 525)) {
             enemy.frame = 525;
+        } else if (enemy.type == EnemyType.BOSS1B && enemy.frame == 524) {
+            // Sprite 319 returns to the first turn cue unless the low-health trigger sent it to 525.
+            enemy.rotation = 0;
+            enemy.frame = 61;
         } else if (enemy.type == EnemyType.AIRSHIP && enemy.frame == 390 && enemy.repeatTicks++ < 3) {
             enemy.frame = 91;
         } else if (enemy.type == EnemyType.TANK4 && enemy.frame >= 167) {
@@ -3334,6 +3362,8 @@ public final class GameSimulation {
 
     private void updateEnemyFire(Enemy enemy, double previousY) {
         int frame = enemy.frame;
+        // One launch notification per actor. Only explicit bsound.start calls play eneshot (1058).
+        int before = projectiles.size() + enemyShotCasts.size();
         switch (enemy.type) {
             case FLY2:
                 if (frame == 6) shoot(enemy.x, enemy.y, aimedRotation(enemy.x, enemy.y));
@@ -3399,10 +3429,15 @@ public final class GameSimulation {
             case RTANK:
                 if (enemy.age > 0 && enemy.age % 121 == 0 && enemy.y < 256 && deathTicks == 0) {
                     shootRelative(enemy.x, enemy.y, 0, -10, enemy.rotation, 0, 565, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 }
                 break;
             case MTANK:
-                if (frame == 36) shootRelative(enemy.x, enemy.y, 0, -10, enemy.rotation, 0, 565, 0);
+            case PILLAR:
+                if (frame == 36) {
+                    shootRelative(enemy.x, enemy.y, 0, -10, enemy.rotation, 0, 565, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
+                }
                 break;
             case TRACTOR:
                 if (frame == 16) enemy.turn = aimedRotation(enemy.x, previousY);
@@ -3416,6 +3451,7 @@ public final class GameSimulation {
                     shoot(enemy.x + 12, enemy.y + 20, enemy.rotation);
                 } else if (frame == 91 || frame == 97 || frame == 103) {
                     shootRelative(enemy.x, enemy.y, 0, -12, enemy.rotation, 0, 565, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 }
                 break;
             case MOZ:
@@ -3443,6 +3479,7 @@ public final class GameSimulation {
                     fireFan(enemy, 3, 20, 220, 1);
                 } else if (frame == 32 || frame == 122 || frame == 212 || frame == 332 || frame == 452) {
                     fireFan(enemy, 2, 20, 565, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 }
                 break;
             case CANNON:
@@ -3453,21 +3490,21 @@ public final class GameSimulation {
                 break;
             case PLATFORM:
                 if (frame == 92 || frame == 97) fireFan(enemy, 2, 24, 220, 1);
-                if (frame == 102 || frame == 105) fireFan(enemy, 1, 0, 565, 0);
+                if (frame == 102 || frame == 105) {
+                    fireFan(enemy, 1, 0, 565, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
+                }
                 if (frame == 228) enemy.frame = 89;
-                break;
-            case PILLAR:
-                if (frame == 36) shootRelative(enemy.x, enemy.y, 0, -10, enemy.rotation, 0, 565, 0);
                 break;
             case BOSS4A:
                 if (frame >= 4 && ++enemy.attackTicks % 46 == 0) {
-                    shootEnemy(enemy.x - 40, enemy.y, 315, 220, 0, false);
-                    shootEnemy(enemy.x - 40, enemy.y, 225, 220, 0, false);
-                    shootEnemy(enemy.x + 40, enemy.y, 45, 220, 0, false);
-                    shootEnemy(enemy.x + 40, enemy.y, 135, 220, 0, false);
+                    shootEnemy(enemy.x - 40, enemy.y, 315, 220, 0);
+                    shootEnemy(enemy.x - 40, enemy.y, 225, 220, 0);
+                    shootEnemy(enemy.x + 40, enemy.y, 45, 220, 0);
+                    shootEnemy(enemy.x + 40, enemy.y, 135, 220, 0);
                     for (int dx = -20; dx <= 20; dx += 40) {
-                        shootEnemy(enemy.x + dx, enemy.y, 0, 220, 0, false);
-                        shootEnemy(enemy.x + dx, enemy.y, 180, 220, 0, false);
+                        shootEnemy(enemy.x + dx, enemy.y, 0, 220, 0);
+                        shootEnemy(enemy.x + dx, enemy.y, 180, 220, 0);
                     }
                 }
                 break;
@@ -3477,7 +3514,7 @@ public final class GameSimulation {
             case ENGINE:
                 if (frame >= 4 && ++enemy.attackTicks % 61 == 0) {
                     for (int angle = 0; angle < 360; angle += 90) {
-                        shootEnemy(enemy.x, enemy.y, angle, 220, 0, false);
+                        shootEnemy(enemy.x, enemy.y, angle, 220, 0);
                     }
                 }
                 break;
@@ -3506,7 +3543,10 @@ public final class GameSimulation {
             case ETANK:
                 // Sprite 851 plays continuously under the turret and signals each frame-169 pass.
                 if (enemy.age % 179 == 168) enemy.shootsOnEntry = true;
-                if (firesOn(frame, 12, 21, 3) && shipCanBeHit()) shootTwinGuns(enemy, 226, 0);
+                if (firesOn(frame, 12, 21, 3) && shipCanBeHit()) {
+                    shootTwinGuns(enemy, 226, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
+                }
                 break;
             case ASTEROID_BASE:
                 if (frame == 46 || frame == 53 || frame == 60) shoot(enemy.x, enemy.y, enemy.rotation);
@@ -3530,11 +3570,13 @@ public final class GameSimulation {
                         || enemy.age % 121 == 1 && enemy.age >= 122
                         || enemy.age % 121 == 3 && enemy.age >= 124)) {
                     shootRelative(enemy.x, enemy.y, 0, -24, enemy.rotation, 0, 226, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 }
                 break;
             case ROCKET:
                 if (enemy.age % 30 == 29) {
                     shootEnemy(enemy.x, enemy.y, aimedRotation(enemy.x, enemy.y), 226, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 }
                 break;
             case GLIDER:
@@ -3565,15 +3607,18 @@ public final class GameSimulation {
                     double direction = aimedRotation(enemy.x, enemy.y + 20);
                     shootEnemy(enemy.x + 10, enemy.y + 20, direction, 226, 0);
                     shootEnemy(enemy.x - 10, enemy.y + 20, direction, 226, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 } else if (firesOn(frame, 241, 250, 3)) {
                     double spread = 10 + 20 * ((frame - 241) / 3);
                     shootEnemy(enemy.x + 18, enemy.y + 20, 180 - spread, 226, 0);
                     shootEnemy(enemy.x - 18, enemy.y + 20, 180 + spread, 226, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 }
                 break;
             case SUBMTANK:
                 if (frame == 36 && enemy.originY < 256 && enemy.shootsOnEntry) {
                     shootEnemy(enemy.x, enemy.y, enemy.rotation, 226, 0);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 }
                 break;
             case SPACESHIP:
@@ -3582,6 +3627,7 @@ public final class GameSimulation {
             case SPACESHIP2:
                 if (scrolling && firesOn(frame, 61, 73, 3)) {
                     shootEnemy(enemy.x, enemy.y, aimedRotation(enemy.x, enemy.y), 230, 0.5);
+                    emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
                 }
                 break;
             case STANK:
@@ -3595,6 +3641,7 @@ public final class GameSimulation {
             default:
                 break;
         }
+        if (projectiles.size() + enemyShotCasts.size() > before) emit(Event.ENEMY_FIRE, enemy.x, enemy.y);
     }
 
     private static boolean firesOn(int frame, int first, int last, int interval) {
@@ -3617,7 +3664,6 @@ public final class GameSimulation {
     private void launchVehicleShot(double x, double y, double rotation) {
         EnemyShotCast cast = spawnEnemyShotCast(new EnemyShotCast.Launch(EnemyShotCast.STANDARD, x, y, rotation));
         cast.releaseAfterAdmission = true;
-        emit(Event.ENEMY_FIRE, cast.x, cast.y);
     }
 
     private void shootTwinGuns(Enemy enemy, int shot, double weight) {
@@ -3647,6 +3693,7 @@ public final class GameSimulation {
             for (int i = 0; i < size; i++) {
                 shootEnemy(enemy.x, enemy.y, enemy.turn + i * 10 - (size - 1) * 5, 226, 0);
             }
+            emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
         }
     }
 
@@ -3664,18 +3711,18 @@ public final class GameSimulation {
         double shotY = frame == 4 && enemy.attackTicks == 0 ? previousY : enemy.y;
         enemy.attackTicks++;
         int left = DESERT_BOSS_VOLLEY_ANGLES[((frame - 4) / 6) % DESERT_BOSS_VOLLEY_ANGLES.length];
-        for (int index = 0; index < 4; index++) shootEnemy(enemy.x, shotY, left + index * 12, 589, 0.5, false);
+        for (int index = 0; index < 4; index++) shootEnemy(enemy.x, shotY, left + index * 12, 589, 0.5);
         if (frame == 4 || frame == 46) {
             shootDesertBossTriplet(enemy.x - 16, shotY, enemy.turn);
             shootDesertBossTriplet(enemy.x + 16, shotY, enemy.desertRightGunAngle);
         }
-        emit(Event.ENEMY_FIRE, enemy.x, enemy.y);
+        emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
     }
 
     private void shootDesertBossTriplet(double x, double y, double heading) {
-        shootEnemy(x, y, heading - 20, 220, 0, false);
-        shootEnemy(x, y, heading + 20, 220, 0, false);
-        shootEnemy(x, y, heading, 220, 0, false);
+        shootEnemy(x, y, heading - 20, 220, 0);
+        shootEnemy(x, y, heading + 20, 220, 0);
+        shootEnemy(x, y, heading, 220, 0);
     }
 
     private void aimDesertBossGuns(Enemy enemy) {
@@ -3693,8 +3740,14 @@ public final class GameSimulation {
         if (early || first || second) {
             shootRelative(enemy.x, enemy.y, -8, -8, enemy.rotation, 10, 565, 0);
             shootRelative(enemy.x, enemy.y, 8, -8, enemy.rotation, -10, 565, 0);
+            emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
         } else if (frame >= 268 && frame <= 276) {
             shootRelative(enemy.x, enemy.y, 0, -8, enemy.rotation, (frame - 272) * 10, 565, 0);
+        }
+        // Sprite 584 has a second action on even frames 268–274.
+        if (firesOn(frame, 268, 276, 2)) emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
+        if (enemy.type == EnemyType.TURRET2 && (frame == 266 || frame >= 268 && frame <= 275)) {
+            emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
         }
     }
 
@@ -4186,6 +4239,12 @@ public final class GameSimulation {
     private void updateBossFire(Enemy enemy) {
         int frame = enemy.frame;
         boolean firstBoss = enemy.type == EnemyType.BOSS1A;
+        // StartSound tags on the two independent timelines (142 and 319).
+        if (Arrays.binarySearch(firstBoss ? BOSS1A_CHARGE_FRAMES : BOSS1B_CHARGE_FRAMES, frame) >= 0) {
+            emit(Event.BOSS1_CHARGE, enemy.x, enemy.y);
+        }
+        if (firstBoss ? frame == 261 : frame == 61 || frame == 525) emit(Event.BOSS1_TURN, enemy.x, enemy.y);
+        if (frame == (firstBoss ? 442 : 223)) emit(Event.BOSS1_RETURN, enemy.x, enemy.y);
         if (firstBoss) {
             updateBossAim(enemy, 261, 321, 442, 500);
             if (frame >= 31 && frame <= 181 && (frame - 31) % 30 == 0) {
@@ -4211,6 +4270,7 @@ public final class GameSimulation {
         } else if (offset >= 16 && offset <= 40 && (offset - 16) % 6 == 0) {
             shootRelative(enemy.x, enemy.y, -7, 0, enemy.rotation, 0, 230, 0.5);
             shootRelative(enemy.x, enemy.y, 7, 0, enemy.rotation, 0, 230, 0.5);
+            emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y);
         }
     }
 
@@ -4230,6 +4290,7 @@ public final class GameSimulation {
         shootRelative(enemy.x, enemy.y + 20, -10, 0, direction, 225, 226, 0);
         shootRelative(enemy.x, enemy.y + 20, -10, 0, direction, 270, 226, 0);
         shootRelative(enemy.x, enemy.y + 20, 10, 0, direction, 90, 226, 0);
+        emit(Event.ENEMY_VOLLEY, enemy.x, enemy.y + 20);
     }
 
     private void shootTank(Enemy enemy, double rotation) {
@@ -4266,14 +4327,9 @@ public final class GameSimulation {
     }
 
     void shootEnemy(double x, double y, double rotation, int symbolId, double weight) {
-        shootEnemy(x, y, rotation, symbolId, weight, true);
-    }
-
-    private void shootEnemy(double x, double y, double rotation, int symbolId, double weight, boolean audible) {
         int cap = weight == 0.5 ? 16 : ENEMY_SHOT_LIMIT;
         if (weight > 0 && projectileWeight(ProjectileType.ENEMY) >= cap) return;
         addEnemyProjectile(x, y, rotation, symbolId, weight);
-        if (audible) emit(Event.ENEMY_FIRE, x, y);
     }
 
     private Projectile addEnemyProjectile(double x, double y, double rotation, int symbolId, double weight) {

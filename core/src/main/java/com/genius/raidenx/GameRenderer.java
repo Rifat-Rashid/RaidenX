@@ -1704,11 +1704,26 @@ final class GameRenderer implements Disposable {
                 case FIRE:
                     play(assets.fireSound, volume);
                     break;
+                case LASER_FIRE:
+                    play(assets.laserFireSound, volume);
+                    break;
+                case ENDING_BONUS_SOUND:
+                    play(assets.endingBonusSound, volume);
+                    break;
                 case BOMB:
                     play(weapons.sound(weapons.bomb(GameSimulation.BombType.values()[position.level()]).launchSound), volume);
                     break;
-                case ENEMY_FIRE:
-                    play(assets.enemyFireSound, volume);
+                case ENEMY_VOLLEY:
+                    play(assets.startupEnemyShot, volume); // Shared eneshot (1058)
+                    break;
+                case BOSS1_CHARGE:
+                    play(assets.boss1Charge, volume);
+                    break;
+                case BOSS1_TURN:
+                    play(assets.boss1Turn, volume);
+                    break;
+                case BOSS1_RETURN:
+                    play(assets.boss1Return, volume);
                     break;
                 case BASALT_SWARM:
                     play(assets.basaltCity().swarmCue, volume);
@@ -1780,15 +1795,18 @@ final class GameRenderer implements Disposable {
                 case PICKUP:
                     playPickupCue(weapons, position, volume);
                     break;
+                case PLASMA_LOCK:
+                    impacts.add(new WeaponImpact(position));
+                    break;
                 case VULCAN_BLAST:
                 case LASER_HIT:
                 case HOMING_HIT:
-                case PLASMA_LOCK:
                     impacts.add(new WeaponImpact(position));
                     play(weapons.impactSound(position.event()), volume);
                     break;
                 case NUCLEAR_HIT:
                 case PLASMA_ACTIVE:
+                case PLASMA_HIT_SOUND:
                     play(weapons.impactSound(position.event()), volume);
                     break;
                 case SHIP_DESTROYED:

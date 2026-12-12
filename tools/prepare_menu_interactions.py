@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 
-from prepare_assets import PROJECT, checked_call, rectangle, tagged, visual_definitions
+from prepare_assets import PROJECT, checked_call, export_effect, rectangle, tagged, visual_definitions
 from prepare_start_screen import TITLE_UI_DEPTHS, export_static_layer
 from prepare_startup_intro import title_credit_for_ffdec
 from reference_stage1 import root_tags
@@ -96,7 +96,7 @@ def button_atlas(source, definitions, ffdec, scratch, assets, name, button):
             "pixel_rect": [left, top, width, height]}
 
 
-def export_audio(source, ffdec, ffmpeg, scratch, assets):
+def export_audio(source, ffdec, ffmpeg, scratch, assets, definitions):
     exported = scratch / "menu-sounds"
     symbols = ",".join(map(str, SOUNDS.values()))
     checked_call(ffdec + ["-selectid", symbols, "-export", "sound", str(exported), str(source)])
@@ -104,8 +104,7 @@ def export_audio(source, ffdec, ffmpeg, scratch, assets):
     for name, symbol in SOUNDS.items():
         path = f"audio/menu-{name}.wav"
         match, = (file for file in exported.iterdir() if file.stem.split("_", 1)[0] == str(symbol))
-        checked_call([str(ffmpeg), "-hide_banner", "-loglevel", "error", "-y",
-                      "-i", str(match), "-c:a", "pcm_s16le", str(assets / path)])
+        export_effect(ffmpeg, match, assets / path, definitions, symbol)
         data[name] = {"path": path, "source_symbol": symbol}
     return data
 
@@ -128,7 +127,7 @@ def main():
         export_static_layer(ffdec, scratch, source, title, "title-ui", TITLE_UI_DEPTHS, 0).save(
             assets / "gfx/start-screen-foreground.png", optimize=True)
         export_foreground(ffdec, definitions, root_placements(source.read_bytes()), scratch, assets)
-        audio = export_audio(source, ffdec, args.ffmpeg, scratch, assets)
+        audio = export_audio(source, ffdec, args.ffmpeg, scratch, assets, definitions)
     data = {"start": start, "portal": portal, "audio": audio}
     (assets / "menu-interaction-manifest.json").write_text(json.dumps(data, separators=(",", ":")) + "\n",
                                                           encoding="utf-8")

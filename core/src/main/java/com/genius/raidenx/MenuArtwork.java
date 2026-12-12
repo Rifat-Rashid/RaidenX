@@ -43,6 +43,14 @@ final class MenuArtwork implements Disposable {
         reprise = new AudioRange(manifest.require("return_audio"));
     }
 
+    float mainStartSeconds() {
+        return reprise.duration;
+    }
+
+    int cycleFrameAt(float seconds) {
+        return seconds < reprise.duration ? frameAt(seconds, true) : frameAt(seconds - reprise.duration, false);
+    }
+
     int frameAt(float seconds, boolean isReprise) {
         AudioRange range = isReprise ? reprise : main;
         int offset = (int) (seconds / range.duration * range.frameCount);

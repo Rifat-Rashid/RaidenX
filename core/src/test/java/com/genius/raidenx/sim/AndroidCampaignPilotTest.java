@@ -11,6 +11,53 @@ import org.junit.Test;
 public final class AndroidCampaignPilotTest {
     private static final int DECISION_TICKS = 2;
 
+    @Test public void portraitNormalCampaign() {
+        playPortraitCampaign(GameSimulation.Difficulty.NORMAL);
+    }
+
+    @Test public void portraitHardCampaign() {
+        playPortraitCampaign(GameSimulation.Difficulty.HARD);
+    }
+
+    private static void playPortraitCampaign(GameSimulation.Difficulty difficulty) {
+        GameSimulation game = new GameSimulation(1);
+        double top = -116, bottom = top + 2400 / 3.6;
+        game.setPortraitFlightBounds(top, bottom);
+        game.start(difficulty);
+        int score = 0;
+        boolean upgraded = false;
+        boolean enteredExtension = false;
+        for (int stage = 1; stage <= 8; stage++) {
+            String label = difficulty + " stage " + stage;
+            assertTrue(label, waitWithoutInput(game, game::controlsEnabled, 5_000));
+            assertEquals(label, stage, game.stageNumber());
+            assertEquals(label, difficulty, game.difficulty());
+            AndroidCampaignPilot pilot = new AndroidCampaignPilot(0, Math.ceil(top + 15), Math.floor(bottom - 15));
+            GameSimulation.Input applied = GameSimulation.Input.NONE;
+            for (int i = 0; i < 25_000 && game.phase() == GameSimulation.Phase.PLAYING; i++) {
+                applied = pilot.input(game, applied, 1);
+                game.tick(applied);
+                if (game.shipY() > GameSimulation.HEIGHT && game.controlsEnabled()) enteredExtension = true;
+                if (game.weaponSnapshot().primaryLevel() > 1 && game.weaponSnapshot().secondaryLevel() > 0) {
+                    upgraded = true;
+                }
+            }
+            assertEquals(label, GameSimulation.Phase.STAGE_CLEAR, game.phase());
+            assertTrue(label, waitWithoutInput(game, game::stageResultsReady, 3_000));
+            assertTrue(label, game.score() > score);
+            score = game.score();
+            assertTrue(label, game.advanceStage());
+        }
+        assertTrue(enteredExtension);
+        assertTrue(upgraded);
+        assertEquals(GameSimulation.Phase.ENDING, game.phase());
+        assertTrue(waitWithoutInput(game, game::endingContinueAvailable, 20_000));
+        assertTrue(game.continueCampaign());
+        assertEquals(2, game.missionNumber());
+        assertEquals(1, game.stageNumber());
+        assertEquals(score + 1_000_000, game.score());
+    }
+
     @Test
     public void clearsConsecutiveStagesAndContinuesAfterDelayedKeyDelivery() {
         for (int seed : new int[] {1, 12}) {

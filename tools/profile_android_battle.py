@@ -112,6 +112,8 @@ def main():
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--serial", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--local-release", action="store_true",
+                        help="Profile the locally signed bundle-derived APK with its separate test runner")
     parser.add_argument("--size", action="append", default=[],
                         help="Add a temporary display size after the native-size run, in WxH form")
     args = parser.parse_args()
@@ -120,10 +122,19 @@ def main():
 
     adb = [args.adb, "-s", args.serial]
     args.output.mkdir(parents=True, exist_ok=True)
-    for apk in (DEBUG_APK, TEST_APK):
-        print(command(adb, "install", "-r", str(apk)), flush=True)
+    if args.local_release:
+        from verify_local_release import RELEASE, build_local_runner, install
+        packages = RELEASE, build_local_runner(adb)
+        install(adb, packages[0])
+        install(adb, packages[1], test=True)
+    else:
+        packages = DEBUG_APK, TEST_APK
+        for apk in packages:
+            print(command(adb, "install", "-r", str(apk)), flush=True)
     digests = [f"{apk.relative_to(ROOT)} SHA-256 {sha256(apk.read_bytes()).hexdigest()}"
-               for apk in (DEBUG_APK, TEST_APK)]
+               for apk in packages]
+    for prop in ("ro.product.model", "ro.product.cpu.abi", "ro.build.version.sdk", "ro.kernel.qemu"):
+        digests.append(f"{prop}={command(adb, 'shell', 'getprop', prop)}")
     (args.output / "build.txt").write_text("\n".join(digests) + "\n", encoding="utf-8")
     previous = re.search(r"Override size: (\d+x\d+)", command(adb, "shell", "wm", "size"))
     try:

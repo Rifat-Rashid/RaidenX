@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 
-from prepare_assets import PROJECT, checked_call, tags, tagged, visual_definitions
+from prepare_assets import PROJECT, checked_call, export_effect, tags, tagged, visual_definitions
 from prepare_menu_interactions import draw_button, root_placements
 
 
@@ -108,8 +108,7 @@ def main():
         checked_call(ffdec + ["-selectid", "1292", "-export", "sound", str(exported), str(source)])
         sound, = exported.glob("1292*")
         cue = "audio/menu-launch.wav"
-        checked_call([str(options.ffmpeg), "-hide_banner", "-loglevel", "error", "-y", "-i", str(sound),
-                      "-c:a", "pcm_s16le", str(assets / cue)])
+        export_effect(options.ffmpeg, sound, assets / cue, definitions, 1292)
         manifest["cue"] = {"path": cue, "source_symbol": 1292}
     (assets / "menu-launch-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print("Exported original launch-confirmation sparks, mosaic and cue.")

@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
@@ -39,6 +40,7 @@ import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.backends.android.AndroidGraphics;
+import com.badlogic.gdx.backends.android.AndroidMusic;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
@@ -58,7 +60,7 @@ import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -1132,6 +1134,108 @@ public final class PortraitGameplayTest {
             target.end();
             target.dispose();
             for (Pixmap frame : frames) if (frame != null) frame.dispose();
+        }
+    }
+
+    @Test
+    public void preloadsEffectsAndLoopsAtOriginalMusicBoundaries() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.TITLE);
+            GameAudio bank = onRenderThread(activity, () -> (GameAudio) Gdx.audio);
+            String[] names = activity.getAssets().list("audio");
+            assertNotNull(names);
+            for (String name : names) {
+                if (!name.endsWith(".wav")) continue;
+                onRenderThread(activity, () -> {
+                    Sound effect = bank.newSound(Gdx.files.internal("audio/" + name));
+                    long id = effect.play(0f);
+                    assertTrue("First playback failed for " + name, id > 0);
+                    effect.stop(id);
+                    return null;
+                });
+            }
+            assertEquals(0, bank.failures.get());
+            var field = RaidenXGame.class.getDeclaredField("currentMusic");
+            field.setAccessible(true);
+            Music title = (Music) field.get(activity.game);
+            assertTrue(title.isLooping());
+            waitFor(activity, () -> title.getPosition() > 2.5f, 5_000);
+            waitFor(activity, () -> title.getPosition() < 0.5f, 2_000);
+            assertTrue(title.isPlaying());
+            onRenderThread(activity, () -> {
+                activity.game.activate(RaidenXGame.Action.START);
+                return null;
+            });
+            waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.STARTUP
+                    && !title.isPlaying(), 5_000);
+            Music intro = null;
+            long deadline = SystemClock.uptimeMillis() + 8_000;
+            while (intro == null && SystemClock.uptimeMillis() < deadline) {
+                SystemClock.sleep(50);
+                intro = (Music) field.get(activity.game);
+            }
+            assertNotNull(intro);
+            waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.MENU, 16_000);
+            Music menu = (Music) field.get(activity.game);
+            assertNotSame(title, menu);
+            assertSame("Intro and main menu should share one continuous player", intro, menu);
+            assertTrue(menu.isLooping());
+            waitFor(activity, () -> menu.isPlaying() && menu.getPosition() > 7.18f
+                    && activity.game.menuSourceFrame() < 100);
+            onRenderThread(activity, () -> {
+                menu.setPosition(76.5f);
+                return null;
+            });
+            waitFor(activity, () -> menu.getPosition() > 75f);
+            waitFor(activity, () -> menu.getPosition() < 1f && activity.game.menuSourceFrame() >= 2115, 4_000);
+            assertEquals(0, bank.failures.get());
+        } finally {
+            finish(activity);
+        }
+    }
+
+    @Test
+    public void everyAndroidStreamCanReachItsLoopOrCompletion() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.TITLE);
+            String[] streams = activity.getAssets().list("music");
+            assertNotNull(streams);
+            assertEquals(16, streams.length);
+            for (String name : streams) {
+                boolean loop = !name.endsWith("-intro.flac") && !name.equals("stage-1-boss.flac")
+                        && !name.equals("ending.flac") && !name.equals("stage-5-takeoff.flac");
+                CountDownLatch completed = new CountDownLatch(1);
+                AndroidMusic track = onRenderThread(activity, () ->
+                        (AndroidMusic) Gdx.audio.newMusic(Gdx.files.internal("music/" + name)));
+                try {
+                    float end = onRenderThread(activity, () -> {
+                        float seconds = track.getDuration();
+                        assertTrue("Missing duration for " + name, seconds > 2f);
+                        track.setVolume(0);
+                        track.setLooping(loop);
+                        if (!loop) track.setOnCompletionListener(ignored -> completed.countDown());
+                        track.setPosition(seconds - 1f);
+                        track.play();
+                        return seconds;
+                    });
+                    waitFor(activity, () -> track.getPosition() > end - 1.5f, 4_000);
+                    if (loop) {
+                        waitFor(activity, () -> track.isPlaying() && track.getPosition() < 1f, 4_000);
+                        // Android 6 can post a completion event even while the next iteration plays.
+                        waitFor(activity, () -> track.isPlaying() && track.getPosition() > 0.25f, 2_000);
+                    } else {
+                        assertTrue(name, completed.await(4, TimeUnit.SECONDS));
+                    }
+                } catch (AssertionError failure) {
+                    throw new AssertionError("Playback failed for " + name, failure);
+                } finally {
+                    onRenderThread(activity, () -> { track.dispose(); return null; });
+                }
+            }
+        } finally {
+            finish(activity);
         }
     }
 
@@ -2769,7 +2873,8 @@ public final class PortraitGameplayTest {
             scenario.onActivity(stopped -> stoppedTick[0] = stopped.game.session().stageTick());
             SystemClock.sleep(1100);
             scenario.moveToState(Lifecycle.State.RESUMED);
-            waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.PAUSED);
+            waitFor(activity, () -> activity.hasWindowFocus()
+                    && activity.game.screen() == RaidenXGame.Screen.PAUSED);
             assertEquals(stoppedTick[0], (int) onRenderThread(activity, activity.game.session()::stageTick));
             assertFalse(onRenderThread(activity, () -> ((GameInput) Gdx.input.getInputProcessor()).isFiring()));
 
@@ -3003,12 +3108,16 @@ public final class PortraitGameplayTest {
     }
 
     private void playCampaignStage(AndroidLauncher activity, int stage) throws Exception {
-        AndroidCampaignPilot pilot = new AndroidCampaignPilot();
+        AndroidCampaignPilot pilot = onRenderThread(activity, () -> {
+            ViewportLayout layout = activity.game.viewport();
+            return new AndroidCampaignPilot(3, layout.flightTop() + 15, layout.flightBottom() - 15);
+        });
         CampaignInputTelemetry telemetry = new CampaignInputTelemetry();
         long[] pressed = new long[PILOT_ANDROID_KEYS.length];
         CampaignTouchInput touchInput = "touch".equals(InstrumentationRegistry.getArguments()
                 .getString("naturalCampaignControls")) ? createCampaignTouchInput(activity) : null;
-        CompletableFuture<Void> finished = new CompletableFuture<>();
+        CountDownLatch finished = new CountDownLatch(1);
+        AtomicReference<Throwable> pilotFailure = new AtomicReference<>();
         GameInput gameInput = onRenderThread(activity, () -> {
             GameInput original = (GameInput) Gdx.input.getInputProcessor();
             if (touchInput == null) {
@@ -3031,12 +3140,12 @@ public final class PortraitGameplayTest {
                 private int lastDecisionTick = -1;
 
                 @Override public void run() {
-                    if (finished.isDone()) return;
+                    if (finished.getCount() == 0) return;
                     try {
                         RaidenXGame game = activity.game;
                         telemetry.observe(game);
                         if (game.screen() == RaidenXGame.Screen.STAGE_CLEAR) {
-                            finished.complete(null);
+                            finished.countDown();
                             return;
                         }
                         assertStageRunning(game, stage);
@@ -3062,13 +3171,15 @@ public final class PortraitGameplayTest {
                         // LibGDX takes the next callback after the current frame's queued Android keys and draw.
                         Gdx.app.postRunnable(this);
                     } catch (Throwable failure) {
-                        finished.completeExceptionally(failure);
+                        pilotFailure.set(failure);
+                        finished.countDown();
                     }
                 }
             });
-            finished.get(300, TimeUnit.SECONDS);
+            assertTrue("Timed out playing stage " + stage, finished.await(300, TimeUnit.SECONDS));
+            if (pilotFailure.get() != null) throw new AssertionError(pilotFailure.get());
         } finally {
-            finished.cancel(false);
+            finished.countDown();
             try {
                 onRenderThread(activity, () -> {
                     Gdx.input.setInputProcessor(gameInput);
@@ -3401,10 +3512,10 @@ public final class PortraitGameplayTest {
     private void typeSaveName(AndroidLauncher activity, String value) throws Exception {
         AndroidGraphics graphics = (AndroidGraphics) activity.getGraphics();
         waitFor(activity, () -> {
-            WindowInsets insets = graphics.getView().getRootWindowInsets();
-            if (insets == null || !insets.isVisible(WindowInsets.Type.ime())) return false;
+            int keyboard = saveKeyboardHeight(graphics);
+            if (keyboard == 0 && !isSaveKeyboardVisible(activity)) return false;
             Rectangle stage = activity.game.viewport().stage;
-            return stage.y + stage.height <= graphics.getHeight() - insets.getInsets(WindowInsets.Type.ime()).bottom;
+            return stage.y + stage.height <= graphics.getHeight() - keyboard;
         });
         instrumentation.runOnMainSync(() -> {
             InputConnection connection = graphics.getView().onCreateInputConnection(new EditorInfo());
@@ -3416,8 +3527,22 @@ public final class PortraitGameplayTest {
 
     private static boolean isSaveKeyboardVisible(AndroidLauncher activity) {
         AndroidGraphics graphics = (AndroidGraphics) activity.getGraphics();
+        if (android.os.Build.VERSION.SDK_INT < 30) return saveKeyboardHeight(graphics) > 0;
+        // A floating IME or hardware keyboard toolbar is visible with a zero bottom inset.
         WindowInsets insets = graphics.getView().getRootWindowInsets();
         return insets != null && insets.isVisible(WindowInsets.Type.ime());
+    }
+
+    private static int saveKeyboardHeight(AndroidGraphics graphics) {
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            android.graphics.Rect visible = new android.graphics.Rect();
+            graphics.getView().getWindowVisibleDisplayFrame(visible);
+            int hidden = graphics.getHeight() - visible.bottom;
+            return hidden > graphics.getHeight() / 5 ? hidden : 0;
+        }
+        WindowInsets insets = graphics.getView().getRootWindowInsets();
+        return insets != null && insets.isVisible(WindowInsets.Type.ime())
+                ? insets.getInsets(WindowInsets.Type.ime()).bottom : 0;
     }
 
     private static void seekEndingForCapture(AndroidLauncher activity, int frame) throws Exception {

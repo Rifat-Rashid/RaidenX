@@ -92,7 +92,7 @@ public final class RaidenXGame extends ApplicationAdapter {
         input = new GameInput(this, layout);
         renderer = new GameRenderer(layout, assets, touch, sponsorStars);
         resetTitleAnimation();
-        if (assets.titleMusic != null) {
+        if (!assets.continuousMenu && assets.titleMusic != null) {
             assets.titleMusic.setOnCompletionListener(music -> {
                 if (screen == Screen.STARTUP && music == currentMusic) {
                     enterMenu();
@@ -216,6 +216,9 @@ public final class RaidenXGame extends ApplicationAdapter {
             return 0;
         }
         MenuArtwork menu = assets.animatedMenu();
+        if (assets.continuousMenu && currentMusic == assets.titleMusic) {
+            return menu.cycleFrameAt(currentMusic.getPosition());
+        }
         return currentMusic == null ? 1 : menu.frameAt(currentMusic.getPosition(), currentMusic == assets.menuReprise);
     }
 
@@ -234,11 +237,13 @@ public final class RaidenXGame extends ApplicationAdapter {
             selectMusic(assets.titleMusic);
         }
         float musicElapsed = startupElapsed - startup.secondsBeforeMusic;
-        if (musicElapsed > startup.musicDuration + 0.25f) {
+        float position = currentMusic == null ? musicElapsed : currentMusic.getPosition();
+        if ((assets.continuousMenu && position >= startup.musicDuration)
+                || musicElapsed > startup.musicDuration + 0.25f) {
             enterMenu();
             return 0;
         }
-        return startup.frameWithMusic(currentMusic == null ? musicElapsed : currentMusic.getPosition());
+        return startup.frameWithMusic(position);
     }
 
     private void step(float elapsed) {
@@ -841,7 +846,15 @@ public final class RaidenXGame extends ApplicationAdapter {
     private void enterMenu() {
         menuNavigation.enterMainMenu();
         changeScreen(Screen.MENU);
-        selectMusic(assets.menuMusic);
+        // Keep the intro player running across the screen change. Direct entry skips the intro.
+        if (assets.continuousMenu) {
+            if (currentMusic != assets.titleMusic) {
+                assets.titleMusic.setPosition(assets.animatedMenu().mainStartSeconds());
+                selectMusic(assets.titleMusic);
+            }
+        } else {
+            selectMusic(assets.menuMusic);
+        }
         assets.releaseStartupPage();
         assets.releaseTakeoffPage();
         assets.releaseCampaignEnding();

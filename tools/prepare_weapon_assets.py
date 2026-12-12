@@ -14,7 +14,7 @@ from PIL import Image
 
 from prepare_assets import (CANVAS, DISPLAY_DEPTH_OFFSET, DISPLAY_TAGS, PIVOT, PROJECT,
                             RASTER_SCALE, SOURCE_DIGEST, WEAPON_AUDIO, WEAPON_PICTURES,
-                            checked_call, placement, rectangle, registered, render_source_movie,
+                            checked_call, export_effect, placement, rectangle, registered, render_source_movie,
                             tagged, tags, visual_definitions, visual_frame, weapon_index)
 
 
@@ -203,18 +203,18 @@ def pack_bomb_timeline(name, sprite, frames, graphics, source_root, output):
             "tiles_by_source_frame": [-1, *(tiles.get(path, -1) for path in frames)], "atlas_paths": paths}
 
 
-def export_audio(ffdec, ffmpeg, swf, scratch, output):
+def export_audio(ffdec, ffmpeg, swf, scratch, output, definitions):
     audio = {**WEAPON_AUDIO, **EXTRA_AUDIO}
     exported = scratch / "sound"
     ids = ",".join(str(identifier) for identifier in sorted({identifier for identifier, _ in audio.values()}))
     checked_call(ffdec + ["-selectid", ids, "-export", "sound", str(exported), str(swf)])
     sources = {path.stem: path for path in exported.rglob("*") if path.is_file()}
+    entries = {}
     for name, (identifier, linkage) in audio.items():
         stem = f"{identifier}_{linkage}" if linkage else str(identifier)
-        checked_call([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(sources[stem]),
-                      "-vn", "-c:a", "pcm_s16le", "-ar", "22050", str(output / "audio" / name)])
-    return {f"audio/{name}": {"swf_sound": identifier, "linkage": linkage}
-            for name, (identifier, linkage) in audio.items()}
+        window = export_effect(ffmpeg, sources[stem], output / "audio" / name, definitions, identifier)
+        entries[f"audio/{name}"] = {"swf_sound": identifier, "linkage": linkage, **window}
+    return entries
 
 
 def main():
@@ -280,7 +280,7 @@ def main():
             entry["origin"] = [120, 175] if name == "purple" else "ship_on_launch"
         data["bombs"]["red"].update(launch_source_frame=2, blast_source_frame=31)
         data["bombs"]["purple"]["crackle_source_frames"] = [2, 7, 14, 17, 22, 54, 59, 66, 69, 74]
-        data["audio"].update(export_audio(ffdec, args.ffmpeg, args.swf.resolve(), scratch, output))
+        data["audio"].update(export_audio(ffdec, args.ffmpeg, args.swf.resolve(), scratch, output, definitions))
 
     (output / "weapon-manifest.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"Exported {len(data['graphics'])} weapon image paths and {len(data['audio'])} original sound paths.")

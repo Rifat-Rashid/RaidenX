@@ -2499,83 +2499,150 @@
   "audio": {
     "audio/vulcan.wav": {
       "swf_sound": 1484,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 985,
+      "seek_samples": 0
     },
     "audio/projectile.wav": {
       "swf_sound": 42,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 11025,
+      "samples": 732,
+      "seek_samples": 0
     },
     "audio/bomb.wav": {
       "swf_sound": 1349,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 25234,
+      "seek_samples": 0
     },
     "audio/bomb-blast.wav": {
       "swf_sound": 1350,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 11025,
+      "samples": 22050,
+      "seek_samples": 1669
     },
     "audio/nuclear-impact.wav": {
       "swf_sound": 1400,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 11025,
+      "samples": 8763,
+      "seek_samples": 0
     },
     "audio/homing-impact.wav": {
       "swf_sound": 46,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 11025,
+      "samples": 3159,
+      "seek_samples": 0
     },
     "audio/plasma-hit.wav": {
       "swf_sound": 1461,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 11025,
+      "samples": 732,
+      "seek_samples": 1633
     },
     "audio/plasma-discharge.wav": {
       "swf_sound": 1463,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 11025,
+      "samples": 732,
+      "seek_samples": 0
     },
     "audio/bomb-blue-launch.wav": {
       "swf_sound": 1356,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 43649,
+      "seek_samples": 0
     },
     "audio/bomb-blue-blast.wav": {
       "swf_sound": 1357,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 11025,
+      "samples": 20786,
+      "seek_samples": 1661
     },
     "audio/bomb-purple-crackle.wav": {
       "swf_sound": 1360,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 4926,
+      "seek_samples": 0
     },
     "audio/weapon-pickup-vulcan.wav": {
       "swf_sound": 1048,
-      "linkage": "itemget1"
+      "linkage": "itemget1",
+      "sample_rate": 11025,
+      "samples": 13040,
+      "seek_samples": 0
     },
     "audio/weapon-pickup-laser.wav": {
       "swf_sound": 1050,
-      "linkage": "itemget2"
+      "linkage": "itemget2",
+      "sample_rate": 22050,
+      "samples": 16063,
+      "seek_samples": 0
     },
     "audio/weapon-pickup-plasma.wav": {
       "swf_sound": 1052,
-      "linkage": "itemget3"
+      "linkage": "itemget3",
+      "sample_rate": 22050,
+      "samples": 35000,
+      "seek_samples": 0
     },
     "audio/weapon-pickup-secondary.wav": {
       "swf_sound": 297,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 6332,
+      "seek_samples": 0
     },
     "audio/weapon-pickup-bomb.wav": {
       "swf_sound": 276,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 17685,
+      "seek_samples": 1671
     },
     "audio/weapon-pickup-full-power.wav": {
       "swf_sound": 303,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 15585,
+      "seek_samples": 0
     },
     "audio/weapon-pickup-extra-credit.wav": {
       "swf_sound": 872,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 21052,
+      "seek_samples": 0
     },
     "audio/weapon-pickup-fairy.wav": {
       "swf_sound": 1451,
-      "linkage": null
+      "linkage": null,
+      "sample_rate": 22050,
+      "samples": 16633,
+      "seek_samples": 0
     },
     "audio/weapon-pickup-maxed.wav": {
       "swf_sound": 270,
-      "linkage": "bonus"
+      "linkage": "bonus",
+      "sample_rate": 22050,
+      "samples": 28416,
+      "seek_samples": 0
+    },
+    "audio/laser-fire.wav": {
+      "swf_sound": 1474,
+      "linkage": null,
+      "sample_rate": 11025,
+      "samples": 3765,
+      "seek_samples": 0
     }
   },
   "vulcan": {
@@ -2643,7 +2710,9 @@
         -12,
         12
       ]
-    ]
+    ],
+    "fire_sound": "audio/laser-fire.wav",
+    "fire_source_frame": 3
   },
   "plasma": {
     "source_controller": 1473,

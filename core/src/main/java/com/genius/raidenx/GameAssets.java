@@ -21,12 +21,18 @@ final class GameAssets implements Disposable {
     final Texture introDoors;
     final int[] launcherY;
     final Music titleMusic;
+    final boolean continuousMenu;
     final Music titleIdleLoop;
     final Music menuMusic;
     final Music menuReprise;
     final Music stageOneBoss;
     final Music stageOneBossLoop;
     final Sound fireSound;
+    final Sound laserFireSound;
+    final Sound endingBonusSound;
+    final Sound boss1Charge;
+    final Sound boss1Turn;
+    final Sound boss1Return;
     final Sound explosionSound;
     final Sound enemyFireSound;
     final Sound confirmSound;
@@ -86,13 +92,15 @@ final class GameAssets implements Disposable {
         launchForest = texture("forest-launch");
         introDoors = texture("intro-doors");
         launcherY = parseYPositions(Gdx.files.internal("gfx/launcher-y.txt"));
-        titleMusic = music("title.mp3");
+        Music cycle = musicFile("music/menu-cycle.flac");
+        continuousMenu = cycle != null;
+        titleMusic = continuousMenu ? cycle : music("title.mp3");
         titleIdleLoop = music("title-idle-loop.mp3");
         if (titleMusic != null) {
-            titleMusic.setLooping(false);
+            titleMusic.setLooping(continuousMenu);
         }
-        menuMusic = music("menu.mp3");
-        menuReprise = music("title.mp3");
+        menuMusic = continuousMenu ? null : music("menu.mp3");
+        menuReprise = continuousMenu ? null : music("title.mp3");
         if (menuMusic != null && menuReprise != null) {
             menuMusic.setLooping(false);
             menuReprise.setLooping(false);
@@ -103,8 +111,13 @@ final class GameAssets implements Disposable {
             stageOneBoss.setLooping(false);
         }
         fireSound = sound("vulcan.wav");
+        laserFireSound = sound("laser-fire.wav");
+        endingBonusSound = sound("ending-bonus.wav");
+        boss1Charge = sound("boss1-charge.wav");
+        boss1Turn = sound("stage2-boss-swarm-transition.wav"); // 140
+        boss1Return = sound("stage3-boss-opening-volley.wav"); // 141
         explosionSound = sound("explosion.wav");
-        enemyFireSound = sound("projectile.wav");
+        enemyFireSound = sound("projectile.wav"); // 42, used for the title's laser impact
         confirmSound = sound("menu-confirm.wav");
         menuMoveSound = sound("menu-move.wav");
         menuBackSound = sound("menu-back.wav");
@@ -534,7 +547,7 @@ final class GameAssets implements Disposable {
         }
         for (Disposable sound : new Disposable[] {titleMusic, titleIdleLoop, menuMusic, menuReprise, stageOneBoss, stageOneBossLoop, fireSound,
                 explosionSound, enemyFireSound, confirmSound, menuMoveSound, menuBackSound, menuTypeSound, menuLoadErrorSound,
-                pauseSound, pickupSound,
+                pauseSound, pickupSound, laserFireSound, endingBonusSound, boss1Charge, boss1Turn, boss1Return,
                 startupBurst, startupEnemyShot, titleMissileHit}) {
             if (sound != null) {
                 sound.dispose();

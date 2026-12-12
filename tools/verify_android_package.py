@@ -1,4 +1,4 @@
-"""Check the shipped ABIs, 16 KiB native alignment, and the absence of SWFs."""
+"""Check API 23 desugaring, audio packaging, ABIs, 16 KiB alignment and SWF exclusion."""
 
 import argparse
 from pathlib import Path
@@ -8,6 +8,53 @@ from zipfile import ZIP_STORED, ZipFile
 
 PAGE_SIZE = 16 * 1024
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86"}
+
+
+def verify_desugaring(archive):
+    """Check the Java 8 APIs used by startup, gameplay and saves across all DEX files."""
+    # Compare method owners as well as names. The desugared j$.util methods
+    # have the same names as their API 24 java.util counterparts.
+    unsupported = {
+        b"Ljava/util/Comparator;": {b"comparingInt", b"reversed", b"thenComparingInt"},
+        b"Ljava/util/Collection;": {b"removeIf"},
+        b"Ljava/util/List;": {b"removeIf", b"sort"},
+        b"Ljava/util/Set;": {b"removeIf"},
+        b"Ljava/util/Map;": {b"computeIfAbsent"},
+        b"Ljava/lang/Math;": {b"floorMod"},
+        b"Ljava/lang/Double;": {b"isFinite"},
+    }
+    referenced = set()
+    defined = set()
+    dex_files = [name for name in archive.namelist() if name.endswith(".dex")]
+    if not dex_files:
+        raise ValueError("No DEX files found")
+    for name in dex_files:
+        data = archive.read(name)
+        if not data.startswith(b"dex\n"):
+            raise ValueError(f"Unexpected DEX header in {name}")
+        strings, type_count, types = struct.unpack_from("<III", data, 60)
+        method_count, methods, class_count, classes = struct.unpack_from("<IIII", data, 88)
+
+        def string_at(index):
+            offset = struct.unpack_from("<I", data, strings + index * 4)[0]
+            # Skip the variable-length UTF-16 size. All descriptors we match are ASCII.
+            while data[offset] & 0x80:
+                offset += 1
+            return data[offset + 1:data.index(0, offset + 1)]
+
+        owners = [string_at(struct.unpack_from("<I", data, types + i * 4)[0]) for i in range(type_count)]
+        referenced.update(owner for owner in owners if owner.startswith((b"Lj$/", b"Ljava/util/function/")))
+        defined.update(owners[struct.unpack_from("<I", data, classes + i * 32)[0]] for i in range(class_count))
+        for i in range(method_count):
+            owner_index, _, method_index = struct.unpack_from("<HHI", data, methods + i * 8)
+            owner = owners[owner_index]
+            if owner in unsupported and string_at(method_index) in unsupported[owner]:
+                raise ValueError(f"{name} references API 24 method {owner.decode()}->{string_at(method_index).decode()}")
+    # D8 may put the dispatch stubs and functional interfaces in a separate DEX.
+    missing = referenced - defined
+    if missing:
+        raise ValueError(f"Missing desugared classes: {sorted(missing)}")
+    print(f"  API 23 Java 8 regression checks passed across {len(dex_files)} DEX files")
 
 
 def verify_elf(data, name):
@@ -32,15 +79,28 @@ def verify_elf(data, name):
 
 def verify_package(package):
     abis = set()
+    is_apk = package.suffix.lower() == ".apk"
     with ZipFile(package) as archive, package.open("rb") as package_file:
+        verify_desugaring(archive)
+        prefix = "assets/" if is_apk else "base/assets/"
+        tracks = {Path(name).stem for name in archive.namelist()
+                  if name.startswith(prefix + "audio/") and name.endswith(".mp3")}
+        streams = {prefix + "music/" + name + ".flac"
+                   for name in (tracks - {"title", "menu"}) | {"menu-cycle"}}
+        missing = streams.difference(archive.namelist())
+        if not {"title", "menu"} <= tracks or missing:
+            raise ValueError(f"Missing Android music streams: {sorted(missing)}")
+        print(f"  Found {len(streams)} Android streams for {len(tracks)} tracks")
         for info in archive.infolist():
             if info.filename.lower().endswith(".swf"):
                 raise ValueError(f"Release content contains a SWF: {info.filename}")
+            if is_apk and info.filename.lower().endswith(".flac") and info.compress_type != ZIP_STORED:
+                raise ValueError(f"Compressed FLAC cannot be opened with AssetManager.openFd: {info.filename}")
             if not info.filename.endswith(".so"):
                 continue
             abis.add(info.filename.split("/")[-2])
             verify_elf(archive.read(info), info.filename)
-            if package.suffix.lower() == ".apk":
+            if is_apk:
                 if info.compress_type != ZIP_STORED:
                     raise ValueError(f"APK native library is compressed: {info.filename}")
                 package_file.seek(info.header_offset + 26)

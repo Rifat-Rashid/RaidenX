@@ -47,7 +47,8 @@ android {
         applicationId = "com.genius.raidenx"
         minSdk = 23
         targetSdk = 37
-        versionCode = 1
+        // Local upgrade checks build the second APK with -PlocalTestVersionCode=2.
+        versionCode = providers.gradleProperty("localTestVersionCode").map { it.toInt() }.getOrElse(1)
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -62,12 +63,16 @@ android {
         }
     }
     compileOptions {
+        // GameSimulation initializes Java 8 comparators even on Android 6.0.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
     sourceSets.named("main") {
         assets.directories.add(rootProject.file("core/assets").path)
     }
+    // AssetManager.openFd requires uncompressed music entries.
+    androidResources.noCompress += "flac"
 }
 
 androidComponents.onVariants { variant ->
@@ -75,6 +80,7 @@ androidComponents.onVariants { variant ->
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core"))
     implementation(libs.gdx.android)
     for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")) {

@@ -155,7 +155,7 @@ final class WeaponArtwork implements Disposable {
             case LASER_HIT: return sound(laserHitSound);
             case NUCLEAR_HIT: return sound(nuclearHitSound);
             case HOMING_HIT: return sound(homingHitSound);
-            case PLASMA_LOCK: return sound(plasmaHitSound);
+            case PLASMA_HIT_SOUND: return sound(plasmaHitSound);
             case PLASMA_ACTIVE: return sound(plasmaDischargeSound);
             default: return null;
         }

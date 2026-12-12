@@ -7,7 +7,12 @@ afterwards, then leave the local release APK installed.
 
 import argparse
 from hashlib import sha256
+import os
 from pathlib import Path
+from shutil import which
+import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from verify_android_checkpoint_lifecycle import (
     CAMPAIGN_END_SCREENSHOTS, CAMPAIGN_STAGES, PACKAGE, PID, PREFS, SETTINGS, TEST as CHECKPOINT_TEST,
@@ -29,6 +34,8 @@ CASES = (
     "showsTheOriginalGameOverRankingAndRestartsTheIntro",
 )
 MOBILE_CASES = (
+    "preloadsEffectsAndLoopsAtOriginalMusicBoundaries",
+    "everyAndroidStreamCanReachItsLoopOrCompletion",
     "portraitSteeringReachesBothEdgesAndRendersTheJet",
     "audioInterruptionPausesRunAndDoesNotAutoResumeOnGain",
     "restoredRunWaitsForPlayerAndLeavesManualSavesAlone",
@@ -39,15 +46,47 @@ MOBILE_CASES = (
 )
 
 
-def install(adb, apk):
-    package = PACKAGE + ".test" if apk == TEST else PACKAGE
+def build_local_runner(adb):
+    """The release app shrinks j$.util. JUnit also needs methods only in the debug runtime."""
+    executable = Path(which(adb[0]) or adb[0]).resolve()
+    sdk = Path(os.getenv("ANDROID_HOME") or executable.parents[1])
+    build_tools = max((p for p in (sdk / "build-tools").iterdir() if p.name.replace(".", "").isdigit()),
+                      key=lambda p: tuple(map(int, p.name.split("."))))
+    align = build_tools / ("zipalign.exe" if os.name == "nt" else "zipalign")
+    signer = build_tools / ("apksigner.bat" if os.name == "nt" else "apksigner")
+    keystore = Path(os.getenv("ANDROID_USER_HOME") or Path.home() / ".android") / "debug.keystore"
+    dex, = (OUTPUTS.parent / "intermediates/desugar_lib_dex/debug").rglob("classes*.dex")
+    runner = TEST.with_name("raidenx-local-runner.apk")
+    # Never re-sign the app. Only this local instrumentation APK gets the extra DEX.
+    with TemporaryDirectory() as temp:
+        unsigned = Path(temp) / "runner.apk"
+        aligned = Path(temp) / "aligned.apk"
+        with ZipFile(TEST) as original, ZipFile(unsigned, "w") as package:
+            for name in original.namelist():
+                if name.startswith("META-INF/") and name.endswith((".RSA", ".SF", ".MF", ".DSA", ".EC")):
+                    continue
+                package.writestr(name, original.read(name))
+            count = sum(name.endswith(".dex") for name in original.namelist())
+            package.write(dex, f"classes{count + 1}.dex")
+        subprocess.run([align, "-f", "-P", "16", "4", unsigned, aligned], check=True)
+        subprocess.run([signer, "sign", "--ks", keystore, "--ks-pass", "pass:android",
+                        "--key-pass", "pass:android", "--out", runner, aligned], check=True)
+    return runner
+
+
+def install(adb, apk, *, test=False):
+    package = PACKAGE + ".test" if test or apk == TEST else PACKAGE
     result = run(adb, "install", "-r", str(apk), timeout=120)
     if b"Success" not in result.stdout:
         raise RuntimeError(result.stdout.decode(errors="replace"))
     path = run(adb, "shell", "pm", "path", package).stdout.decode().strip()
     if not path.startswith("package:") or "\n" in path:
         raise RuntimeError(f"Expected one installed APK for {package}")
-    digest = run(adb, "shell", "sha256sum", path[8:]).stdout.decode().split()[0]
+    if run(adb, "shell", "which", "sha256sum", expected=(0, 1)).stdout.strip():
+        digest = run(adb, "shell", "sha256sum", path[8:]).stdout.decode().split()[0]
+    else:
+        # Android 6 doesn't include sha256sum.
+        digest = sha256(run(adb, "exec-out", "cat", path[8:], timeout=120).stdout).hexdigest()
     if digest != sha256(apk.read_bytes()).hexdigest():
         raise RuntimeError(f"Installed APK differs from {apk}")
     print(f"Installed {apk.name} SHA-256 {digest}", flush=True)
@@ -57,8 +96,9 @@ def verify(adb, evidence, campaign, seed, mobile=False):
     for apk in (DEBUG, TEST, RELEASE):
         if not apk.is_file():
             raise FileNotFoundError(apk)
+    runner = build_local_runner(adb)
     install(adb, DEBUG)
-    install(adb, TEST)
+    install(adb, runner, test=True)
     if mobile:
         captures = ["checkpoint-results-before-save.png", "checkpoint-after-activity-recreation.png",
                     "checkpoint-after-process-restart.png", "pause-menu-portrait.png",

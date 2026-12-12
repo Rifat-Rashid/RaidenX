@@ -16,12 +16,6 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import com.badlogic.gdx.backends.android.AndroidAudio;
-import com.badlogic.gdx.backends.android.DefaultAndroidAudio;
-import com.badlogic.gdx.audio.Sound;
-import com.badlogic.gdx.files.FileHandle;
-import java.util.Collections;
-import java.util.Set;
-import java.util.WeakHashMap;
 
 public final class AndroidLauncher extends AndroidApplication {
     private static final String STAGE = "raidenx.stage";
@@ -32,7 +26,7 @@ public final class AndroidLauncher extends AndroidApplication {
     private AudioManager manager;
     private AudioManager.OnAudioFocusChangeListener focusListener;
     private AudioFocusRequest request;
-    private final Set<Sound> effects = Collections.newSetFromMap(new WeakHashMap<>());
+    private GameAudio gameAudio;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,23 +95,12 @@ public final class AndroidLauncher extends AndroidApplication {
 
     @Override
     public AndroidAudio createAudio(Context context, AndroidApplicationConfiguration config) {
-        return new DefaultAndroidAudio(context, config) {
-            @Override public Sound newSound(FileHandle file) {
-                Sound sound = super.newSound(file);
-                effects.add(sound);
-                return sound;
-            }
-
-            @Override public void pause() {
-                // SoundPool.autoResume would replay old combat effects over the pause menu.
-                stopEffects();
-                super.pause();
-            }
-        };
+        gameAudio = new GameAudio(context, config);
+        return gameAudio;
     }
 
     private void stopEffects() {
-        for (Sound effect : effects) effect.stop();
+        if (gameAudio != null) gameAudio.stopEffects();
     }
 
     private void setSaveKeyboardVisible(boolean visible) {

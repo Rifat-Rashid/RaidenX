@@ -13,8 +13,8 @@ public final class AndroidCampaignPilot {
     private static final int MAX_DELAY = 12;
     private static final int MIN_X = 15;
     private static final int MAX_X = 285;
-    private static final int MIN_Y = 48;
-    private static final int MAX_Y = 340;
+    private final double minY;
+    private final double maxY;
 
     private final ArrayDeque<Command> pending = new ArrayDeque<>();
     private final Map<Integer, Position> enemyPositions = new HashMap<>();
@@ -39,6 +39,12 @@ public final class AndroidCampaignPilot {
     }
 
     public AndroidCampaignPilot(int initialDelayTicks) {
+        this(initialDelayTicks, 48, 340);
+    }
+
+    public AndroidCampaignPilot(int initialDelayTicks, double minY, double maxY) {
+        this.minY = minY;
+        this.maxY = maxY;
         initialDelay = Math.max(0, Math.min(MAX_DELAY, initialDelayTicks));
         averageDelay = initialDelay;
     }
@@ -165,13 +171,15 @@ public final class AndroidCampaignPilot {
         WeaponInventory.Snapshot stock = game.weaponSnapshot();
         double x = boss == null ? 150 : boss.x();
         double y = game.stageNumber() == 8 ? 288 : game.stageNumber() == 5 ? 320 : 312;
+        // On tall screens the pilot can retreat below the old HUD during dense waves.
+        if (maxY > 354 && game.stageNumber() != 5) y = game.stageNumber() == 8 ? 445 : 386;
         double bestPriority = boss == null ? 0.50 : 0.70;
         Map<GameSimulation.Pickup, Position> current = new IdentityHashMap<>();
         for (GameSimulation.Pickup pickup : game.pickups()) {
             if (!pickup.visible()) continue;
             Position previousPickup = pickupPositions.get(pickup);
             current.put(pickup, new Position(pickup.x(), pickup.y()));
-            if (pickup.y() < 88 || pickup.y() > 354) continue;
+            if (pickup.y() < 88 || pickup.y() > (maxY > 354 ? maxY - 15 : 354)) continue;
             double distance = Math.hypot(pickup.x() - game.shipX(), pickup.y() - game.shipY());
             double priority = pickupValue(pickup.type(), stock, game.bombs()) / (35 + distance);
             if (priority <= bestPriority) continue;
@@ -183,7 +191,7 @@ public final class AndroidCampaignPilot {
         }
         pickupPositions.clear();
         pickupPositions.putAll(current);
-        return new Position(clamp(x, MIN_X, MAX_X), clamp(y, MIN_Y, MAX_Y));
+        return new Position(clamp(x, MIN_X, MAX_X), clamp(y, minY, maxY));
     }
 
     private static int pickupValue(GameSimulation.PickupType type, WeaponInventory.Snapshot weapons, int bombs) {
@@ -237,7 +245,7 @@ public final class AndroidCampaignPilot {
                 pathX = pathY = 0;
             }
             x = clamp(x + pathX * speed, MIN_X, MAX_X);
-            y = clamp(y + pathY * speed, MIN_Y, MAX_Y);
+            y = clamp(y + pathY * speed, minY, maxY);
             if (t == stop) {
                 score += Math.abs(x - goal.x) * 0.7 + Math.abs(y - goal.y) * 0.6;
                 score += (Math.max(0, 28 - x) + Math.max(0, x - 272)) * 0.12;

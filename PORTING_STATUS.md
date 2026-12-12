@@ -6,6 +6,12 @@
 
 Android touch controls now let the jet fly to both portrait edges. Enemies, incoming shots, player fire and pickups use the extended height for drawing and collision. The desktop version retains the original playfield. Three checks passed on the Pixel 8 emulator with the bundle-derived APK, covering touch steering and jet visibility at both edges, the Stage 1 launch, and backgrounding during play.
 
+## Audio and release checks
+
+Android preloads 69 effects and plays 17 music tracks from 16 FLAC streams with Flash's seek offsets and sample lengths applied. A single stream carries the intro into the menu. The Pixel 8 recording no longer contains the earlier 200 ms gap at that transition. The laser, plasma, boss volleys and ending award have regression tests for their original cues. See the [local measurements and recordings](reverse_engineering/android/audio-release-fix/README.md).
+
+The Android 6 emulator ran an Easy touch campaign through all eight stages, the ending and Mission 2. Normal and Hard completed the same route in the portable simulation. The Android 6 upgrade test loaded a checkpoint saved under version code 1 in a locally signed version code 2 build. Physical ARM performance, headphone routing and a Play-delivered upgrade still need verification. Production signing remains separate.
+
 The [Stage 1 takeoff](reverse_engineering/android/full-launch/stage1.mp4) fills the portrait screen. [Launch checks and screenshots](reverse_engineering/android/full-launch/README.md) · [Mobile controls, interruptions and save recovery](reverse_engineering/android/mobile-p1/README.md)
 
 The [Pixel 8 launcher](reverse_engineering/android/blue-launcher/launcher.png) shows a new illustration based on [SWF shape 1109](reverse_engineering/staging/launcher/1109.png). Run `python tools/prepare_android_icons.py` to package the saved artwork. The blue fighter above START uses a 1.4? portrait scale and the starfield uses one continuous texture. [Icon build hashes](reverse_engineering/android/blue-launcher/package.txt)
@@ -16,13 +22,13 @@ The [full-height Start screen](reverse_engineering/android/star-entry/title.mp4)
 
 The native port includes all eight stages, the ending and next mission, the original menu fly-by, and five local save slots. The portrait layout extends the scenery above and below the original 300 × 350 stage. [Menu artwork and timing](reverse_engineering/staging/menu/VISUALS.md) · [Previous builds and comparisons](reverse_engineering/PORTING_HISTORY.md)
 
-The current build passed 171 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
+The current build passed 179 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 177,260,706 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 162,861,045 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 173,021,557 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 194,000,420 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,126,046 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 188,227,380 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
@@ -45,7 +51,7 @@ After installing the debug APK and its instrumentation APK, run the live Stage 1
 
 The bundle and both APKs contain LibGDX native libraries for `arm64-v8a`, `armeabi-v7a`, `x86_64`, and `x86`. The ELF and ZIP alignment checks pass at 16 KiB. Runtime checks cover 4 KiB and 16 KiB x86_64 emulator kernels. [16 KiB runtime record](reverse_engineering/android/16k-runtime/README.md)
 
-The Pixel 8 emulator ran at 1080 × 2400. The battle profiler measures the render loop and the frames presented during the same interval. Physical-device frame rate is unverified.
+The Pixel 8 emulator ran at 1080 × 2400. The battle profiler measures the render loop and the frames presented during the same interval. In the latest [back-to-back test](reverse_engineering/android/audio-release-fix/README.md), the earlier build presented 22.32 FPS and the candidate presented 22.42 FPS on a busy host. Both maintained 60 simulation ticks per second. Physical-device frame rate is unverified.
 
 ## What the SWF contains
 
