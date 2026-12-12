@@ -60,6 +60,7 @@ ARTWORK_CASES = (
     "navigatesAuthoredMenuSelectionsByKeyboardAndTouch",
 )
 AUDIO_CASES = (
+    "coldEffectsCanBeControlledBeforeSoundPoolFinishesLoading",
     "preloadsEffectsAndLoopsAtOriginalMusicBoundaries",
     "everyAndroidStreamCanReachItsLoopOrCompletion",
     "mutedStageMusicAdvancesAndOnlyPausesWithTheGame",

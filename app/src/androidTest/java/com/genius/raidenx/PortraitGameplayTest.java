@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -1370,6 +1371,47 @@ public final class PortraitGameplayTest {
     }
 
     @Test
+    public void coldEffectsCanBeControlledBeforeSoundPoolFinishesLoading() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.TITLE);
+            GameAudio bank = onRenderThread(activity, () -> (GameAudio) Gdx.audio);
+            GameAudio.Effect ready = (GameAudio.Effect) bank.newSound(Gdx.files.internal("audio/vulcan.wav"));
+            waitFor(activity, () -> ready.source.sample > 0);
+            onRenderThread(activity, () -> {
+                // Deliver a real sample id manually, after exercising the cold controls.
+                GameAudio.Sample sample = bank.new Sample("test");
+                GameAudio.Effect cue = bank.new Effect(sample);
+                GameAudio.Effect alias = bank.new Effect(sample);
+                long stopped = cue.play(0f);
+                long paused = cue.loop(0f);
+                long playing = alias.loop(0f);
+                assertTrue(stopped > 0 && paused > 0 && playing > 0);
+                cue.stop(stopped);
+                cue.pause(paused);
+                cue.setPitch(paused, .8f);
+                cue.setPan(paused, -.5f, 0f);
+                assertEquals(0, alias.find(playing).stream);
+                sample.loaded(ready.source.sample);
+                assertNull(cue.find(stopped));
+                assertEquals(0, cue.find(paused).stream);
+                assertTrue(alias.find(playing).stream > 0);
+                cue.resume(paused);
+                assertTrue(cue.find(paused).stream > 0);
+                assertEquals(.8f, cue.find(paused).pitch, 0f);
+                cue.stop();
+                alias.stop();
+                assertNull(cue.find(paused));
+                assertNull(alias.find(playing));
+                return null;
+            });
+            assertEquals(0, bank.failures.get());
+        } finally {
+            finish(activity);
+        }
+    }
+
+    @Test
     public void preloadsEffectsAndLoopsAtOriginalMusicBoundaries() throws Exception {
         AndroidLauncher activity = launch();
         try {
@@ -1392,6 +1434,8 @@ public final class PortraitGameplayTest {
             assertEquals(69, cues.size());
             for (String name : cues) {
                 assertTrue(bank.hasAudio(name));
+                GameAudio.Effect loaded = (GameAudio.Effect) bank.newSound(Gdx.files.internal("audio/" + name));
+                if (loaded.source.sample <= 0) waitFor(activity, () -> loaded.source.sample > 0);
                 onRenderThread(activity, () -> {
                     Sound effect = bank.newSound(Gdx.files.internal("audio/" + name));
                     long id = effect.play(0f);

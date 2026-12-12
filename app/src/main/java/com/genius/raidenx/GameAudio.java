@@ -17,11 +17,10 @@ import com.genius.raidenx.sim.GameplayProfile;
 import java.io.FileDescriptor;
 import java.io.IOException;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Keep one SoundPool sample per unique effect and give each cue independent playback controls. */
@@ -44,15 +43,15 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
         pool.setOnLoadCompleteListener((p, id, status) -> {
+            Sample effect;
             synchronized (loading) {
-                Sample effect = loading.get(id);
+                effect = loading.get(id);
                 if (effect == null || disposed) return;
                 loading.remove(id);
                 slots.release();
-                if (status == 0) effect.sample = id;
-                else effect.error("decode status " + status);
-                effect.ready.countDown();
             }
+            if (status == 0) effect.loaded(id);
+            else effect.failed("decode status " + status);
         });
         AssetManager assets = context.getAssets();
         Map<String, Sample> samples = new LinkedHashMap<>();
@@ -103,8 +102,7 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
                 }
             } catch (IOException e) {
                 slots.release();
-                effect.error(e.toString());
-                effect.ready.countDown();
+                effect.failed(e.toString());
             }
         }
     }
@@ -148,6 +146,7 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
 
     @Override public void dispose() {
         disposed = true;
+        stopEffects();
         music.dispose();
         slots.release();
         synchronized (loading) {
@@ -158,12 +157,22 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
         super.dispose();
     }
 
-    private final class Sample {
+    final class Sample {
         final String name;
-        final CountDownLatch ready = new CountDownLatch(1);
+        final ArrayList<Effect> cues = new ArrayList<>();
         volatile int sample;
 
         Sample(String name) { this.name = name; }
+
+        void loaded(int id) {
+            sample = id;
+            for (Effect cue : cues) cue.playPending();
+        }
+
+        void failed(String reason) {
+            sample = -1;
+            error(reason);
+        }
 
         void prioritize() {
             synchronized (pending) {
@@ -177,13 +186,25 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
         }
     }
 
-    // Alias cues share decoded bytes but own independent playback handles.
-    private final class Effect implements Sound {
-        final Sample source;
-        final int[] streams = new int[16];
-        int cursor;
+    // The same handle controls a queued request and its eventual SoundPool stream.
+    static final class Voice {
+        long handle, queuedAt;
+        int stream;
+        float gain, pitch, pan;
+        boolean loop, paused;
+    }
 
-        Effect(Sample source) { this.source = source; }
+    // Alias cues share decoded bytes but own independent playback handles. Calls from
+    // the render thread, the loader callback and audio focus changes share this lock.
+    final class Effect implements Sound {
+        final Sample source;
+        final Voice[] voices = new Voice[16];
+        long sequence;
+
+        Effect(Sample source) {
+            this.source = source;
+            source.cues.add(this);
+        }
 
         private long start(float volume, float pitch, float pan, boolean loop) {
             long start = GameplayProfile.begin();
@@ -194,27 +215,56 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
             }
         }
 
-        private long playSample(float volume, float pitch, float pan, boolean loop) {
-            // Only the render thread may wait. The main thread delivers load callbacks.
+        private synchronized long playSample(float volume, float pitch, float pan, boolean loop) {
+            if (disposed || source.sample < 0) return -1;
+            long handle = ++sequence;
+            int slot = (int) (handle % voices.length);
+            Voice voice = voices[slot];
+            if (voice == null) voices[slot] = voice = new Voice();
+            if (voice.stream != 0 && voice.loop) pool.stop(voice.stream);
+            voice.handle = handle;
+            voice.stream = 0;
+            voice.gain = volume;
+            voice.pitch = pitch;
+            voice.pan = pan;
+            voice.loop = loop;
+            voice.paused = false;
             if (source.sample == 0) {
+                voice.queuedAt = System.nanoTime();
                 source.prioritize();
-                try {
-                    if (!source.ready.await(350, TimeUnit.MILLISECONDS)) source.error("load timeout");
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return -1;
-                }
-                if (source.sample == 0) return -1;
+            } else {
+                voice.queuedAt = 0;
+                playReady(voice);
             }
-            int id = pool.play(source.sample, volume * Math.min(1, 1 - pan), volume * Math.min(1, 1 + pan),
-                    loop ? 2 : 1, loop ? -1 : 0, pitch);
-            if (id == 0) {
+            return voice.handle == 0 ? -1 : handle;
+        }
+
+        private synchronized void playPending() {
+            for (Voice voice : voices) {
+                if (voice != null && voice.handle != 0 && voice.stream == 0 && !voice.paused) playReady(voice);
+            }
+        }
+
+        private void playReady(Voice voice) {
+            if (disposed || source.sample <= 0) return;
+            // Keep the former cold-load deadline, without freezing a frame or playing stale hits.
+            if (!voice.loop && voice.queuedAt != 0 && System.nanoTime() - voice.queuedAt > 350_000_000L) {
+                voice.handle = 0;
+                source.error("load timeout");
+                return;
+            }
+            voice.stream = pool.play(source.sample, voice.gain * Math.min(1, 1 - voice.pan),
+                    voice.gain * Math.min(1, 1 + voice.pan), voice.loop ? 2 : 1, voice.loop ? -1 : 0, voice.pitch);
+            if (voice.stream == 0) {
+                voice.handle = 0;
                 source.error("play rejected");
-                return -1;
             }
-            streams[cursor] = id;
-            cursor = (cursor + 1) % streams.length;
-            return id;
+        }
+
+        synchronized Voice find(long handle) {
+            if (handle <= 0) return null;
+            Voice voice = voices[(int) (handle % voices.length)];
+            return voice != null && voice.handle == handle ? voice : null;
         }
 
         @Override public long play() { return play(1); }
@@ -223,22 +273,54 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
         @Override public long loop() { return loop(1); }
         @Override public long loop(float gain) { return loop(gain, 1, 0); }
         @Override public long loop(float gain, float pitch, float pan) { return start(gain, pitch, pan, true); }
-        @Override public void stop() {
-            for (int i = 0; i < streams.length; i++) {
-                if (streams[i] != 0) pool.stop(streams[i]);
-                streams[i] = 0;
-            }
+        @Override public synchronized void stop() {
+            for (Voice v : voices) if (v != null && v.handle != 0) stop(v.handle);
         }
-        @Override public void pause() { for (int id : streams) if (id != 0) pool.pause(id); }
-        @Override public void resume() { for (int id : streams) if (id != 0) pool.resume(id); }
-        @Override public void stop(long id) { pool.stop((int) id); }
-        @Override public void pause(long id) { pool.pause((int) id); }
-        @Override public void resume(long id) { pool.resume((int) id); }
-        @Override public void setLooping(long id, boolean looping) { pool.setLoop((int) id, looping ? -1 : 0); }
-        @Override public void setPitch(long id, float pitch) { pool.setRate((int) id, pitch); }
-        @Override public void setVolume(long id, float gain) { pool.setVolume((int) id, gain, gain); }
-        @Override public void setPan(long id, float pan, float gain) {
-            pool.setVolume((int) id, gain * Math.min(1, 1 - pan), gain * Math.min(1, 1 + pan));
+        @Override public synchronized void pause() {
+            for (Voice v : voices) if (v != null && v.handle != 0) pause(v.handle);
+        }
+        @Override public synchronized void resume() {
+            for (Voice v : voices) if (v != null && v.handle != 0) resume(v.handle);
+        }
+        @Override public synchronized void stop(long id) {
+            Voice v = find(id);
+            if (v == null) return;
+            if (v.stream != 0) pool.stop(v.stream);
+            v.handle = 0;
+            v.stream = 0;
+        }
+        @Override public synchronized void pause(long id) {
+            Voice v = find(id);
+            if (v == null) return;
+            v.paused = true;
+            if (v.stream != 0) pool.pause(v.stream);
+        }
+        @Override public synchronized void resume(long id) {
+            Voice v = find(id);
+            if (v == null || !v.paused) return;
+            v.paused = false;
+            if (v.stream != 0) pool.resume(v.stream);
+            else playReady(v);
+        }
+        @Override public synchronized void setLooping(long id, boolean looping) {
+            Voice v = find(id);
+            if (v == null) return;
+            v.loop = looping;
+            if (v.stream != 0) pool.setLoop(v.stream, looping ? -1 : 0);
+        }
+        @Override public synchronized void setPitch(long id, float pitch) {
+            Voice v = find(id);
+            if (v == null) return;
+            v.pitch = pitch;
+            if (v.stream != 0) pool.setRate(v.stream, pitch);
+        }
+        @Override public void setVolume(long id, float gain) { setPan(id, 0, gain); }
+        @Override public synchronized void setPan(long id, float pan, float gain) {
+            Voice v = find(id);
+            if (v == null) return;
+            v.pan = pan;
+            v.gain = gain;
+            if (v.stream != 0) pool.setVolume(v.stream, gain * Math.min(1, 1 - pan), gain * Math.min(1, 1 + pan));
         }
         // Multiple scenes can use one effect. Only the owning GameAudio releases the sample.
         @Override public void dispose() { stop(); }
