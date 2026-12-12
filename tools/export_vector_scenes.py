@@ -1,5 +1,4 @@
 """Rebuild the SWF display lists used by the Android vector compiler."""
-from pathlib import Path
 import json
 import struct
 import subprocess
@@ -77,7 +76,7 @@ def panel_frames(menu, secondary, ending, start):
     yield 59003, 1, secondary['pause']['opening']
     yield 538, 3, secondary['result_save']['initials_cursor']
     yield 1227, 1, menu['volume_thumb']
-    for item in start['plane_frames'] + [start[k] for k in ('asteroid', 'laser', 'homing', 'star')]:
+    for item in [start[k] for k in ('asteroid', 'laser', 'homing', 'star')]:
         yield item['source_sprite'], item['source_frame'], item
 
 
@@ -116,6 +115,9 @@ def export(work, jar, inputs, source):
         inputs['menu-animation'], inputs['secondary-menu'], inputs['ending'], inputs['start-screen'])]
     render_source_movie(panels, frames, work / 'panels-ui.swf')
     svg('panels-ui')
+    # The two engine poses come from a nested timeline and must advance with sprite 59.
+    run('-format', 'sprite:svg', '-selectid', '59', '-select', '59:1-5',
+        '-export', 'sprite', work / 'planes', source)
     render_timeline_movie(panels, 1748, work / 'bonus.swf', origin_twips=(2970, 1288))
     svg('bonus', unique_tiles(inputs['ending']['bonus_overlay']['timeline'], 1))
     ending_art(definitions, work / 'postlude.swf')
@@ -150,11 +152,14 @@ def export_fields(work, jar, panels):
             for node in root.iter():
                 ref = node.get('{http://www.w3.org/1999/xlink}href', '')
                 if ref.startswith('#text') and ref[1:] not in ids:
-                    fields.add(int(node.get('{https://www.free-decompiler.com/flash}characterId')))
-    symbols = sorted(int.from_bytes(b[:2], 'little') for k, b in panels
-                     if k == 37 and int.from_bytes(b[:2], 'little') in fields and b[-2:] != b'\0\0')
+                    # Position each field at its authored subpixel phase. A 2x pixel spans ten twips.
+                    symbol = int(node.get('{https://www.free-decompiler.com/flash}characterId'))
+                    x, y = map(float, node.get('transform')[7:-1].split(',')[-2:])
+                    fields.add((symbol, round(x * 20) % 10, round(y * 20) % 10))
+    visible = {int.from_bytes(b[:2], 'little') for k, b in panels if k == 37 and b[-2:] != b'\0\0'}
+    symbols = sorted(key for key in fields if key[0] in visible)
     title = [(k, title_credit_for_ffdec(b) if k == 37 and b[:2] == b'P\0' else b) for k, b in panels]
-    render_source_movie(title, [(i, 1, 0, 0) for i in symbols], work / 'labels.swf')
+    render_source_movie(title, [(i, 1, x/20, y/20) for i, x, y in symbols], work / 'labels.swf')
     (work / 'labels.json').write_text(json.dumps(symbols))
     subprocess.run(['java', '-Xmx3g', '-jar', str(jar), '-zoom', '2', '-export', 'frame',
                     str(work / 'labels'), str(work / 'labels.swf')], check=True, stdout=subprocess.DEVNULL)

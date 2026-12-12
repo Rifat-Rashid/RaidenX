@@ -11,13 +11,15 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /** Decode straight RGBA into a temporary bitmap, including after GL context loss. */
-final class WebpTextureData implements TextureData {
+final class BitmapTextureData implements TextureData {
     private final FileHandle file;
+    private final VectorArtwork artwork;
     private Bitmap bitmap;
     private int width, height;
 
-    WebpTextureData(FileHandle file) {
+    BitmapTextureData(FileHandle file, VectorArtwork artwork) {
         this.file = file;
+        this.artwork = artwork;
     }
 
     static Bitmap decode(InputStream stream) {
@@ -34,13 +36,17 @@ final class WebpTextureData implements TextureData {
 
     @Override public void prepare() {
         if (isPrepared()) throw new GdxRuntimeException("Already prepared " + file);
-        try (InputStream stream = file.read()) {
-            bitmap = decode(stream);
-            width = bitmap.getWidth();
-            height = bitmap.getHeight();
-        } catch (IOException e) {
-            throw new GdxRuntimeException("Cannot read " + file, e);
+        if (artwork != null) {
+            bitmap = artwork.render(file.path());
+        } else {
+            try (InputStream stream = file.read()) {
+                bitmap = decode(stream);
+            } catch (IOException e) {
+                throw new GdxRuntimeException("Cannot read " + file, e);
+            }
         }
+        width = bitmap.getWidth();
+        height = bitmap.getHeight();
     }
 
     @Override public void consumeCustomData(int target) {

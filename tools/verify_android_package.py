@@ -12,6 +12,34 @@ PAGE_SIZE = 16 * 1024
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86"}
 
 
+def verify_vectors(archive, prefix):
+    name = "gfx/portraits.rxv"
+    data = archive.read(prefix + name)
+    source = Path(__file__).resolve().parents[1]
+    if data != (source / 'app/src/main/assets' / name).read_bytes():
+        raise ValueError('Packaged portrait data differs from the generated bank')
+    magic, count = struct.unpack_from(">4sH", data)
+    if magic != b'RXV1' or count != 101:
+        raise ValueError('Unexpected vector artwork bank')
+    sizes = {}
+    pos = 6
+    for _ in range(count):
+        length, = struct.unpack_from(">H", data, pos)
+        pos += 2
+        path = data[pos:pos+length].decode('ascii')
+        pos += length
+        width, height, size = struct.unpack_from(">HHI", data, pos)
+        pos += 8 + size
+        if path in sizes or prefix + path in archive.namelist() or prefix + path + '.ref' in archive.namelist():
+            raise ValueError(f'Duplicate vector texture {path}')
+        with (source / 'core/assets' / path).open('rb') as original:
+            if (width, height) != struct.unpack_from(">II", original.read(24), 16):
+                raise ValueError(f'Wrong vector dimensions for {path}')
+        sizes[path] = width, height
+    print(f'  Verified {count} portrait textures, {archive.getinfo(prefix + name).compress_size:,} packaged bytes')
+    return sizes
+
+
 def verify_cinematics(archive, prefix):
     """Check every display list and atlas reference as shipped, including the empty index zero."""
     names = {s[len(prefix):] for s in archive.namelist() if s.startswith(prefix)}
@@ -19,10 +47,8 @@ def verify_cinematics(archive, prefix):
                  "menu-launch-confirm", "startup-intro"):
         if any(s.startswith(f"gfx/{stem}-") and s.endswith((".png", ".jpg")) for s in names):
             raise ValueError(f"Legacy frame sheets still packaged for {stem}")
-    pages = []
-    for page in range(3):
-        header = archive.read(prefix + f"gfx/cinema-{page}.png")
-        pages.append(struct.unpack_from(">II", header, 16))
+    vectors = verify_vectors(archive, prefix)
+    pages = [vectors[f"gfx/cinema-{page}.png"] for page in range(3)]
     entry = struct.Struct(">B4H6f7hbf")
     for name, symbol, frames in (("menu-motion", 1188, 2329), ("factory-takeoff", 1674, 1486),
                                  ("ending-scene", 1819, 1428)):

@@ -106,7 +106,7 @@ class Bank:
         self.work = work
         self.paths, self.paints, self.textures = {}, {}, {}
         self.labels = {}
-        for i, symbol in enumerate(json.loads((work / 'labels.json').read_text()), 1):
+        for i, (symbol, dx, dy) in enumerate(json.loads((work / 'labels.json').read_text()), 1):
             with Image.open(work / f'labels/{i}.png') as source:
                 box = source.getbbox()
                 if not box:
@@ -114,8 +114,8 @@ class Bank:
                 image = source.crop(box)
                 data = BytesIO()
                 image.save(data, format='PNG', optimize=True)
-                self.labels[symbol] = (rect(*image.size), pack('>fB6f', 0, 4, *IDENTITY) + data.getvalue(),
-                                       place(box[0]/2-PIVOT, box[1]/2-PIVOT, .5))
+                self.labels[symbol, dx, dy] = (rect(*image.size), pack('>fB6f', 0, 4, *IDENTITY) + data.getvalue(),
+                                              place(box[0]/2-PIVOT-dx/20, box[1]/2-PIVOT-dy/20, .5))
 
     def draw(self, path, paint, transform):
         path_id = self.paths.setdefault(path, len(self.paths))
@@ -136,16 +136,24 @@ class Bank:
                 return
             if 'button-frame' in el.get('class', '') and 'button-frame-up' not in el.get('class'):
                 return
-            transform = compose(parent, matrix(el.get('transform')))
+            local = matrix(el.get('transform'))
+            transform = compose(parent, local)
             fill = el.get('fill', fill)
+            if el.get('style', '').startswith('fill:'):
+                fill = el.get('style')[5:].rstrip(';')
             opacity *= float(el.get('fill-opacity', 1))
             if el.tag == 'use':
                 ref = el.get(HREF)[1:]
+                key = (int(el.get(SYMBOL, 0)), round(local[4] * 20) % 10, round(local[5] * 20) % 10)
                 if ref in refs:
                     yield from walk(refs[ref], transform, fill, opacity)
-                elif int(el.get(SYMBOL)) in self.labels:
-                    shape, paint, placement = self.labels[int(el.get(SYMBOL))]
-                    yield self.draw(shape, paint, compose(transform, placement))
+                elif key in self.labels:
+                    shape, paint, placement = self.labels[key]
+                    a, b, c, d, x, y = compose(transform, placement)
+                    # Keep the device-font samples pixel-aligned at their original 2x resolution.
+                    if (a, b, c, d) == (1, 0, 0, 1):
+                        x, y = round(x), round(y)
+                    yield self.draw(shape, paint, (a, b, c, d, x, y))
                 elif not ref.startswith(('text', 'sprite')):
                     raise ValueError(f'Unresolved reference {ref} in {filename}')
             elif el.tag == 'path':
@@ -255,6 +263,9 @@ def menus(bank, inputs):
     for index, (_, _, item) in enumerate(panels, 1):
         x, y = item['pivot']
         bank.tile(item['path'], None, bank.scene(f'panels-ui/{index}', place(x-2*PIVOT, y-2*PIVOT, 2)))
+    for item in inputs['start-screen']['plane_frames']:
+        source = f"planes/DefineSprite_59/{item['source_frame']}"
+        bank.tile(item['path'], None, bank.scene(source, place(0, 0, 2)))
     for file, name in [('title', 'start-screen-foreground'), ('logo', 'menu-foreground')]:
         bank.tile(f'gfx/{name}.png', None, bank.scene(f'{file}/1', place(0, 0, 2)))
     bank.tile('gfx/start-screen-backdrop.png', (0, 480, 600, 700), bank.scene('galaxy/1', place(0, 480, 2)), 2)

@@ -100,7 +100,7 @@ final class CinematicLayers implements Disposable {
 
         Layer(DataInputStream in, Map<Integer, Texture> pages) throws IOException {
             texture = pages.computeIfAbsent(in.readUnsignedByte(), page -> {
-                Texture atlas = new Texture(Gdx.files.internal("gfx/cinema-" + page + ".png"));
+                Texture atlas = GameAssets.requireTexture("gfx/cinema-" + page + ".png");
                 atlas.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
                 return atlas;
             });

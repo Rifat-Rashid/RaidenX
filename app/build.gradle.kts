@@ -1,4 +1,5 @@
 import groovy.json.JsonSlurper
+import java.io.DataInputStream
 import java.util.zip.ZipFile
 
 plugins {
@@ -98,7 +99,36 @@ android {
     val compressed = fileTree("src/main/assets/gfx") { include("*.webp", "*.pal.png") }.files.map {
         "gfx/" + it.name.removeSuffix(".webp").removeSuffix(".pal.png") + ".png"
     }
-    val replacements = (packedSprites + compressed).toSet()
+    val vectorBank = providers.fileContents(
+        layout.projectDirectory.file("src/main/assets/gfx/portraits.rxv")
+    ).asBytes.get()
+    val vectorPages = DataInputStream(vectorBank.inputStream()).use { input ->
+        check(input.readInt() == 0x52585631) { "Unexpected portrait artwork format" }
+        List(input.readUnsignedShort()) {
+            val path = input.readUTF()
+            input.readInt() // Width and height
+            val size = input.readInt()
+            check(input.skipBytes(size) == size) { "Incomplete artwork for $path" }
+            path
+        }
+    }
+    val replacements = (packedSprites + compressed + vectorPages).toSet()
+    check(replacements.size == packedSprites.size + compressed.size + vectorPages.size) {
+        "Multiple Android replacements for the same artwork"
+    }
+    // Include the desktop originals only in the separate instrumentation APK.
+    val references = tasks.register<Sync>("vectorReferences") {
+        // The app's basename exclusions also apply to the test APK.
+        from(artRoot) {
+            include(vectorPages)
+            rename { "$it.ref" }
+        }
+        into(layout.buildDirectory.dir("generated/vectorSamples"))
+    }
+    sourceSets.named("androidTest") {
+        assets.directories.add(layout.buildDirectory.dir("generated/vectorSamples").get().asFile.path)
+    }
+    tasks.matching { it.name == "mergeDebugAndroidTestAssets" }.configureEach { dependsOn(references) }
     val basenames = replacements.map { it.substringAfterLast('/') }.toSet()
     val matches = rootProject.fileTree(artRoot) { include("**/*.png") }.files
         .filter { it.name in basenames }.map { it.relativeTo(artRoot).invariantSeparatorsPath }.toSet()

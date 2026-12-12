@@ -19,9 +19,17 @@ import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import com.badlogic.gdx.backends.android.AndroidAudio;
 
-public final class AndroidLauncher extends AndroidApplication implements GameAssets.WebpLoader {
+public final class AndroidLauncher extends AndroidApplication implements GameAssets.AndroidArtwork {
+    private VectorArtwork portraits;
+
     @Override public Texture loadWebp(FileHandle file) {
-        return new Texture(new WebpTextureData(file));
+        return new Texture(new BitmapTextureData(file, null));
+    }
+
+    @Override public Texture loadVector(String path) {
+        if (portraits == null) portraits = new VectorArtwork(getFiles().internal(VectorArtwork.FILE).readBytes());
+        if (!portraits.contains(path)) return null;
+        return new Texture(new BitmapTextureData(getFiles().internal(path), portraits));
     }
 
     private static final String STAGE = "raidenx.stage";

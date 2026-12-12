@@ -27,7 +27,7 @@ public class TextureEncodingTest {
             for (String line; (line = rows.readLine()) != null; ) {
                 String[] row = line.split(" ");
                 try (InputStream input = instrumentation.getTargetContext().getAssets().open(row[1])) {
-                    Bitmap bitmap = WebpTextureData.decode(input);
+                    Bitmap bitmap = BitmapTextureData.decode(input);
                     try {
                         ByteBuffer pixels = ByteBuffer.allocate(bitmap.getByteCount());
                         bitmap.copyPixelsToBuffer(pixels);

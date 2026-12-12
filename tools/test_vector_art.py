@@ -48,6 +48,16 @@ class VectorCompilerTest(unittest.TestCase):
         self.assertEqual(b'\xff\xff', commands[2])
         self.assertEqual(28, len(commands[3]))
 
+    def test_title_sprite_bitmap_fill_in_inline_style(self):
+        self.scene("""
+            <pattern id="sky" patternTransform="matrix(1,0,0,1,-150,-175)">
+              <image xlink:href="data:image/PNG;base64,iVBORw=="/>
+            </pattern>
+            <path style="fill:url(#sky)" d="M0 0 L50 50 50 0 Z"/>""")
+        paint, = self.bank.paints
+        self.assertEqual((0, 3, 1, 0, 0, 1, -150, -175), struct.unpack('>fB6f', paint[:-4]))
+        self.assertEqual(b'\x89PNG', paint[-4:])
+
 
 if __name__ == '__main__':
     unittest.main()

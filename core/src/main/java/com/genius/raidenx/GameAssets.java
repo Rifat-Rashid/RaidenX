@@ -452,8 +452,9 @@ final class GameAssets implements Disposable {
         return texture;
     }
 
-    interface WebpLoader {
+    interface AndroidArtwork {
         Texture loadWebp(FileHandle file);
+        Texture loadVector(String path);
     }
 
     static Texture requireTexture(String path) {
@@ -468,12 +469,14 @@ final class GameAssets implements Disposable {
         }
         FileHandle file = Gdx.files.internal(path);
         if (file.exists()) return new Texture(file);
-        if (Gdx.app instanceof WebpLoader && path.endsWith(".png")) {
+        if (Gdx.app instanceof AndroidArtwork && path.endsWith(".png")) {
+            AndroidArtwork artwork = (AndroidArtwork) Gdx.app;
             String stem = path.substring(0, path.length() - 4);
             FileHandle webp = Gdx.files.internal(stem + ".webp");
-            if (webp.exists()) return ((WebpLoader) Gdx.app).loadWebp(webp);
+            if (webp.exists()) return artwork.loadWebp(webp);
             FileHandle indexed = Gdx.files.internal(stem + ".pal.png");
             if (indexed.exists()) return new Texture(indexed);
+            return artwork.loadVector(path);
         }
         return null;
     }
