@@ -46,7 +46,7 @@ For P1, all 16 checks in `verify_local_release.py --artwork` passed on the Pixel
 
 For P2, all six release audio checks passed on the Pixel 8 emulator. The 16 playback streams matched all 10,488,617 reference samples in length, with a maximum difference of one 16-bit amplitude unit. Tests covered 69 effect names, music loop and completion behavior, volume, focus loss, pause and the menu-to-game transition. The [recorded handoff](reverse_engineering/android/lightweight-audio/transition.wav) had zero 20 ms windows below -60 dBFS within the three-second excerpt. The recorder's timestamps were irregular, so a physical phone is still needed to assess latency and sync.
 
-The universal APK on `lightweight-core-modern` is **11.33 MB**. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
+The universal APK on `lightweight-core-modern` is **9.10 MB**, down **63.2%** from P2 and **47.2%** from P4. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
 
 | Build | Universal test APK |
 | --- | ---: |
@@ -56,6 +56,7 @@ The universal APK on `lightweight-core-modern` is **11.33 MB**. All four CPU arc
 | P2 | 24,686,943 bytes |
 | P3 and P4 | 17,232,146 bytes |
 | P5 | 11,332,251 bytes |
+| P6 | 9,095,948 bytes |
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **Menu** keeps the original title screen. The four-option menu and confirmation now draw the original author credit at the bottom left, inside the Android gesture insets. The website button and its hit target have been removed from these screens.
@@ -63,8 +64,8 @@ The universal APK on `lightweight-core-modern` is **11.33 MB**. All four CPU arc
 * **P2** replaces the packaged FLAC copies with original music plus sample timing data, and shares identical WAV files across effects. Music and effects now occupy 3,485,186 bytes in the APK. The four builds of the minimp3 decoder add 136,512 bytes. Android builds use NDK 28.2.13676358 and CMake 3.22.1.
 * **P3** stores the original Flash paths, fills, masks and placements in one shared file. Android draws each requested texture at load time and libGDX reuses it for animation. The intro prepares the largest menu page on a background thread. The app can recreate the textures when the graphics context changes.
 * **P4** uses those drawings for START, the intro, menu fly-by and controls, pause and save menus, Stage 5 takeoff, Game Over, retry and the ending. The original scene timing, layer positions and portrait framing still drive the animations. The Game Over background extends the aircraft artwork into both portrait margins.
-
 * **P5** shares the combat drawings across all eight stages. The 233 textures use 554,254 packaged bytes. Android prepares the next blue and purple bomb pages in the background. Thin blue rays use the original coverage masks, and a handful of small sprites and exhaust effects retain their sampled pixels. The Pixel 8 debug run passed all 233 texture comparisons and loaded every page of both bombs.
+* **P6** rebuilds all 50 scrolling strips from the original stage artwork and reuses the SWF fills. The bank also covers the forest launch extension, doors, two factory layers and four galaxy frames. It occupies 571,014 packaged bytes. The renderer applies the half-brightness tint after drawing each strip and preserves transparency during stage transitions. Tests check the first and last row separately to catch visible seams.
 
 The 108 original portrait textures occupied 8,098,272 bytes in the P2 APK. Their replacement occupies 658,049 bytes in the new APK. It combines 2,025 shared paths with solid colors, gradients, original bitmap fills and small images for device-font text that JPEXS omits from vector exports. Original desktop textures remain available for comparison. The game does not load the SWF or parse SVG files on Android.
 
@@ -72,13 +73,13 @@ The new textures use the same dimensions as the originals. The download shrinks 
 
 On the Pixel 8 emulator (Android 17, 1080 × 2400), all 108 textures passed the release comparison against the desktop PNGs. The test measures differences in opacity and visible color relative to the area covered by the artwork. It measured under 3% error for 106 textures. The largest differences were on the small START homing effect (9.85%) and the second page of fading ending bonus outlines (7.03%). The prefetched menu page and a fresh rendering of that page matched exactly.
 
-All 17 checks in `verify_local_release.py --artwork` passed for the bundle-derived APK. They exercise texture decoding, the title and menus, representative fights across all eight stages and the ending. A separate set of 11 emulator checks covered title effects, keyboard and touch navigation, pause, high scores, retry, Stage 5 and the ending. The shared code passed 201 tests, the Android JVM test passed and the four vector compiler tests passed. A clean JPEXS export reproduced the same artwork file byte for byte.
+The P4 build passed 17 release artwork checks and 11 additional emulator checks. Fresh JPEXS exports of the P5 and P6 files reproduced the checked-in data byte for byte.
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 20,973,156 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 16,432,246 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 17,232,146 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,866,792 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 8,498,535 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 9,095,948 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell

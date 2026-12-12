@@ -26,6 +26,13 @@ class VectorCompilerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             path_bytes('M0 0 C1 2 3 4 5 6')
 
+    def test_game_strokes_keep_the_swf_width(self):
+        self.scene("""<path xmlns:ffdec="https://www.free-decompiler.com/flash"
+            d="M0 0 L0 20" fill="none" stroke="#43deff" stroke-width="4"
+            ffdec:original-stroke-width="1"/>""")
+        self.bank.scene("test", IDENTITY, source_strokes=True)
+        self.assertEqual([4, 1], [struct.unpack_from(">f", paint)[0] for paint in self.bank.paints])
+
     def test_nested_placements_share_outlines_and_keep_text_colors(self):
         commands = self.scene("""
             <g transform="matrix(1,0,0,1,10,20)">

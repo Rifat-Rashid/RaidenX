@@ -99,7 +99,7 @@ android {
     val compressed = fileTree("src/main/assets/gfx") { include("*.webp", "*.pal.png") }.files.map {
         "gfx/" + it.name.removeSuffix(".webp").removeSuffix(".pal.png") + ".png"
     }
-    val vectorPages = listOf("portraits", "combat").flatMap { bank ->
+    val vectorPages = listOf("portraits", "combat", "terrain").flatMap { bank ->
         val bytes = providers.fileContents(
             layout.projectDirectory.file("src/main/assets/gfx/$bank.rxv")
         ).asBytes.get()

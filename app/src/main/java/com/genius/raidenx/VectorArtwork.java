@@ -22,6 +22,8 @@ import java.util.concurrent.FutureTask;
 final class VectorArtwork {
     static final String FILE = "gfx/portraits.rxv";
     static final String COMBAT = "gfx/combat.rxv";
+    static final String TERRAIN = "gfx/terrain.rxv";
+    private static final int HALF = 3, FOREST = 4, DESERT = 5;
     private static final int MARKER = 0xffff;
     private final byte[] data;
     private final Map<String, Integer> pages = new HashMap<>();
@@ -101,24 +103,43 @@ final class VectorArtwork {
         Bitmap image = Bitmap.createBitmap(in.getChar(), in.getChar(), Bitmap.Config.ARGB_8888);
         int length = in.getInt();
         in.limit(in.position() + length);
-        new Page(image).draw(in);
+        int tint = new Page(image).draw(in);
         if (in.hasRemaining()) throw new IllegalArgumentException("Incomplete artwork " + name);
-        straightAlpha(image);
+        straightAlpha(image, tint);
         return image;
     }
 
     // Canvas stores premultiplied pixels. libGDX and the tint shader expect straight RGBA.
     // Convert in strips to avoid a second full-size copy of a cinematic page.
-    private static void straightAlpha(Bitmap image) {
+    private static void straightAlpha(Bitmap image, int tint) {
         int width = image.getWidth();
         int[] pixels = new int[width * Math.min(image.getHeight(), 64)];
         for (int y = 0; y < image.getHeight(); y += 64) {
             int h = Math.min(64, image.getHeight() - y);
             image.getPixels(pixels, 0, width, 0, y, width, h);
+            if (tint != 0) {
+                for (int i = 0; i < width * h; i++) pixels[i] = terrainColor(pixels[i], tint);
+            }
             image.setPremultiplied(false);
             image.setPixels(pixels, 0, width, 0, y, width, h);
             if (y + h < image.getHeight()) image.setPremultiplied(true);
         }
+    }
+
+    // Match the SWF's 50% stage tint after compositing. Harbour and factory stay
+    // transparent so their previous stage can scroll over the first few rows.
+    private static int terrainColor(int pixel, int tint) {
+        int rgb = (pixel & 0x00fefefe) >>> 1;
+        int alpha = pixel >>> 24;
+        if (alpha == 255 || tint == HALF) return (alpha << 24) | rgb;
+        int base = tint == FOREST ? 0x002000 : 0x484430;
+        int result = 0xff000000;
+        for (int shift = 0; shift < 24; shift += 8) {
+            int foreground = (rgb >>> shift) & 255;
+            int background = (base >>> shift) & 255;
+            result |= ((foreground * alpha + background * (255 - alpha) + 127) / 255) << shift;
+        }
+        return result;
     }
 
     private static int delta(ByteBuffer in) {
@@ -228,8 +249,9 @@ final class VectorArtwork {
             return paint;
         }
 
-        void draw(ByteBuffer in) {
+        int draw(ByteBuffer in) {
             int count = in.getChar();
+            int tint = 0;
             for (int i = 0; i < count; i++) {
                 int x = in.getChar(), y = in.getChar(), w = in.getChar(), h = in.getChar();
                 int edge = in.get() & 255, crown = in.get() & 255;
@@ -257,9 +279,14 @@ final class VectorArtwork {
                     }
                 }
                 canvas.restoreToCount(level);
-                if (edge == 2) PortraitEdges.galaxy(image, y, h);
+                if (edge >= HALF && edge <= DESERT) {
+                    if (count != 1 || x != 0 || y != 0 || w != image.getWidth() || h != image.getHeight())
+                        throw new IllegalArgumentException("Tint requires a complete terrain page");
+                    tint = edge;
+                } else if (edge == 2) PortraitEdges.galaxy(image, y, h);
                 else if (edge > 0) PortraitEdges.cinema(image, x, y, w, h, edge, crown);
             }
+            return tint;
         }
     }
 }

@@ -11,7 +11,6 @@ TESTS = ROOT / 'app/src/androidTest/assets/texture-hashes.txt'
 
 # Only textures using the synchronous artwork loader. Async lookahead sheets stay PNG.
 CANDIDATES = (
-    'factory-underlay', 'intro-doors', 'galaxy', 'galaxy-2', 'galaxy-3', 'galaxy-4',
     'menu-launch-mosaic-0',
 )
 

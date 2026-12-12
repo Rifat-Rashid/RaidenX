@@ -25,6 +25,10 @@ public class VectorArtworkTest {
         compareBank(VectorArtwork.COMBAT, 233);
     }
 
+    @Test public void compareTerrainArtworkToOriginalPages() throws Exception {
+        compareBank(VectorArtwork.TERRAIN, 58);
+    }
+
     private void compareBank(String bank, int expected) throws Exception {
         Context game = InstrumentationRegistry.getInstrumentation().getTargetContext();
         Context tests = InstrumentationRegistry.getInstrumentation().getContext();
@@ -60,11 +64,12 @@ public class VectorArtworkTest {
                     assertTrue("Regenerated menu differs from prefetched artwork", actual.sameAs(restored));
                     restored.recycle();
                 }
-                double error = visibleError(original, actual);
+                boolean terrain = bank.equals(VectorArtwork.TERRAIN);
+                double error = visibleError(original, actual, terrain && actual.getWidth() == 300 ? path : null);
                 original.recycle();
                 Log.i("VectorTest", file + " error=" + error + " ms=" + elapsed);
                 // Small sprites and fading outlines are sensitive to subpixel edge coverage.
-                double limit = 0.04;
+                double limit = terrain ? 0.015 : 0.04;
                 if (bank.equals(VectorArtwork.COMBAT) && (actual.getWidth() <= 100 ||
                         file.equals("projectile-atlas.png") || file.equals("stage1-flyer.png") ||
                         file.equals("weapons/bomb-blue-atlas-10.png"))) limit = 0.05;
@@ -89,11 +94,12 @@ public class VectorArtworkTest {
     }
 
     // Compare visible colors and coverage. Transparent margins must not hide a missing drawing.
-    private static double visibleError(Bitmap reference, Bitmap actual) {
+    private static double visibleError(Bitmap reference, Bitmap actual, String strip) {
         int w = reference.getWidth();
         int[] left = new int[w], right = new int[w];
         long error = 0, coverage = 0;
         for (int y = 0; y < reference.getHeight(); y++) {
+            long previous = error;
             reference.getPixels(left, 0, w, 0, y, w, 1);
             actual.getPixels(right, 0, w, 0, y, w, 1);
             for (int x = 0; x < w; x++) {
@@ -103,6 +109,11 @@ public class VectorArtworkTest {
                 for (int shift = 0; shift < 24; shift += 8) {
                     error += Math.abs(((left[x] >>> shift) & 255) * a - ((right[x] >>> shift) & 255) * b) / 255;
                 }
+            }
+            // A single bad row at a strip boundary is easy to miss in a page average.
+            if (strip != null && (y == 0 || y == reference.getHeight() - 1)) {
+                double rowError = (error - previous) / (4.0 * 255 * w);
+                assertTrue(strip + " row " + y + " error=" + rowError, rowError < 0.015);
             }
         }
         return error / (4.0 * Math.max(1, coverage));

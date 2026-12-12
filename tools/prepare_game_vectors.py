@@ -1,6 +1,7 @@
 """Rebuild the combat and terrain banks using the same registrations as the desktop exports."""
 import argparse
 from io import BytesIO
+from math import ceil
 from struct import pack
 from hashlib import sha256
 import json
@@ -11,6 +12,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 from prepare_assets import (PROJECT, SOURCE_DIGEST, PIVOT, ENEMIES, ENEMY_SOURCE_FRAMES,
+                            STAGES, INTRO_DOOR_COLUMNS, INTRO_DOOR_FRAMES,
                             ENEMY_VARIANTS, render_source_movie, visual_definitions)
 from prepare_vector_art import ASSETS, Bank, IDENTITY, place, rect
 from prepare_weapon_assets import BOMB_ART, NUCLEAR_FLIGHT, ship_frames, clip_movie
@@ -32,6 +34,8 @@ import prepare_stage8_support_tank as support
 import prepare_ship_death as death
 
 OUTPUT = PROJECT / 'app/src/main/assets/gfx'
+# Tile effects shared with VectorArtwork. Apply the tint after all SWF layers are drawn.
+HALF, FOREST, DESERT = 3, 4, 5
 
 
 def metadata(name):
@@ -298,11 +302,59 @@ def combat(job):
     shared_effects(job)
 
 
+def terrain(job):
+    base = metadata('asset-manifest')
+    shapes = ','.join(str(s.artwork) for s in STAGES if s.artwork != s.instance)
+    job.svg('terrain', job.source, 'shape', ['-selectid', shapes])
+    for stage in STAGES:
+        data = base[stage.prefix]
+        x, y = stage.x_twips / 20, stage.y_twips / 20
+        sy = stage.scale_y_fixed / 65536
+        height = ceil(350 - y)
+        # Align to the bottom of the SWF, including the subpixel offset on the first row.
+        top = height - (350 - y)
+        effect = HALF
+        if stage.underlay and stage.transition_order != 'below':
+            effect = {(0, 32, 0): FOREST, (72, 68, 48): DESERT}[stage.underlay]
+        if stage.artwork == stage.instance:
+            # HQ includes morph shapes and nested clips. Keep their registration as one scene.
+            svg = 'hq/1'
+            if job.jar:
+                movie = job.work / 'hq.swf'
+                render_source_movie(job.definitions, [(stage.artwork, 1, 0, 0)], movie,
+                                    width=300, height=ceil((350-y)/sy), origin=(0, 0))
+                job.svg('hq', movie)
+        else:
+            svg = 'terrain/' + str(stage.artwork)
+        for strip in data['strips_bottom_first']:
+            key = strip['path'], 0, 0, strip['width'], strip['height']
+            job.tiles[key] = (svg, (1, 0, 0, sy, x, top-strip['top']), effect)
+        if stage.prefix == 'forest':
+            name = 'gfx/forest-launch.png'
+            with Image.open(ASSETS / name) as im:
+                job.tiles[name, 0, 0, *im.size] = (svg, (1, 0, 0, sy, x, y-350), effect)
+
+    frames = []
+    for path, info in base['graphics'].items():
+        symbol = info['swf_symbol']
+        if symbol not in (1682, 1020, 1660):
+            continue
+        galaxy = symbol == 1682
+        frames.append((symbol, info['swf_frame'], *((0, 0) if galaxy else (-150, -175))))
+        with Image.open(ASSETS / path) as im:
+            job.tile(path, f'scenery/{len(frames)}', (0, 0, *im.size, *info['pivot']), edge=HALF if galaxy else 0)
+    for i, frame in enumerate(INTRO_DOOR_FRAMES):
+        frames.append((1543, frame, 0, 0))
+        row, col = divmod(i, INTRO_DOOR_COLUMNS)
+        job.tile('gfx/intro-doors.png', f'scenery/{len(frames)}', (300*col, 350*row, 300, 350, 150, 175), 1)
+    job.movie('scenery', frames)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ffdec', type=Path, required=True)
     parser.add_argument('--check', action='store_true')
-    builders = {'combat': combat}
+    builders = {'combat': combat, 'terrain': terrain}
     parser.add_argument('--bank', choices=builders)
     args = parser.parse_args()
     for name, build in builders.items():

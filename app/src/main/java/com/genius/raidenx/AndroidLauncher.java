@@ -22,6 +22,7 @@ import com.badlogic.gdx.backends.android.AndroidAudio;
 public final class AndroidLauncher extends AndroidApplication implements GameAssets.AndroidArtwork {
     private VectorArtwork portraits;
     private VectorArtwork combat;
+    private VectorArtwork terrain;
 
     @Override public Texture loadWebp(FileHandle file) {
         return new Texture(new BitmapTextureData(file, null));
@@ -41,6 +42,10 @@ public final class AndroidLauncher extends AndroidApplication implements GameAss
         if (!bank.contains(path)) {
             if (combat == null) combat = new VectorArtwork(getFiles().internal(VectorArtwork.COMBAT).readBytes());
             bank = combat;
+        }
+        if (!bank.contains(path)) {
+            if (terrain == null) terrain = new VectorArtwork(getFiles().internal(VectorArtwork.TERRAIN).readBytes());
+            bank = terrain;
         }
         if (!bank.contains(path)) return null;
         return new BitmapTextureData(getFiles().internal(path), bank);

@@ -81,10 +81,12 @@ local settings, the source SWF, recordings and build outputs out of Git.
 ## Portrait artwork
 
 Android uses `app/src/main/assets/gfx/portraits.rxv` for the intro, menus and
-cinematics. Combat artwork lives in `combat.rxv`. The desktop PNGs are the reference for size, placement and color.
+cinematics. Combat artwork lives in `combat.rxv` and scrolling stage backgrounds in `terrain.rxv`.
+The desktop PNGs are the reference for size, placement and color.
 Normal builds use the checked-in files. To change them, run the generators with
 the local `r.swf` and JPEXS 26.6.0. Add `--check` to compare a fresh export
-against the checked-in file without replacing it.
+against the checked-in file without replacing it. The game generator accepts
+`--bank combat` or `--bank terrain` for rebuilding one file at a time.
 
 ```powershell
 python tools/prepare_vector_art.py --ffdec $ffdec

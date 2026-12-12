@@ -89,6 +89,14 @@ def verify_gameplay(archive, prefix):
     if sum(map(len, effects["bursts"].values())) != 263:
         raise ValueError("Missing boss animation frames")
     logical = names.union(verify_vectors(archive, prefix, 'combat', 233))
+    terrain = verify_vectors(archive, prefix, 'terrain', 58)
+    scenery = {"gfx/forest-launch.png", "gfx/intro-doors.png", "gfx/factory-interior.png",
+               "gfx/factory-underlay.png", "gfx/galaxy.png", *(f"gfx/galaxy-{n}.png" for n in range(2, 5))}
+    for stage in assets["stages"]:
+        scenery.update(f'{stage["strip_prefix"]}{index}.png' for index in range(stage["strip_count"]))
+    if scenery != terrain.keys():
+        raise ValueError(f"Stage background mismatch: {scenery ^ terrain.keys()}")
+    logical.update(terrain)
     for name in names:
         if name.endswith((".webp", ".pal.png")):
             png = name.removesuffix(".webp").removesuffix(".pal.png") + ".png"

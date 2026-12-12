@@ -184,6 +184,7 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
                 run_case(adb, f"{PACKAGE}.TextureEncodingTest#decodedPixelsMatchTheSourcePngs", {}, {})
                 run_case(adb, f"{PACKAGE}.VectorArtworkTest#comparePortraitArtworkToOriginalPages", {}, {})
                 run_case(adb, f"{PACKAGE}.VectorArtworkTest#compareCombatArtworkToOriginalPages", {}, {})
+                run_case(adb, f"{PACKAGE}.VectorArtworkTest#compareTerrainArtworkToOriginalPages", {}, {})
                 for case in ARTWORK_CASES:
                     run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
             elif campaign:
