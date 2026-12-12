@@ -19,6 +19,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.genius.raidenx.sim.GameSimulation;
 import com.genius.raidenx.sim.WeaponInventory.Primary;
 import com.genius.raidenx.sim.WeaponPatterns;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -41,6 +42,8 @@ final class GameRenderer implements Disposable {
     private final float capHeight = font.getCapHeight();
     private final Texture white;
     private final List<Explosion> explosions = new ArrayList<>();
+    private final ArrayDeque<Explosion> spareExplosions = new ArrayDeque<>();
+    private final ArrayDeque<WeaponImpact> spareImpacts = new ArrayDeque<>();
     private final List<ShipDestruction> shipDestructions = new ArrayList<>(2);
     private final List<DesertDefeat> desertDefeats = new ArrayList<>(4);
     private final List<FactoryBossDefeat> factoryDefeats = new ArrayList<>(3);
@@ -1743,9 +1746,7 @@ final class GameRenderer implements Disposable {
             if ((finishedBombs & 1 << type.ordinal()) != 0) weapons.bomb(type).releasePage();
         }
         displayedBombTypes = bombTypes;
-        explosions.removeIf(explosion -> explosion.advance(volume));
-        impacts.removeIf(impact -> ++impact.age >= (impact.event == GameSimulation.Event.VULCAN_BLAST
-                || impact.event == GameSimulation.Event.LASER_HIT ? 5 : 7));
+        recycleEffects(volume, false);
         for (GameSimulation.EventPosition position : game.eventPositions()) {
             switch (position.event()) {
                 case FIRE:
@@ -1843,12 +1844,12 @@ final class GameRenderer implements Disposable {
                     playPickupCue(weapons, position, volume);
                     break;
                 case PLASMA_LOCK:
-                    impacts.add(new WeaponImpact(position));
+                    addImpact(position);
                     break;
                 case VULCAN_BLAST:
                 case LASER_HIT:
                 case HOMING_HIT:
-                    impacts.add(new WeaponImpact(position));
+                    addImpact(position);
                     play(weapons.impactSound(position.event()), volume);
                     break;
                 case NUCLEAR_HIT:
@@ -1937,7 +1938,10 @@ final class GameRenderer implements Disposable {
                     boolean satellite = position.symbolId() == GameSimulation.EnemyType.SATELLITE.symbolId()
                             || position.symbolId() == GameSimulation.EnemyType.SATELLITE1.symbolId();
                     SatelliteArtwork art = satellite ? assets.satellites() : null;
-                    explosions.add(new Explosion(position.x(), position.y(), art));
+                    Explosion explosion = spareExplosions.pollLast();
+                    if (explosion == null) explosion = new Explosion();
+                    explosion.start(position.x(), position.y(), art);
+                    explosions.add(explosion);
                     if (satellite) art.playDestructionCues(0, volume);
                     else play(assets.explosionSound, volume);
                     break;
@@ -2060,7 +2064,7 @@ final class GameRenderer implements Disposable {
         checkpointDoors = false;
         displayedBombTypes = 0;
         assets.releaseBombPages();
-        explosions.clear();
+        recycleEffects(0, true);
         desertDefeats.clear();
         factoryDefeats.clear();
         factoryFuel.clear();
@@ -2070,7 +2074,29 @@ final class GameRenderer implements Disposable {
         walkerDefeat = null;
         rockyDefeat = null;
         if (!keepShipDestructions) shipDestructions.clear();
-        impacts.clear();
+    }
+
+    private void addImpact(GameSimulation.EventPosition position) {
+        WeaponImpact impact = spareImpacts.pollLast();
+        if (impact == null) impact = new WeaponImpact();
+        impact.start(position);
+        impacts.add(impact);
+    }
+
+    private void recycleEffects(float volume, boolean all) {
+        explosions.removeIf(explosion -> {
+            if (!all && !explosion.advance(volume)) return false;
+            explosion.satellite = null;
+            if (spareExplosions.size() < 32) spareExplosions.addLast(explosion);
+            return true;
+        });
+        impacts.removeIf(impact -> {
+            int lifetime = impact.event == GameSimulation.Event.VULCAN_BLAST
+                    || impact.event == GameSimulation.Event.LASER_HIT ? 5 : 7;
+            if (!all && ++impact.age < lifetime) return false;
+            if (spareImpacts.size() < 64) spareImpacts.addLast(impact);
+            return true;
+        });
     }
 
     void replaceShipHull() {
@@ -2078,14 +2104,15 @@ final class GameRenderer implements Disposable {
     }
 
     private static final class WeaponImpact {
-        final float rotation;
-        final GameSimulation.Event event;
-        final int symbolId;
-        final double x;
-        final double y;
+        float rotation;
+        GameSimulation.Event event;
+        int symbolId;
+        double x;
+        double y;
         int age;
 
-        WeaponImpact(GameSimulation.EventPosition source) {
+        void start(GameSimulation.EventPosition source) {
+            age = 0;
             rotation = (float) source.rotation();
             event = source.event();
             symbolId = source.symbolId();
@@ -2095,12 +2122,13 @@ final class GameRenderer implements Disposable {
     }
 
     private static final class Explosion {
-        final double x;
-        final double y;
-        final SatelliteArtwork satellite;
+        double x;
+        double y;
+        SatelliteArtwork satellite;
         int age;
 
-        Explosion(double x, double y, SatelliteArtwork satellite) {
+        void start(double x, double y, SatelliteArtwork satellite) {
+            age = 0;
             this.x = x;
             this.y = y;
             this.satellite = satellite;

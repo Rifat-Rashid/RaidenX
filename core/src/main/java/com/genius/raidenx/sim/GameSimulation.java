@@ -1,6 +1,7 @@
 package com.genius.raidenx.sim;
 
 import com.genius.raidenx.sim.WeaponPatterns.Bounds;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -742,10 +743,10 @@ public final class GameSimulation {
     }
 
     public static final class Projectile {
-        private final int id;
-        private final ProjectileType type;
-        private final int symbolId;
-        private final double weight;
+        private int id;
+        private ProjectileType type;
+        private int symbolId;
+        private double weight;
         private double vx;
         private double vy;
         private double x;
@@ -757,8 +758,8 @@ public final class GameSimulation {
         private int level;
         private int group;
         private int vulcanLane;
-        private final double launchX;
-        private final double launchY;
+        private double launchX;
+        private double launchY;
         private int movementRegistrationTick;
         private boolean flightImpactPending;
         private Enemy target;
@@ -779,8 +780,15 @@ public final class GameSimulation {
         EnemyShotCast enemyShotCast;
         int castLane;
 
-        private Projectile(int id, ProjectileType type, int symbolId, double weight,
-                           double x, double y, double vx, double vy, double rotation) {
+        private Projectile() {}
+
+        private void launch(int id, ProjectileType type, int symbolId, double weight,
+                            double x, double y, double vx, double vy, double rotation) {
+            age = level = group = vulcanLane = movementRegistrationTick = 0;
+            homingLaunchSlot = -1;
+            homingLaunchStart = impactTick = castLane = 0;
+            speed = nuclearLocalY = headingCos = headingSin = 0;
+            removed = flightImpactPending = nuclearAwaitingAnchor = false;
             this.id = id;
             this.type = type;
             this.symbolId = symbolId;
@@ -1027,6 +1035,7 @@ public final class GameSimulation {
     private final List<ProjectileContact> weaponContacts = new ArrayList<>();
     private final List<StageOneTimeline.Spawn> queuedHqActors = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
+    private final ArrayDeque<Projectile> spareProjectiles = new ArrayDeque<>();
     final List<EnemyShotCast> enemyShotCasts = new ArrayList<>();
     private final List<Pickup> pickups = new ArrayList<>();
     private final List<PickupAward> pickupAwards = new ArrayList<>();
@@ -1364,14 +1373,14 @@ public final class GameSimulation {
         if (keepRootActors) {
             // Itemc and the root weapon holders outlive the replaced wave timeline.
             for (TankDefeat defeat : tankDefeats) defeat.waveRemoved = true;
-            projectiles.removeIf(shot -> shot.removed);
+            recycleProjectiles(false);
             for (Projectile shot : projectiles) {
                 shot.movementRegistrationTick -= previousStageTick;
             }
             for (EnemyShotCast cast : enemyShotCasts) cast.inShotPool = false;
         } else {
             tankDefeats.clear();
-            projectiles.clear();
+            recycleProjectiles(true);
             enemyShotCasts.clear();
         }
         events.clear();
@@ -1439,7 +1448,7 @@ public final class GameSimulation {
         flyerDefeats.clear();
         pickups.clear();
         pickupAwards.removeIf(award -> award.type != PickupAward.Type.FAIRY);
-        projectiles.clear();
+        recycleProjectiles(true);
         enemyShotCasts.clear();
         wrappedShotCount = 0;
         events.clear();
@@ -1670,7 +1679,7 @@ public final class GameSimulation {
     }
 
     private void removeExpiredActors() {
-        projectiles.removeIf(projectile -> projectile.removed);
+        recycleProjectiles(false);
         enemies.removeIf(enemy -> enemy.removed);
     }
 
@@ -2611,9 +2620,34 @@ public final class GameSimulation {
         return true;
     }
 
+    private Projectile obtainProjectile() {
+        Projectile spare = spareProjectiles.pollLast();
+        return spare != null ? spare : new Projectile();
+    }
+
+    // Only reclaim after every callback for this tick. Preserve the order of surviving slots.
+    private void recycleProjectiles(boolean all) {
+        int kept = 0;
+        for (int i = 0; i < projectiles.size(); i++) {
+            Projectile shot = projectiles.get(i);
+            if (!all && !shot.removed) {
+                if (kept != i) projectiles.set(kept, shot);
+                kept++;
+            } else if (spareProjectiles.size() < 192) {
+                shot.target = null;
+                shot.pattern = null;
+                shot.enemyShotCast = null;
+                shot.enemyShotBounds = null;
+                spareProjectiles.addLast(shot);
+            }
+        }
+        while (projectiles.size() > kept) projectiles.remove(projectiles.size() - 1);
+    }
+
     private Projectile launchShot(ProjectileType type, WeaponPatterns.Shot shot, int level, int group) {
         double direction = Math.toRadians(shot.rotation());
-        Projectile projectile = new Projectile(nextEntityId++, type, shot.symbolId(), 1,
+        Projectile projectile = obtainProjectile();
+        projectile.launch(nextEntityId++, type, shot.symbolId(), 1,
                 shipX + shot.offsetX(), shipY + shot.offsetY(), shot.speed() * Math.sin(direction),
                 -shot.speed() * Math.cos(direction), shot.rotation());
         projectile.pattern = shot;
@@ -4391,7 +4425,8 @@ public final class GameSimulation {
         double direction = Math.toRadians(rotation);
         double speed = difficulty.bulletSpeed;
         double sine = Math.sin(direction), cosine = Math.cos(direction);
-        Projectile shot = new Projectile(nextEntityId++, ProjectileType.ENEMY, symbolId, weight, x, y,
+        Projectile shot = obtainProjectile();
+        shot.launch(nextEntityId++, ProjectileType.ENEMY, symbolId, weight, x, y,
                 sine * speed, -cosine * speed, rotation);
         shot.headingCos = cosine;
         shot.headingSin = sine;
@@ -5595,6 +5630,7 @@ public final class GameSimulation {
         return ticks;
     }
     public List<Enemy> enemies() { return enemyView; }
+    /** Live view. Track shots across ticks by id, since expired objects can be reused. */
     public List<Projectile> projectiles() { return projectileView; }
     public List<Pickup> pickups() { return pickupView; }
     public List<PickupAward> pickupAwards() { return pickupAwardView; }

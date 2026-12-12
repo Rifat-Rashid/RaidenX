@@ -314,6 +314,29 @@ public final class GameSimulationTest {
     }
 
     @Test
+    public void aReusedSpinningShotStartsFreshAndGetsANewId() {
+        GameSimulation game = new GameSimulation(1);
+        game.start(NORMAL);
+        advanceTo(game, 217, NONE);
+        game.shootEnemy(150, -26, 0, 230, 1);
+        GameSimulation.Projectile first = game.projectiles().get(0);
+        int oldId = first.id();
+        game.tick(NONE);
+        game.tick(NONE);
+        assertTrue(game.projectiles().isEmpty());
+        game.shootEnemy(70, 12, 180, 220, 1);
+        GameSimulation.Projectile second = game.projectiles().get(0);
+        org.junit.Assert.assertSame(first, second);
+        assertTrue(second.id() > oldId);
+        assertEquals(0, second.age());
+        assertEquals(220, second.symbolId());
+        game.tick(NONE);
+        game.tick(NONE);
+        assertEquals(180, second.rotation(), 0);
+        assertTrue(second.y() > 12);
+    }
+
+    @Test
     public void enemyShotClipsTheShipCornerAfterMovingAndHitsTheOriginalTopBorder() {
         GameSimulation game = new GameSimulation(1);
         game.start(NORMAL);
