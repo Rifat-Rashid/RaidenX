@@ -81,13 +81,14 @@ local settings, the source SWF, recordings and build outputs out of Git.
 ## Portrait artwork
 
 Android uses `app/src/main/assets/gfx/portraits.rxv` for the intro, menus and
-cinematics. The desktop PNGs are the reference for size, placement and color.
-Normal builds use the checked-in file. To change it, run the generator with
+cinematics. Combat artwork lives in `combat.rxv`. The desktop PNGs are the reference for size, placement and color.
+Normal builds use the checked-in files. To change them, run the generators with
 the local `r.swf` and JPEXS 26.6.0. Add `--check` to compare a fresh export
 against the checked-in file without replacing it.
 
 ```powershell
 python tools/prepare_vector_art.py --ffdec $ffdec
+python tools/prepare_game_vectors.py --ffdec $ffdec
 python tools/test_vector_art.py
 .\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest
 python tools/verify_android_package.py app/build/outputs/apk/debug/app-debug.apk

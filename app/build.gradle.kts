@@ -99,17 +99,19 @@ android {
     val compressed = fileTree("src/main/assets/gfx") { include("*.webp", "*.pal.png") }.files.map {
         "gfx/" + it.name.removeSuffix(".webp").removeSuffix(".pal.png") + ".png"
     }
-    val vectorBank = providers.fileContents(
-        layout.projectDirectory.file("src/main/assets/gfx/portraits.rxv")
-    ).asBytes.get()
-    val vectorPages = DataInputStream(vectorBank.inputStream()).use { input ->
-        check(input.readInt() == 0x52585631) { "Unexpected portrait artwork format" }
-        List(input.readUnsignedShort()) {
-            val path = input.readUTF()
-            input.readInt() // Width and height
-            val size = input.readInt()
-            check(input.skipBytes(size) == size) { "Incomplete artwork for $path" }
-            path
+    val vectorPages = listOf("portraits", "combat").flatMap { bank ->
+        val bytes = providers.fileContents(
+            layout.projectDirectory.file("src/main/assets/gfx/$bank.rxv")
+        ).asBytes.get()
+        DataInputStream(bytes.inputStream()).use { input ->
+            check(input.readInt() == 0x52585631) { "Unexpected artwork format in $bank" }
+            List(input.readUnsignedShort()) {
+                val path = input.readUTF()
+                input.readInt() // Width and height
+                val size = input.readInt()
+                check(input.skipBytes(size) == size) { "Incomplete artwork for $path" }
+                path
+            }
         }
     }
     val replacements = (packedSprites + compressed + vectorPages).toSet()

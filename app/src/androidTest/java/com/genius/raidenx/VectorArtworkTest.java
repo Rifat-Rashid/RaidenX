@@ -18,30 +18,38 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class VectorArtworkTest {
     @Test public void comparePortraitArtworkToOriginalPages() throws Exception {
+        compareBank(VectorArtwork.FILE, 108);
+    }
+
+    @Test public void compareCombatArtworkToOriginalPages() throws Exception {
+        compareBank(VectorArtwork.COMBAT, 233);
+    }
+
+    private void compareBank(String bank, int expected) throws Exception {
         Context game = InstrumentationRegistry.getInstrumentation().getTargetContext();
         Context tests = InstrumentationRegistry.getInstrumentation().getContext();
         boolean export = "true".equals(InstrumentationRegistry.getArguments().getString("exportVectors"));
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (InputStream file = game.getAssets().open(VectorArtwork.FILE)) {
+        try (InputStream file = game.getAssets().open(bank)) {
             byte[] buffer = new byte[32768];
             for (int n; (n = file.read(buffer)) != -1; ) bytes.write(buffer, 0, n);
         }
         VectorArtwork artwork = new VectorArtwork(bytes.toByteArray());
-        artwork.prepareMenu();
-        artwork.prepareMenu(); // Entering the intro again must reuse any work already in progress.
+        if (bank.equals(VectorArtwork.FILE)) {
+            artwork.prepareMenu();
+            artwork.prepareMenu(); // Entering the intro again must reuse any work already in progress.
+        }
         int count = 0;
         long total = 0;
         StringBuilder failures = new StringBuilder();
-        for (String reference : tests.getAssets().list("gfx")) {
-            if (!reference.endsWith(".ref")) continue;
-            String file = reference.substring(0, reference.length() - 4);
-            String path = "gfx/" + file;
+        for (String path : artwork.names()) {
+            String file = path.substring("gfx/".length());
             assertTrue(path, artwork.contains(path));
             long start = System.nanoTime();
             Bitmap actual = artwork.render(path);
             long elapsed = (System.nanoTime() - start) / 1000000;
             total += elapsed;
-            try (InputStream input = tests.getAssets().open("gfx/" + reference)) {
+            try (InputStream input = tests.getAssets().open(path + ".ref")) {
                 Bitmap original = BitmapFactory.decodeStream(input);
                 assertEquals(path, original.getWidth(), actual.getWidth());
                 assertEquals(path, original.getHeight(), actual.getHeight());
@@ -55,14 +63,18 @@ public class VectorArtworkTest {
                 double error = visibleError(original, actual);
                 original.recycle();
                 Log.i("VectorTest", file + " error=" + error + " ms=" + elapsed);
-                // A one-pixel edge change accounts for more of the tiny missile and fading bonus outlines.
-                double limit = file.equals("start-screen-homing.png") || file.startsWith("ending-bonus-")
-                        ? 0.12 : 0.04;
+                // Small sprites and fading outlines are sensitive to subpixel edge coverage.
+                double limit = 0.04;
+                if (bank.equals(VectorArtwork.COMBAT) && (actual.getWidth() <= 100 ||
+                        file.equals("projectile-atlas.png") || file.equals("stage1-flyer.png") ||
+                        file.equals("weapons/bomb-blue-atlas-10.png"))) limit = 0.05;
+                if (file.equals("start-screen-homing.png") || file.startsWith("ending-bonus-")) limit = 0.12;
                 if (error > limit) failures.append(file).append(' ').append(error).append('\n');
                 if (export) {
-                    File dir = new File(game.getCacheDir(), "vectors");
+                    File target = new File(game.getCacheDir(), "vectors/" + file);
+                    File dir = target.getParentFile();
                     assertTrue(dir.isDirectory() || dir.mkdirs());
-                    try (FileOutputStream png = new FileOutputStream(new File(dir, file))) {
+                    try (FileOutputStream png = new FileOutputStream(target)) {
                         assertTrue(actual.compress(Bitmap.CompressFormat.PNG, 100, png));
                     }
                 }
@@ -72,7 +84,7 @@ public class VectorArtworkTest {
             }
         }
         Log.i("VectorTest", "Rendered " + count + " pages in " + total + " ms");
-        assertEquals(108, count);
+        assertEquals(expected, count);
         assertEquals("", failures.toString());
     }
 

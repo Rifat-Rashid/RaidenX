@@ -21,6 +21,7 @@ import java.util.concurrent.FutureTask;
 /** Indexed Flash paths, paints and ordered draws. Decode only when libGDX needs a texture. */
 final class VectorArtwork {
     static final String FILE = "gfx/portraits.rxv";
+    static final String COMBAT = "gfx/combat.rxv";
     private static final int MARKER = 0xffff;
     private final byte[] data;
     private final Map<String, Integer> pages = new HashMap<>();
@@ -63,6 +64,10 @@ final class VectorArtwork {
 
     boolean contains(String name) {
         return pages.containsKey(name);
+    }
+
+    Iterable<String> names() {
+        return pages.keySet();
     }
 
     // Called on the GL thread at the start of the intro. Hold at most one page until upload.

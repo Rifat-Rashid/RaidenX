@@ -1110,6 +1110,36 @@ public final class PortraitGameplayTest {
     }
 
     @Test
+    public void loadsEveryBlueAndPurpleBombPageDuringPlayback() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().stage.width > 0);
+            var bombs = new com.badlogic.gdx.utils.JsonReader().parse(Gdx.files.internal("weapon-manifest.json"))
+                    .require("bombs");
+            for (String color : new String[]{"blue", "purple"}) {
+                var data = bombs.require(color).require("timeline");
+                TimelineArtwork clip = onRenderThread(activity, () -> new TimelineArtwork(data, null, true));
+                try {
+                    int[] tiles = data.require("tiles_by_source_frame").asIntArray();
+                    int capacity = data.getInt("columns") * data.getInt("rows");
+                    int pages = 0;
+                    for (int i = 0; i < tiles.length; i++) {
+                        if (tiles[i] < pages * capacity) continue;
+                        int frame = i;
+                        waitFor(activity, () -> clip.atFrame(frame) != null && clip.displayedFrame() == frame);
+                        pages++;
+                    }
+                    assertEquals(color, data.require("atlas_paths").size, pages);
+                } finally {
+                    onRenderThread(activity, () -> { clip.dispose(); return null; });
+                }
+            }
+        } finally {
+            instrumentation.runOnMainSync(activity::finish);
+        }
+    }
+
+    @Test
     public void drawsTheRedBombShakeAtTheSourceScale() throws Exception {
         AndroidLauncher activity = launch();
         try {

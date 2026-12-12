@@ -101,6 +101,19 @@ def shell(art, controller, damaged, hit, light=None):
     return art.pose(controller, 4 if damaged else 1, {5}, replace=(134, health))
 
 
+def pose_groups(art):
+    groups = {"shaft": [113], "foot": [art.pose(leg, 1, {5}) for leg in (119, 317)],
+              "base": [], "turret": [],
+              "smoke": [tile(art, 17), tile(art, 121)],
+              "blast": [art.enlarged(129)], "core": [art.enlarged(109)]}
+    for controller in (138, 318):
+        for damaged in (False, True):
+            for hit in (False, True):
+                groups["base"].append(shell(art, controller, damaged, hit))
+                groups["turret"].extend(shell(art, controller, damaged, hit, light) for light in (1, 11))
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ffdec", required=True, type=Path)
@@ -112,15 +125,7 @@ def main():
         parser.error("This export applies to the supplied RaidenX revision")
     ffdec = ["java", "-jar", str(args.ffdec.resolve())]
     art = FactoryPoses(visual_definitions(source))
-    groups = {"shaft": [113], "foot": [art.pose(leg, 1, {5}) for leg in (119, 317)],
-              "base": [], "turret": [],
-              "smoke": [tile(art, 17), tile(art, 121)],
-              "blast": [art.enlarged(129)], "core": [art.enlarged(109)]}
-    for controller in (138, 318):
-        for damaged in (False, True):
-            for hit in (False, True):
-                groups["base"].append(shell(art, controller, damaged, hit))
-                groups["turret"].extend(shell(art, controller, damaged, hit, light) for light in (1, 11))
+    groups = pose_groups(art)
     with TemporaryDirectory(prefix="raidenx-walkers-") as directory:
         scratch = Path(directory)
         xml = scratch / "source.xml"

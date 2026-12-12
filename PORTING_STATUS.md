@@ -46,7 +46,7 @@ For P1, all 16 checks in `verify_local_release.py --artwork` passed on the Pixel
 
 For P2, all six release audio checks passed on the Pixel 8 emulator. The 16 playback streams matched all 10,488,617 reference samples in length, with a maximum difference of one 16-bit amplitude unit. Tests covered 69 effect names, music loop and completion behavior, volume, focus loss, pause and the menu-to-game transition. The [recorded handoff](reverse_engineering/android/lightweight-audio/transition.wav) had zero 20 ms windows below -60 dBFS within the three-second excerpt. The recorder's timestamps were irregular, so a physical phone is still needed to assess latency and sync.
 
-The universal APK on `lightweight-core-modern` is **17.23 MB**, down **7.45 MB (30.2%)** from P2. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
+The universal APK on `lightweight-core-modern` is **11.33 MB**. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
 
 | Build | Universal test APK |
 | --- | ---: |
@@ -55,6 +55,7 @@ The universal APK on `lightweight-core-modern` is **17.23 MB**, down **7.45 MB (
 | P1 | 40,458,500 bytes |
 | P2 | 24,686,943 bytes |
 | P3 and P4 | 17,232,146 bytes |
+| P5 | 11,332,251 bytes |
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **Menu** keeps the original title screen. The four-option menu and confirmation now draw the original author credit at the bottom left, inside the Android gesture insets. The website button and its hit target have been removed from these screens.
@@ -63,7 +64,9 @@ The universal APK on `lightweight-core-modern` is **17.23 MB**, down **7.45 MB (
 * **P3** stores the original Flash paths, fills, masks and placements in one shared file. Android draws each requested texture at load time and libGDX reuses it for animation. The intro prepares the largest menu page on a background thread. The app can recreate the textures when the graphics context changes.
 * **P4** uses those drawings for START, the intro, menu fly-by and controls, pause and save menus, Stage 5 takeoff, Game Over, retry and the ending. The original scene timing, layer positions and portrait framing still drive the animations. The Game Over background extends the aircraft artwork into both portrait margins.
 
-The 108 original textures occupied 8,098,272 bytes in the P2 APK. Their replacement occupies 658,049 bytes in the new APK. It combines 2,025 shared paths with solid colors, gradients, original bitmap fills and small images for device-font text that JPEXS omits from vector exports. Original desktop textures remain available for comparison. The game does not load the SWF or parse SVG files on Android.
+* **P5** shares the combat drawings across all eight stages. The 233 textures use 554,254 packaged bytes. Android prepares the next blue and purple bomb pages in the background. Thin blue rays use the original coverage masks, and a handful of small sprites and exhaust effects retain their sampled pixels. The Pixel 8 debug run passed all 233 texture comparisons and loaded every page of both bombs.
+
+The 108 original portrait textures occupied 8,098,272 bytes in the P2 APK. Their replacement occupies 658,049 bytes in the new APK. It combines 2,025 shared paths with solid colors, gradients, original bitmap fills and small images for device-font text that JPEXS omits from vector exports. Original desktop textures remain available for comparison. The game does not load the SWF or parse SVG files on Android.
 
 The new textures use the same dimensions as the originals. The download shrinks while GPU texture memory remains similar. The intro can temporarily hold one extra menu page in memory. Fine edges and gradient shading can differ slightly between JPEXS and Android. Loading time, memory pressure and visual fidelity still need a physical phone check.
 
@@ -173,6 +176,7 @@ python tools/prepare_lightweight_smoke.py --ffdec $ffdec
 python tools/prepare_lightweight_red_bomb.py --ffdec-jar $ffdec
 python tools/prepare_android_art.py
 python tools/prepare_vector_art.py --ffdec $ffdec
+python tools/prepare_game_vectors.py --ffdec $ffdec
 python tools/test_vector_art.py
 python tools/prepare_android_music.py --ffmpeg $ffmpeg
 python tools/test_boss_layers.py

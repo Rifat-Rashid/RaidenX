@@ -21,6 +21,7 @@ import com.badlogic.gdx.backends.android.AndroidAudio;
 
 public final class AndroidLauncher extends AndroidApplication implements GameAssets.AndroidArtwork {
     private VectorArtwork portraits;
+    private VectorArtwork combat;
 
     @Override public Texture loadWebp(FileHandle file) {
         return new Texture(new BitmapTextureData(file, null));
@@ -35,9 +36,14 @@ public final class AndroidLauncher extends AndroidApplication implements GameAss
         portraits().prepareMenu();
     }
 
-    @Override public Texture loadVector(String path) {
-        if (!portraits().contains(path)) return null;
-        return new Texture(new BitmapTextureData(getFiles().internal(path), portraits));
+    @Override public BitmapTextureData vectorData(String path) {
+        VectorArtwork bank = portraits();
+        if (!bank.contains(path)) {
+            if (combat == null) combat = new VectorArtwork(getFiles().internal(VectorArtwork.COMBAT).readBytes());
+            bank = combat;
+        }
+        if (!bank.contains(path)) return null;
+        return new BitmapTextureData(getFiles().internal(path), bank);
     }
 
     private static final String STAGE = "raidenx.stage";

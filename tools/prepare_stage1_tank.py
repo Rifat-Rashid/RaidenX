@@ -99,6 +99,22 @@ def pose(poses, depths, hit, barrel_frame=None, health_frame=1):
     return poses.pose(HEALTH, health_frame, {3}, replace=(COLLIDER, hit_clip))
 
 
+def pose_groups(poses):
+    sequences = {}
+    for hit in (False, True):
+        suffix = "_hit" if hit else ""
+        sequences["hull" + suffix] = [pose(poses, {3, 4}, hit)]
+        sequences["turret" + suffix] = [pose(poses, {6}, hit, frame) for frame in (1, 2)]
+    defeat_frames = range(DEFEAT_FIRST_FRAME, DEFEAT_LAST_FRAME + 1)
+    sequences["defeat"] = [poses.pose(HEALTH, frame, {14}) for frame in defeat_frames]
+    # Export the retained vector fills through their authored alpha transforms.
+    # Fading the already-composited full-opacity textures changes overlapping fills.
+    sequences["defeat_hull"] = [pose(poses, {3, 4}, False, health_frame=frame) for frame in defeat_frames]
+    sequences["defeat_turret"] = [pose(poses, {6}, False, 1, frame) for frame in defeat_frames]
+    sequences["wreck"] = [wreck_pose(poses, frame) for frame in range(1, 31)]
+    return sequences
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ffdec", required=True, type=Path)
@@ -114,18 +130,7 @@ def main():
 
     poses = EffectFrames(visual_definitions(source))
     verify_placements(poses)
-    sequences = {}
-    for hit in (False, True):
-        suffix = "_hit" if hit else ""
-        sequences["hull" + suffix] = [pose(poses, {3, 4}, hit)]
-        sequences["turret" + suffix] = [pose(poses, {6}, hit, frame) for frame in (1, 2)]
-    defeat_frames = range(DEFEAT_FIRST_FRAME, DEFEAT_LAST_FRAME + 1)
-    sequences["defeat"] = [poses.pose(HEALTH, frame, {14}) for frame in defeat_frames]
-    # Export the retained vector fills through their authored alpha transforms.
-    # Fading the already-composited full-opacity textures changes overlapping fills.
-    sequences["defeat_hull"] = [pose(poses, {3, 4}, False, health_frame=frame) for frame in defeat_frames]
-    sequences["defeat_turret"] = [pose(poses, {6}, False, 1, frame) for frame in defeat_frames]
-    sequences["wreck"] = [wreck_pose(poses, frame) for frame in range(1, 31)]
+    sequences = pose_groups(poses)
     ffdec = ["java", "-jar", str(args.ffdec.resolve())]
     with TemporaryDirectory(prefix="raidenx-stage1-tank-", dir=args.scratch_dir) as work:
         scratch = Path(work)

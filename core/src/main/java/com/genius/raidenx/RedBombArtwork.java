@@ -44,7 +44,7 @@ final class RedBombArtwork implements Disposable {
             page = launch;
         } else {
             if (glows == null) {
-                glows = new Texture(Gdx.files.internal("gfx/weapons/red-bomb-glows.png"));
+                glows = GameAssets.requireTexture("gfx/weapons/red-bomb-glows.png");
                 glows.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
             }
             page = glows;

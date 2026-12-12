@@ -79,8 +79,7 @@ class EffectFrames:
         return [(self.pose(sprite, frame, depths), 1, 0, 0) for frame in range(6, last_frame + 1)]
 
 
-def extract(ffdec, definitions, scratch):
-    poses = EffectFrames(definitions)
+def pose_groups(poses):
     sequences = {
         "damage_light": [poses.damage_overlay(127, frame, 3) for frame in range(1, 22)],
         "damage_flash": [poses.damage_overlay(92, frame, 5) for frame in range(1, 13)],
@@ -91,6 +90,12 @@ def extract(ffdec, definitions, scratch):
         "debris": [(poses.pose(315, 6, {1}), 1, 0, 0)],
         "boss_burst_check": poses.burst(767, 46, {28, 29}),
     }
+    return sequences
+
+
+def extract(ffdec, definitions, scratch):
+    poses = EffectFrames(definitions)
+    sequences = pose_groups(poses)
     movie = scratch / "effects.swf"
     rendered = scratch / "effects"
     all_frames = [pose for samples in sequences.values() for pose in samples]

@@ -27,7 +27,7 @@ ATLAS_PATH = "gfx/ship-death.png"
 SOUND_PATH = "audio/ship-death.wav"
 
 
-def extract_poses(ffdec, definitions, scratch):
+def pose_groups(definitions):
     sprites = {struct.unpack_from("<H", body)[0]: body for kind, body in definitions if kind == 39}
     poses = {
         "burst": [(SHIP, frame, 20) for frame in range(4, 14)],
@@ -43,7 +43,11 @@ def extract_poses(ffdec, definitions, scratch):
             alias = 59000 + len(movie_frames)
             definitions.extend(tags(visual_frame(sprites[symbol], frame, alias, {depth})))
             movie_frames.append((alias, 1, 0, 0))
+    return poses, movie_frames
 
+
+def extract_poses(ffdec, definitions, scratch):
+    poses, movie_frames = pose_groups(definitions)
     movie = scratch / "ship-death.swf"
     rendered = scratch / "ship-death"
     render_source_movie(definitions, movie_frames, movie, width=CANVAS, height=CANVAS, origin=(PIVOT, PIVOT))

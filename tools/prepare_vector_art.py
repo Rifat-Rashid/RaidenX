@@ -106,6 +106,8 @@ class Bank:
         self.work = work
         self.paths, self.paints, self.textures = {}, {}, {}
         self.labels = {}
+        if not (work / 'labels.json').exists():
+            return
         for i, (symbol, dx, dy) in enumerate(json.loads((work / 'labels.json').read_text()), 1):
             with Image.open(work / f'labels/{i}.png') as source:
                 box = source.getbbox()
@@ -122,7 +124,7 @@ class Bank:
         paint_id = 65535 if paint is None else self.paints.setdefault(paint, len(self.paints))
         return pack('>HH6f', path_id, paint_id, *transform)
 
-    def scene(self, filename, outer):
+    def scene(self, filename, outer, *, source_strokes=False):
         root = ET.parse(self.work / (filename + '.svg')).getroot()
         refs = {}
         for el in root.iter():
@@ -162,6 +164,9 @@ class Bank:
                     yield self.draw(path, brush(fill, opacity, 0, refs), transform)
                 if path and el.get('stroke', 'none') != 'none':
                     width = float(el.get('stroke-width', 1))
+                    if source_strokes:
+                        # JPEXS expands scaled-down strokes to a screen pixel for SVG viewers.
+                        width = float(el.get('{https://www.free-decompiler.com/flash}original-stroke-width', width))
                     yield self.draw(path, brush(el.get('stroke'), float(el.get('stroke-opacity', 1)),
                                                 width, refs), transform)
             elif el.tag in ('svg', 'g'):

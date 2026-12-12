@@ -2,6 +2,7 @@ package com.genius.raidenx;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.assets.loaders.TextureLoader;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -108,7 +109,14 @@ final class TimelineArtwork implements Disposable {
 
     private void queuePage(int index) {
         queuedPage = index;
-        pageLoader.load(atlasPaths[index], Texture.class);
+        String path = atlasPaths[index];
+        TextureLoader.TextureParameter params = null;
+        if (Gdx.app instanceof GameAssets.AndroidArtwork) {
+            // Have libGDX prepare the next bomb page on its worker, just like a PNG.
+            params = new TextureLoader.TextureParameter();
+            params.textureData = ((GameAssets.AndroidArtwork) Gdx.app).vectorData(path);
+        }
+        pageLoader.load(path, Texture.class, params);
         pageLoader.update();
     }
 

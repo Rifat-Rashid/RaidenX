@@ -183,6 +183,19 @@ def export_audio(ffdec, ffmpeg, swf, definitions, scratch, output):
     return result
 
 
+def pose_groups(poses):
+    groups = {}
+    for damaged, hit, name in ((False, False, "intact"), (True, False, "damaged"),
+                               (False, True, "intact_hit"), (True, True, "damaged_hit")):
+        groups[name] = [poses.shell({2}, damaged, hit), poses.shell({3}, damaged, hit),
+                        *(poses.shell({6, 7}, damaged, hit, light) for light in (1, 11))]
+    groups["smoke"] = [poses.smoke(frame) for frame in range(1, 42)]
+    groups["wreck"] = [(978, 1, 0, 0)]
+    groups["debris"] = [(poses.pose(315, 8, {1}), 1, 0, 0)]
+    groups["defeat"] = poses.defeat()
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ffdec", type=Path, required=True)
@@ -199,16 +212,7 @@ def main():
     ffdec = ["java", "-jar", str(args.ffdec.resolve())]
     definitions = visual_definitions(swf)
     poses = BossPoses(definitions)
-    groups = {}
-    for damaged, hit, name in ((False, False, "intact"), (True, False, "damaged"),
-                               (False, True, "intact_hit"), (True, True, "damaged_hit")):
-        groups[name] = [poses.shell({2}, damaged, hit), poses.shell({3}, damaged, hit),
-                        *(poses.shell({6, 7}, damaged, hit, light) for light in (1, 11))]
-    groups["smoke"] = [poses.smoke(frame) for frame in range(1, 42)]
-    groups["wreck"] = [(978, 1, 0, 0)]
-    groups["debris"] = [(poses.pose(315, 8, {1}), 1, 0, 0)]
-    groups["defeat"] = poses.defeat()
-
+    groups = pose_groups(poses)
     with TemporaryDirectory(prefix="raidenx-stage3-boss-") as temporary:
         scratch = Path(temporary)
         artwork = render(ffdec, poses, groups, scratch)

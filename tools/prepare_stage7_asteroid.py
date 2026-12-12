@@ -126,12 +126,17 @@ def rasterize(poses, ffdec, scratch, stem, variants, canvas):
     return result
 
 
-def artwork(poses, ffdec, scratch):
+def pose_groups(poses):
     rock = [poses.pose(ROTATION, frame) for frame in ROTATION_FRAMES]
     variants = {
         name: [poses.pose(ASTEROID, parent, {3}, replace=(ROTATION, alias)) for alias in rock]
         for name, parent in (("rock", 1), ("rock_hit", 3))
     }
+    return variants
+
+
+def artwork(poses, ffdec, scratch):
+    variants = pose_groups(poses)
     result = rasterize(poses, ffdec, scratch, "asteroid-907", variants, CANVAS)
     for (rock_box, rock_art), (hit_box, hit_art) in zip(result["rock"], result["rock_hit"]):
         if rock_box != hit_box or rock_art.getchannel("A").tobytes() != hit_art.getchannel("A").tobytes():

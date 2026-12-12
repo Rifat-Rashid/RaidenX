@@ -12,14 +12,14 @@ PAGE_SIZE = 16 * 1024
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86"}
 
 
-def verify_vectors(archive, prefix):
-    name = "gfx/portraits.rxv"
+def verify_vectors(archive, prefix, bank, expected):
+    name = f"gfx/{bank}.rxv"
     data = archive.read(prefix + name)
     source = Path(__file__).resolve().parents[1]
     if data != (source / 'app/src/main/assets' / name).read_bytes():
-        raise ValueError('Packaged portrait data differs from the generated bank')
+        raise ValueError(f'Packaged {bank} data differs from the generated bank')
     magic, count = struct.unpack_from(">4sH", data)
-    if magic != b'RXV1' or count != 108:
+    if magic != b'RXV1' or count != expected:
         raise ValueError('Unexpected vector artwork bank')
     sizes = {}
     pos = 6
@@ -36,7 +36,7 @@ def verify_vectors(archive, prefix):
             if (width, height) != struct.unpack_from(">II", original.read(24), 16):
                 raise ValueError(f'Wrong vector dimensions for {path}')
         sizes[path] = width, height
-    print(f'  Verified {count} portrait textures, {archive.getinfo(prefix + name).compress_size:,} packaged bytes')
+    print(f'  Verified {count} {bank} textures, {archive.getinfo(prefix + name).compress_size:,} packaged bytes')
     return sizes
 
 
@@ -47,7 +47,7 @@ def verify_cinematics(archive, prefix):
                  "menu-launch-confirm", "startup-intro"):
         if any(s.startswith(f"gfx/{stem}-") and s.endswith((".png", ".jpg")) for s in names):
             raise ValueError(f"Legacy frame sheets still packaged for {stem}")
-    vectors = verify_vectors(archive, prefix)
+    vectors = verify_vectors(archive, prefix, 'portraits', 108)
     pages = [vectors[f"gfx/cinema-{page}.png"] for page in range(3)]
     entry = struct.Struct(">B4H6f7hbf")
     for name, symbol, frames in (("menu-motion", 1188, 2329), ("factory-takeoff", 1674, 1486),
@@ -88,7 +88,7 @@ def verify_gameplay(archive, prefix):
     required.add(effects["path"])
     if sum(map(len, effects["bursts"].values())) != 263:
         raise ValueError("Missing boss animation frames")
-    logical = set(names)
+    logical = names.union(verify_vectors(archive, prefix, 'combat', 233))
     for name in names:
         if name.endswith((".webp", ".pal.png")):
             png = name.removesuffix(".webp").removesuffix(".pal.png") + ".png"

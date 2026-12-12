@@ -5,6 +5,7 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.TextureData;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
@@ -456,7 +457,7 @@ final class GameAssets implements Disposable {
     interface AndroidArtwork {
         void prepareMenu();
         Texture loadWebp(FileHandle file);
-        Texture loadVector(String path);
+        TextureData vectorData(String path);
     }
 
     static Texture requireTexture(String path) {
@@ -478,7 +479,8 @@ final class GameAssets implements Disposable {
             if (webp.exists()) return artwork.loadWebp(webp);
             FileHandle indexed = Gdx.files.internal(stem + ".pal.png");
             if (indexed.exists()) return new Texture(indexed);
-            return artwork.loadVector(path);
+            TextureData data = artwork.vectorData(path);
+            return data == null ? null : new Texture(data);
         }
         return null;
     }

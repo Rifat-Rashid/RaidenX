@@ -37,6 +37,7 @@ CASES = (
     "highScoresPersistFromGameOverAndBrowseWithoutChangingDifficulty",
 )
 ARTWORK_CASES = (
+    "loadsEveryBlueAndPurpleBombPageDuringPlayback",
     "drawsTheEndingAndContinuesIntoTheNextMission",
     "bootsInPortraitAndAcceptsMovementFireBombAndCancellationTogether",
     "stageOneDoorsAndRunwayReachThePortraitEdges",
@@ -182,6 +183,7 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
             elif artwork:
                 run_case(adb, f"{PACKAGE}.TextureEncodingTest#decodedPixelsMatchTheSourcePngs", {}, {})
                 run_case(adb, f"{PACKAGE}.VectorArtworkTest#comparePortraitArtworkToOriginalPages", {}, {})
+                run_case(adb, f"{PACKAGE}.VectorArtworkTest#compareCombatArtworkToOriginalPages", {}, {})
                 for case in ARTWORK_CASES:
                     run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
             elif campaign:
