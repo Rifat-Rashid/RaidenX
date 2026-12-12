@@ -385,6 +385,24 @@ public final class GameSimulation {
     }
 
     public static final class Enemy {
+        private final ContactBounds detector = new ContactBounds();
+        private long detectorPass = -1;
+
+        private ContactBounds detector(long pass) {
+            if (detectorPass != pass) {
+                Bounds b = weaponBounds();
+                if (b == null) {
+                    double radius = collisionRadius();
+                    detector.set(x, y, radius, radius, false);
+                } else {
+                    detector.set(damageX() + b.centerX(), damageY() + b.centerY(),
+                            b.halfWidth(), b.halfHeight(), true);
+                }
+                detectorPass = pass;
+            }
+            return detector;
+        }
+
         private final int id;
         private final EnemyType type;
         private final BasaltCityBoss basalt;
@@ -751,7 +769,13 @@ public final class GameSimulation {
         private boolean nuclearAwaitingAnchor;
         private int impactTick;
         private Bounds enemyShotBounds;
-        private double enemyShotDirection;
+        private double headingCos, headingSin;
+        private ProjectileContact contact;
+
+        private ProjectileContact contact() {
+            if (contact == null) contact = new ProjectileContact(this);
+            return contact;
+        }
         EnemyShotCast enemyShotCast;
         int castLane;
 
@@ -786,22 +810,30 @@ public final class GameSimulation {
 
     private static final class ProjectileContact {
         final Projectile shot;
-        final Bounds bounds;
-        final double previousX;
-        final double previousY;
-        final double previousRotation;
-        final boolean hitBorder;
-        final boolean blast;
+        final ContactBounds current = new ContactBounds();
+        final ContactBounds previous = new ContactBounds();
+        boolean hitBorder, blast;
+        private double angle, cosine = 1, sine;
 
-        ProjectileContact(Projectile shot, Bounds bounds, double previousX, double previousY,
-                          double previousRotation, boolean hitBorder, boolean blast) {
+        ProjectileContact(Projectile shot) {
             this.shot = shot;
-            this.bounds = bounds;
-            this.previousX = previousX;
-            this.previousY = previousY;
-            this.previousRotation = previousRotation;
-            this.hitBorder = hitBorder;
-            this.blast = blast;
+        }
+
+        void flight(double previousX, double previousY, double previousRotation) {
+            blast = false;
+            double rotation = shot.type == ProjectileType.HOMING ? 0 : shot.rotation;
+            if (angle != rotation) {
+                angle = rotation;
+                double radians = Math.toRadians(angle);
+                cosine = Math.cos(radians);
+                sine = Math.sin(radians);
+            }
+            Bounds shape = flightBounds(shot);
+            current.place(shape, shot.x, shot.y, cosine, sine);
+            if (shot.type == ProjectileType.HOMING && shot.level > 1 && previousRotation != shot.rotation) {
+                shape = WeaponPatterns.homingFlight(shot.level).collisionBounds(previousRotation);
+            }
+            previous.place(shape, previousX, previousY, cosine, sine);
         }
     }
 
@@ -991,6 +1023,7 @@ public final class GameSimulation {
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Enemy> shipBlastTargets = new ArrayList<>();
     private final List<Enemy> weaponContactTargets = new ArrayList<>();
+    private long contactPass;
     private final List<ProjectileContact> weaponContacts = new ArrayList<>();
     private final List<StageOneTimeline.Spawn> queuedHqActors = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
@@ -1597,6 +1630,7 @@ public final class GameSimulation {
         assignHomingLaunchTargets();
         boolean combined = plasmaContact != null || hasCombinedWeaponContacts(false);
         applyBomb(combined);
+        contactPass++;
         if (combined) applyCombinedWeaponContacts(plasmaContact);
         // The SWF controller reads new detector assignments before it draws the next beam.
         if (deferredPlasma != null) updatePlasma(deferredPlasma, weapons.primaryLevel());
@@ -2795,12 +2829,12 @@ public final class GameSimulation {
             if (canTakePlayerFire(enemy)) {
                 if (plasmaContact != null) applyPlasmaContact(enemy, plasmaContact, true);
                 GameplayProfile.pairs(weaponContacts.size(), weaponContacts.size());
+                ContactBounds target = enemy.detector(contactPass);
                 for (ProjectileContact contact : weaponContacts) {
                     Projectile shot = contact.shot;
                     if (contact.blast) {
-                        if (weaponOverlaps(contact.bounds, shot.x, shot.y, 0, enemy)) applyWeaponDamage(enemy, shot, true);
-                    } else if (flightOverlaps(shot, contact.bounds, contact.previousX, contact.previousY,
-                            contact.previousRotation, contact.hitBorder, enemy)) {
+                        if (contact.current.overlaps(target)) applyWeaponDamage(enemy, shot, true);
+                    } else if (flightOverlaps(contact, enemy, target)) {
                         hitFlightProjectile(enemy, shot, true);
                     }
                 }
@@ -4356,10 +4390,12 @@ public final class GameSimulation {
     private Projectile addEnemyProjectile(double x, double y, double rotation, int symbolId, double weight) {
         double direction = Math.toRadians(rotation);
         double speed = difficulty.bulletSpeed;
+        double sine = Math.sin(direction), cosine = Math.cos(direction);
         Projectile shot = new Projectile(nextEntityId++, ProjectileType.ENEMY, symbolId, weight, x, y,
-                Math.sin(direction) * speed, -Math.cos(direction) * speed, rotation);
-        shot.enemyShotDirection = rotation;
-        shot.enemyShotBounds = EnemyShotBounds.rotated(symbolId, rotation, 0);
+                sine * speed, -cosine * speed, rotation);
+        shot.headingCos = cosine;
+        shot.headingSin = sine;
+        shot.enemyShotBounds = EnemyShotBounds.oriented(symbolId, cosine, sine, 0);
         projectiles.add(shot);
         return shot;
     }
@@ -4422,8 +4458,8 @@ public final class GameSimulation {
             projectile.y += projectile.vy;
             if (EnemyShotBounds.spins(projectile.symbolId)) {
                 projectile.rotation += 10;
-                projectile.enemyShotBounds = EnemyShotBounds.rotated(projectile.symbolId,
-                        projectile.enemyShotDirection, cast == null ? projectile.age - 1 : cast.age);
+                projectile.enemyShotBounds = EnemyShotBounds.oriented(projectile.symbolId,
+                        projectile.headingCos, projectile.headingSin, cast == null ? projectile.age - 1 : cast.age);
             }
             Bounds bounds = projectile.enemyShotBounds;
             if (bombHit(projectile.x, projectile.y, bounds, 0) != null) {
@@ -4501,35 +4537,35 @@ public final class GameSimulation {
             projectile.x = flashCoordinate(projectile.x + projectile.vx);
             projectile.y = flashCoordinate(projectile.y + projectile.vy);
         }
-        boolean hitBorder = projectile.type == ProjectileType.HOMING ? projectile.removed : hitsWeaponBorder(projectile);
+        ProjectileContact contact = projectile.contact();
+        contact.flight(previousX, previousY, previousRotation);
+        contact.hitBorder = projectile.type == ProjectileType.HOMING ? projectile.removed
+                : hitsWeaponBorder(projectile, contact.current);
         if (projectileCanHit(projectile)) {
             if (deferContacts) {
-                weaponContacts.add(new ProjectileContact(projectile, flightBounds(projectile), previousX, previousY,
-                        previousRotation, hitBorder, false));
+                weaponContacts.add(contact);
             } else {
-                checkPlayerProjectileContacts(projectile, previousX, previousY, previousRotation, hitBorder);
+                checkPlayerProjectileContacts(contact);
             }
         }
-        if (hitBorder) projectile.removed = true;
+        if (contact.hitBorder) projectile.removed = true;
     }
 
-    private void checkPlayerProjectileContacts(Projectile projectile, double previousX, double previousY,
-                                               double previousRotation, boolean hitBorder) {
+    private void checkPlayerProjectileContacts(ProjectileContact contact) {
         long contactsStart = GameplayProfile.begin();
-        Bounds shotBounds = flightBounds(projectile);
         GameplayProfile.pairs(enemies.size(), enemies.size());
         for (int i = 0, count = enemies.size(); i < count; i++) {
             Enemy enemy = enemies.get(i);
             if (enemy.removed || !canTakePlayerFire(enemy)) continue;
-            if (flightOverlaps(projectile, shotBounds, previousX, previousY, previousRotation, hitBorder, enemy)) {
-                hitFlightProjectile(enemy, projectile, false);
+            if (flightOverlaps(contact, enemy, enemy.detector(contactPass))) {
+                hitFlightProjectile(enemy, contact.shot, false);
             }
         }
         GameplayProfile.end(GameplayProfile.Phase.CONTACTS, contactsStart);
     }
 
-    private static boolean flightOverlaps(Projectile projectile, Bounds shotBounds, double previousX, double previousY,
-                                          double previousRotation, boolean hitBorder, Enemy enemy) {
+    private static boolean flightOverlaps(ProjectileContact contact, Enemy enemy, ContactBounds target) {
+        Projectile projectile = contact.shot;
         int shotRegistration = projectile.movementRegistrationTick;
         // Sprite 165 installs a tick before it first reads weapons, so a shot created
         // on that first read tick has the newer callback.
@@ -4549,13 +4585,9 @@ public final class GameSimulation {
             if (projectile.level == 1 && projectile.age == 2) return false;
         } else if (projectile.type == ProjectileType.HOMING && projectile.level > 1 && earlierThanTankOrAirDetector) {
             beforeMovement = true;
-            shotBounds = WeaponPatterns.homingFlight(projectile.level).collisionBounds(previousRotation);
         }
-        if (hitBorder && !beforeMovement) return false;
-        double x = beforeMovement ? previousX : projectile.x;
-        double y = beforeMovement ? previousY : projectile.y;
-        double rotation = projectile.type == ProjectileType.HOMING ? 0 : projectile.rotation;
-        return weaponOverlaps(shotBounds, x, y, rotation, enemy);
+        if (contact.hitBorder && !beforeMovement) return false;
+        return (beforeMovement ? contact.previous : contact.current).overlaps(target);
     }
 
     private void hitFlightProjectile(Enemy enemy, Projectile projectile, boolean inDamageCallback) {
@@ -4571,17 +4603,15 @@ public final class GameSimulation {
         return (long) (value * 20) / 20.0;
     }
 
-    private boolean hitsWeaponBorder(Projectile projectile) {
-        WeaponPatterns.Bounds bounds = flightBounds(projectile);
+    private boolean hitsWeaponBorder(Projectile projectile, ContactBounds bounds) {
         double x = projectile.x;
         double y = projectile.y;
-        double angle = projectile.rotation;
         double centerY = (flightTop + flightBottom) / 2;
         double sideHeight = (flightBottom - flightTop) / 2 + 85;
         return y < flightTop - 80 || x < -80 || x > 380
-                || bounds.overlaps(x, y, angle, 150, flightTop + WeaponPatterns.TOP_PROJECTILE_BORDER - 40, 260, 40)
-                || bounds.overlaps(x, y, angle, WeaponPatterns.LEFT_PROJECTILE_BORDER - 40, centerY, 40, sideHeight)
-                || bounds.overlaps(x, y, angle, WeaponPatterns.RIGHT_PROJECTILE_BORDER + 40, centerY, 40, sideHeight);
+                || bounds.overlaps(150, flightTop + WeaponPatterns.TOP_PROJECTILE_BORDER - 40, 260, 40)
+                || bounds.overlaps(WeaponPatterns.LEFT_PROJECTILE_BORDER - 40, centerY, 40, sideHeight)
+                || bounds.overlaps(WeaponPatterns.RIGHT_PROJECTILE_BORDER + 40, centerY, 40, sideHeight);
     }
 
     private static WeaponPatterns.Bounds flightBounds(Projectile projectile) {
@@ -4651,16 +4681,18 @@ public final class GameSimulation {
         }
         if (!projectileCanHit(projectile)) return;
         WeaponPatterns.Bounds bounds = WeaponPatterns.nuclearImpactBounds(projectile.level, projectile.impactTick - 1);
+        ProjectileContact contact = projectile.contact();
+        contact.current.place(bounds, projectile.x, projectile.y, 1, 0);
+        contact.blast = true;
         if (deferContacts) {
-            weaponContacts.add(new ProjectileContact(projectile, bounds, projectile.x, projectile.y,
-                    projectile.rotation, false, true));
+            weaponContacts.add(contact);
             return;
         }
         long contactsStart = GameplayProfile.begin();
         GameplayProfile.pairs(enemies.size(), enemies.size());
         for (int i = 0; i < enemies.size(); i++) {
             Enemy enemy = enemies.get(i);
-            if (!enemy.removed && canTakePlayerFire(enemy) && weaponOverlaps(bounds, projectile.x, projectile.y, 0, enemy)) {
+            if (!enemy.removed && canTakePlayerFire(enemy) && contact.current.overlaps(enemy.detector(contactPass))) {
                 applyWeaponDamage(enemy, projectile);
             }
         }
@@ -4675,16 +4707,6 @@ public final class GameSimulation {
             case HOMING: return weapons.secondary() == WeaponInventory.Secondary.HOMING;
             default: return false;
         }
-    }
-
-    private static boolean weaponOverlaps(Bounds shot, double x, double y, double rotation, Enemy enemy) {
-        Bounds target = enemy.weaponBounds();
-        if (target == null) {
-            double radius = enemy.collisionRadius();
-            return shot.overlaps(x, y, rotation, enemy.x, enemy.y, radius, radius);
-        }
-        return shot.overlapsInTwips(x, y, rotation, enemy.damageX() + target.centerX(), enemy.damageY() + target.centerY(),
-                target.halfWidth(), target.halfHeight());
     }
 
     private static int firstWeaponContactFrame(EnemyType type) {

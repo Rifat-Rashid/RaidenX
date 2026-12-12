@@ -12,6 +12,15 @@ final class EnemyShotBounds {
     private static final Bounds LARGE = new Bounds(-5, -5, 5, 5);
     private static final Bounds SPINNING = new Bounds(-4.95, -5, 5, 5);
     private static final double SPIN_SCALE_X = 0.99508667;
+    // Use the exact tick angle (even past 360 degrees) for Flash edge rounding.
+    private static final double[] SPIN_COS = new double[256], SPIN_SIN = new double[256];
+    static {
+        for (int i = 0; i < SPIN_COS.length; i++) {
+            double angle = Math.toRadians(10.0 * i);
+            SPIN_COS[i] = Math.cos(angle);
+            SPIN_SIN[i] = Math.sin(angle);
+        }
+    }
     private static final double SIDE_HALF_WIDTH = 150 * 0.21331787;
     private final Bounds upper, lower, west, east;
 
@@ -26,16 +35,20 @@ final class EnemyShotBounds {
 
     static Bounds rotated(int symbol, double direction, int motionTicks) {
         double heading = Math.toRadians(direction);
+        return oriented(symbol, Math.cos(heading), Math.sin(heading), motionTicks);
+    }
+
+    static Bounds oriented(int symbol, double c, double s, int motionTicks) {
         if (spins(symbol)) {
             // The inner 231 clip rotates under its scaled 232 placement in shot5 and shot7.
-            double spin = Math.toRadians(10.0 * motionTicks);
-            double c = Math.cos(heading), s = Math.sin(heading);
-            double cs = Math.cos(spin), ss = Math.sin(spin);
+            boolean cached = motionTicks >= 0 && motionTicks < SPIN_COS.length;
+            double cs = cached ? SPIN_COS[motionTicks] : Math.cos(Math.toRadians(10.0 * motionTicks));
+            double ss = cached ? SPIN_SIN[motionTicks] : Math.sin(Math.toRadians(10.0 * motionTicks));
             return SPINNING.transformed(c * SPIN_SCALE_X * cs - s * ss, -c * SPIN_SCALE_X * ss - s * cs,
                     s * SPIN_SCALE_X * cs + c * ss, -s * SPIN_SCALE_X * ss + c * cs);
         }
         Bounds shape = symbol == 226 || symbol == 565 || symbol == 567 ? LARGE : STANDARD;
-        return shape.rotated(heading);
+        return shape.transformed(c, -s, s, c);
     }
 
     boolean hitsBorder(Bounds shot, double x, double y) {
