@@ -19,7 +19,7 @@ public final class RaidenXGame extends ApplicationAdapter {
     enum Screen { TITLE, STARTUP, MENU, SETTINGS, LOAD, MENU_LAUNCH, RUN, PAUSED, LOST, STAGE_CLEAR, ENDING }
 
     enum Action {
-        NONE, START, NEW_GAME, PAUSE, RESUME, RETRY, MENU,
+        NONE, START, NEW_GAME, HIGH_SCORES, PREVIOUS_BOARD, NEXT_BOARD, SAVE_SCORE, CLOSE_SCORES, PAUSE, RESUME, RETRY, MENU,
         RAIDAR, CRAZY_MONKEY, RAIDEN_FAQ, MOSS, NEXT_MISSION
     }
 
@@ -40,6 +40,7 @@ public final class RaidenXGame extends ApplicationAdapter {
     private GameRenderer renderer;
     private Preferences settings;
     private CheckpointStore checkpoints;
+    HighScores scores;
     private OriginalMenuNavigation menuNavigation;
     private PauseMenuNavigation pauseNavigation;
     private MenuLaunchSequence menuLaunch;
@@ -80,6 +81,7 @@ public final class RaidenXGame extends ApplicationAdapter {
     @Override
     public void create() {
         settings = Gdx.app.getPreferences("raidenx-settings-v1");
+        scores = new HighScores(Gdx.app.getPreferences(HighScores.FILE));
         checkpoints = new CheckpointStore(Gdx.app.getPreferences("raidenx-checkpoints"));
         difficulty = difficultyFrom(settings.getString("difficulty", "NORMAL"));
         int volume = settings.getInteger("volume", settings.getBoolean("sound", true) ? 100 : 0);
@@ -90,7 +92,7 @@ public final class RaidenXGame extends ApplicationAdapter {
         audioEnabled.accept(sound);
         assets = new GameAssets();
         input = new GameInput(this, layout);
-        renderer = new GameRenderer(layout, assets, touch, sponsorStars);
+        renderer = new GameRenderer(layout, assets, touch, sponsorStars, scores);
         resetTitleAnimation();
         if (!assets.continuousMenu && assets.titleMusic != null) {
             assets.titleMusic.setOnCompletionListener(music -> {
@@ -187,6 +189,7 @@ public final class RaidenXGame extends ApplicationAdapter {
             play(art.cue);
         }
         if (gameOverTick == art.rankingTick) {
+            if (scores.newRecord()) play(assets.pickupSound);
             selectMusic(assets.titleIdleLoop);
         }
     }
@@ -330,7 +333,12 @@ public final class RaidenXGame extends ApplicationAdapter {
         return screen == Screen.MENU || screen == Screen.SETTINGS || screen == Screen.LOAD;
     }
 
+    HighScores.Page scorePage() {
+        return scores == null ? HighScores.Page.CLOSED : scores.page();
+    }
+
     Enum<?> originalMenuPanel() {
+        if (scorePage() != HighScores.Page.CLOSED) return null;
         if (screen == Screen.PAUSED) return pauseOpening ? null : pauseNavigation.page();
         if (screen == Screen.STAGE_CLEAR) {
             return simulation.stageResultsReady() && !resultsContinuePending ? saveNavigation.page() : null;
@@ -425,6 +433,28 @@ public final class RaidenXGame extends ApplicationAdapter {
     }
 
     Action actionAt(int x, int y) {
+        if (scorePage() != HighScores.Page.CLOSED) {
+            Rectangle bounds = scorePage() == HighScores.Page.NAME ? layout.stage : layout.menu;
+            float sx = menuX(bounds, x);
+            float sy = (y - bounds.y) * ViewportLayout.WORLD_HEIGHT / bounds.height;
+            if (scorePage() == HighScores.Page.NAME) {
+                if (sy >= 211 && sy < 260 && sx >= 42 && sx < 258) {
+                    return sx < 150 ? Action.CLOSE_SCORES : Action.SAVE_SCORE;
+                }
+                return Action.NONE;
+            }
+            if (sy >= 35 && sy < 74 && sx >= 40 && sx <= 260) {
+                return sx < 150 ? Action.PREVIOUS_BOARD : Action.NEXT_BOARD;
+            }
+            return sy >= 302 && sy <= 350 && sx >= 80 && sx <= 220 ? Action.CLOSE_SCORES : Action.NONE;
+        }
+        if (rankingAvailable()) {
+            float sx = menuX(layout.stage, x);
+            float sy = (y - layout.stage.y) / layout.scale;
+            if (sx > 22 && sx < 278 && (Math.abs(sy - layout.scoreButtonY()) <= 16 || Math.abs(sy - 155) < 10)) {
+                return Action.HIGH_SCORES;
+            }
+        }
         if (screen == Screen.RUN || (screen == Screen.ENDING && !simulation.endingContinueAvailable())) {
             return touch && layout.pause.contains(x, y) ? Action.PAUSE : Action.NONE;
         }
@@ -472,6 +502,21 @@ public final class RaidenXGame extends ApplicationAdapter {
             return;
         }
         if (input.blocksMenuKey(key)) return;
+        if (scorePage() == HighScores.Page.NAME) {
+            if (key == Keys.BACKSPACE) typeInitial('\b');
+            if (key == Keys.ENTER) activate(Action.SAVE_SCORE);
+            return;
+        }
+        if (scorePage() == HighScores.Page.TABLE) {
+            if (key == Keys.LEFT) activate(Action.PREVIOUS_BOARD);
+            if (key == Keys.RIGHT) activate(Action.NEXT_BOARD);
+            if (confirm) activate(Action.CLOSE_SCORES);
+            return;
+        }
+        if (rankingAvailable() && confirm) {
+            activate(Action.HIGH_SCORES);
+            return;
+        }
         if (confirm && shouldStep()) {
             if (simulation.phase() == GameSimulation.Phase.PLAYING || screen == Screen.ENDING) {
                 activate(Action.PAUSE);
@@ -555,6 +600,7 @@ public final class RaidenXGame extends ApplicationAdapter {
     }
 
     MenuKeyGate.Group menuKeyGroup() {
+        if (scorePage() != HighScores.Page.CLOSED) return MenuKeyGate.Group.NONE;
         if (usesOriginalMenu()) {
             OriginalMenuNavigation.Page page = menuNavigation.page();
             return page == OriginalMenuNavigation.Page.SETTINGS || page == OriginalMenuNavigation.Page.LOAD
@@ -579,11 +625,17 @@ public final class RaidenXGame extends ApplicationAdapter {
     }
 
     boolean isEnteringSaveName() {
-        return screen == Screen.STAGE_CLEAR && saveNavigation.page() == SaveMenuNavigation.Page.INITIALS;
+        return scorePage() == HighScores.Page.NAME
+                || screen == Screen.STAGE_CLEAR && saveNavigation.page() == SaveMenuNavigation.Page.INITIALS;
     }
 
     boolean typeInitial(char character) {
         if (!isEnteringSaveName()) return false;
+        if (scorePage() == HighScores.Page.NAME) {
+            if (character == '\n' || character == '\r') activate(Action.SAVE_SCORE);
+            else if (scores.type(character)) play(assets.menuTypeSound);
+            return true;
+        }
         if (character == '\n' || character == '\r') {
             activateSaveChoice(saveNavigation.confirm(this::slotOccupied));
         } else if (saveNavigation.type(character)) {
@@ -681,6 +733,9 @@ public final class RaidenXGame extends ApplicationAdapter {
     private void activateOriginalMenu(OriginalMenuNavigation.Choice choice) {
         applyMenuSettings(true);
         switch (choice) {
+            case HIGH_SCORES:
+                scores.browse(difficulty);
+                return;
             case NEW_GAME:
                 MenuLaunchSequence launch = MenuLaunchSequence.newGame(displayedMenuSourceFrame(), menuSourceFrame());
                 simulation.start(difficulty, launch.grantsBombBonus());
@@ -757,6 +812,26 @@ public final class RaidenXGame extends ApplicationAdapter {
             play(assets.confirmSound);
         }
         switch (action) {
+            case HIGH_SCORES:
+                scores.openResult();
+                play(assets.confirmSound);
+                if (touch && isEnteringSaveName()) saveKeyboard.accept(true);
+                break;
+            case PREVIOUS_BOARD:
+            case NEXT_BOARD:
+                scores.cycle(action == Action.NEXT_BOARD ? 1 : -1);
+                play(assets.menuMoveSound);
+                break;
+            case SAVE_SCORE:
+            case CLOSE_SCORES:
+                if (scorePage() == HighScores.Page.NAME) {
+                    scores.finishName(action == Action.SAVE_SCORE);
+                    hideSaveKeyboard();
+                } else {
+                    scores.close();
+                }
+                play(action == Action.SAVE_SCORE ? assets.confirmSound : assets.menuBackSound);
+                break;
             case START:
                 beginStartupFromButton(assets.startup().firstFrame);
                 break;
@@ -806,6 +881,10 @@ public final class RaidenXGame extends ApplicationAdapter {
     }
 
     public void back() {
+        if (scorePage() != HighScores.Page.CLOSED) {
+            activate(Action.CLOSE_SCORES);
+            return;
+        }
         if (usesOriginalMenu()) {
             play(assets.menuBackSound);
             activateOriginalMenu(menuNavigation.back());
@@ -1111,7 +1190,10 @@ public final class RaidenXGame extends ApplicationAdapter {
         resultsContinuePending = false;
         resetFrameTiming();
         input.clearForScreenChange();
-        if (next == Screen.LOST) gameOverTick = 0;
+        if (next == Screen.LOST) {
+            gameOverTick = 0;
+            scores.record(simulation.difficulty(), simulation.score(), simulation.stageNumber(), simulation.missionNumber());
+        }
         if (next == Screen.LOST || next == Screen.STAGE_CLEAR) {
             selectMusic(null);
         }

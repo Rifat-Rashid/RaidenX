@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from verify_android_checkpoint_lifecycle import (
-    CAMPAIGN_END_SCREENSHOTS, CAMPAIGN_STAGES, PACKAGE, PID, PREFS, SETTINGS, TEST as CHECKPOINT_TEST,
+    CAMPAIGN_END_SCREENSHOTS, CAMPAIGN_STAGES, PACKAGE, PID, PREFS, SCORES, SETTINGS, TEST as CHECKPOINT_TEST,
     force_stop, preserve_preferences, run, run_campaign, run_case, save_evidence,
 )
 
@@ -32,6 +32,8 @@ CASES = (
     "navigatesAuthoredMenuSelectionsByKeyboardAndTouch",
     "loadsRockyHarbourThroughTheCheckpointMenu",
     "showsTheOriginalGameOverRankingAndRestartsTheIntro",
+    "scoreMatchesTheSwfTextFieldsAtFourTimesScale",
+    "highScoresPersistFromGameOverAndBrowseWithoutChangingDifficulty",
 )
 MOBILE_CASES = (
     "preloadsEffectsAndLoopsAtOriginalMusicBoundaries",
@@ -112,8 +114,10 @@ def verify(adb, evidence, campaign, seed, mobile=False):
                     "settings-controls-portrait.png", "settings-graphics-portrait.png",
                     "settings-difficulty-portrait.png", "load-menu-empty-slot-portrait.png",
                     "load-menu-slot-selected-portrait.png", "load-launch-portrait.png",
-                    "rocky-harbour.png", "game-over-announcement-portrait.png", "game-over-ranking-portrait.png"]
-    with preserve_preferences(adb, (PREFS, SETTINGS)):
+                    "rocky-harbour.png", "game-over-announcement-portrait.png", "game-over-ranking-portrait.png",
+                    "score-geometry.png", "score-result.png", "score-name.png", "score-highlight.png",
+                    "score-restored.png", "score-menu.png"]
+    with preserve_preferences(adb, (PREFS, SETTINGS, SCORES)):
         if evidence:
             run(adb, "shell", "run-as", PACKAGE, "rm", "-f", *("cache/" + name for name in captures))
         try:
@@ -135,7 +139,7 @@ def verify(adb, evidence, campaign, seed, mobile=False):
         finally:
             force_stop(adb)
             install(adb, DEBUG)
-    print("Restored the original checkpoints and settings.", flush=True)
+    print("Restored the original checkpoints, scores and settings.", flush=True)
     try:
         if evidence:
             save_evidence(adb, evidence, captures)

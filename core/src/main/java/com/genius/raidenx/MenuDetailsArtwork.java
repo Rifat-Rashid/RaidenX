@@ -14,6 +14,7 @@ final class MenuDetailsArtwork implements Disposable {
     enum Selector { MAIN, PAUSE, SAVE }
 
     private final Texture font;
+    private final Bank smallFont;
     private final Texture headings;
     private final TextureRegion[] stageHeadings = new TextureRegion[8];
     private final float[] headingRect;
@@ -35,7 +36,7 @@ final class MenuDetailsArtwork implements Disposable {
         JsonValue glyphs = manifest.require("fonts");
         font = texture(glyphs.getString("path"));
         Bank loadFont = new Bank(glyphs, "load", 0);
-        Bank smallFont = new Bank(glyphs, "small", 1);
+        smallFont = new Bank(glyphs, "small", 1);
         Bank infoFont = new Bank(glyphs, "information", 2);
         Bank initialsFont = new Bank(glyphs, "initials", 3);
         Bank endingFont = new Bank(glyphs, "ending", 4);
@@ -72,6 +73,24 @@ final class MenuDetailsArtwork implements Disposable {
                 readGlintOrigins(origins.require("pause")),
                 readGlintOrigins(origins.require("save")),
         };
+    }
+
+    void scoreText(SpriteBatch batch, Rectangle area, float height, String value, float centerX, float centerY,
+                   float size, float maxWidth, Color color) {
+        float width = 0;
+        for (int i = 0; i < value.length(); i++) width += smallFont.advances[smallFont.characters.indexOf(value.charAt(i))];
+        float scale = area.width / 300f;
+        float sx = Math.min(size, maxWidth / Math.max(1, width)) * scale;
+        float sy = size * scale;
+        float x = area.x + centerX * scale - (width / 2 + 2) * sx;
+        float y = height - area.y - centerY * scale - (smallFont.size - 11) * sy;
+        batch.setColor(color);
+        for (int i = 0; i < value.length(); i++) {
+            int index = smallFont.characters.indexOf(value.charAt(i));
+            batch.draw(smallFont.tiles[index], x, y, smallFont.size * sx, smallFont.size * sy);
+            x += smallFont.advances[index] * sx;
+        }
+        batch.setColor(Color.WHITE);
     }
 
     void drawHeading(SpriteBatch batch, Rectangle area, float scale, float height, int stage) {
@@ -144,6 +163,12 @@ final class MenuDetailsArtwork implements Disposable {
             this.shadow = shadow;
             this.bank = bank;
             this.alignment = alignment;
+        }
+
+        void drawScore(SpriteBatch batch, HudCounterArtwork hud, Rectangle area, float scale,
+                       float height, String value) {
+            // Ranking field 1826 has its own right edge and no shadow.
+            hud.drawNumber(batch, area.x, height - area.y, scale, ink[0], ink[1], ink[2], value, Color.YELLOW);
         }
 
         void draw(SpriteBatch batch, Rectangle area, float scale, float height, String value, Color color) {

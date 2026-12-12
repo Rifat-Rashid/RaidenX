@@ -1008,7 +1008,8 @@ public final class GameSimulation {
     private int stageTick;
     private double wrappedShotCount;
     private int phaseTick;
-    private int score;
+    // Keep awards after the maximum mission bonus from wrapping into negative HUD digits.
+    private long score;
     private int bombs;
     private int credits;
     private int commonMedals;
@@ -5492,7 +5493,7 @@ public final class GameSimulation {
     public double hqMidWreckY() { return hqMidWreckY; }
     public double hqCoreWreckX() { return hqCoreWreckX; }
     public double hqCoreWreckY() { return hqCoreWreckY; }
-    public int score() { return score; }
+    public int score() { return (int) Math.min(Integer.MAX_VALUE, score); }
     public int bombs() { return bombs; }
     public int credits() { return credits; }
     public int bombsUsed() { return bombsUsed; }

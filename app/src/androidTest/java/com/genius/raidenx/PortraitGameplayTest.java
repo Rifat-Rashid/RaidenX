@@ -1468,6 +1468,7 @@ public final class PortraitGameplayTest {
             Rectangle menu = onRenderThread(activity, () -> new Rectangle(activity.game.viewport().menu));
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_Z);
             assertEquals(RaidenXGame.Screen.MENU, onRenderThread(activity, activity.game::screen));
             captureMenu(activity, "main-menu-settings-selected-portrait.png");
@@ -1498,6 +1499,8 @@ public final class PortraitGameplayTest {
                     (int) (menu.x + menu.width * 0.8f), (int) (menu.y + menu.height * 245 / 350)) == 3);
             tapSourcePoint(menu, 225, 309);
             waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.MENU);
+            // From Setting, pass High Scores to reach Load Game.
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_UP);
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_UP);
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_SPACE);
             waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.LOAD);
@@ -2379,6 +2382,147 @@ public final class PortraitGameplayTest {
             }
         });
     }
+
+    @Test
+    public void scoreMatchesTheSwfTextFieldsAtFourTimesScale() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().menu.width > 0);
+            var field = RaidenXGame.class.getDeclaredField("assets");
+            field.setAccessible(true);
+            GameAssets assets = (GameAssets) field.get(activity.game);
+            onRenderThread(activity, () -> {
+                FrameBuffer target = new FrameBuffer(Pixmap.Format.RGBA8888, 1200, 700, false);
+                SpriteBatch batch = new SpriteBatch();
+                target.begin();
+                try {
+                    Gdx.gl.glClearColor(0.267f, 0.267f, 0.267f, 1);
+                    Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+                    batch.getProjectionMatrix().setToOrtho2D(0, 0, 1200, 700);
+                    batch.begin();
+                    assets.hudCounters.drawScore(batch, 0, 700, 4, 2179520);
+                    assets.menuDetails().ranking[0].drawScore(batch, assets.hudCounters,
+                            new Rectangle(0, 0, 1200, 1400), 4, 700, "2179520");
+                    batch.end();
+                    Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, 1200, 700);
+                    try {
+                        PixmapIO.writePNG(Gdx.files.absolute(new File(activity.getCacheDir(),
+                                "score-geometry.png").getPath()), pixels, -1, true);
+                        // Measured from r.swf fields 1538, 1526 and 1826 with Ruffle at 4x.
+                        checkScoreBounds(pixels, 0, false, 942, 28, 1186, 73);
+                        checkScoreBounds(pixels, 0, true, 950, 37, 1194, 80);
+                        checkScoreBounds(pixels, 540, false, 817, 599, 1062, 643);
+                    } finally {
+                        pixels.dispose();
+                    }
+                } finally {
+                    target.end();
+                    batch.dispose();
+                    target.dispose();
+                }
+                return null;
+            });
+        } finally {
+            finish(activity);
+        }
+    }
+
+    private static void checkScoreBounds(Pixmap pixels, int top, boolean shadow,
+                                         int left, int first, int right, int bottom) {
+        int x0 = 1200, x1 = 0, y0 = 700, y1 = 0;
+        for (int y = top; y < top + 144; y++) {
+            for (int x = 0; x < 1200; x++) {
+                int red = pixels.getPixel(x, 699 - y) >>> 24;
+                if (shadow ? red < 25 : red > 160) {
+                    x0 = Math.min(x0, x);
+                    x1 = Math.max(x1, x + 1);
+                    y0 = Math.min(y0, y);
+                    y1 = Math.max(y1, y + 1);
+                }
+            }
+        }
+        assertEquals("left", left, x0, 2);
+        assertEquals("right", right, x1, 2);
+        assertEquals("top", first, y0, 2);
+        assertEquals("bottom", bottom, y1, 2);
+    }
+
+
+    @Test
+    public void highScoresPersistFromGameOverAndBrowseWithoutChangingDifficulty() throws Exception {
+        SharedPreferences scores = instrumentation.getTargetContext()
+                .getSharedPreferences(HighScores.FILE, Context.MODE_PRIVATE);
+        String previous = scores.getString("NORMAL", null);
+        String sample = "988700,8,1,ACE;765430,7,1,JET;653200,6,1,HAWK;492500,5,1,NOVA;"
+                + "389000,4,1,ZEKE;301240,3,1,SKY;201030,2,1,VOLT;107400,1,1,FOX;45000,1,1,KAI;";
+        assertTrue(scores.edit().putString("NORMAL", sample).commit());
+        try {
+            int points;
+            try (ActivityScenario<AndroidLauncher> scenario = ActivityScenario.launch(AndroidLauncher.class)) {
+                AndroidLauncher activity = currentActivity(scenario);
+                waitFor(activity, () -> activity.game.viewport().menu.width > 0);
+                points = onRenderThread(activity, () -> {
+                    activity.game.activate(RaidenXGame.Action.NEW_GAME);
+                    GameSimulation game = activity.game.session();
+                    game.startFromCheckpoint(GameSimulation.Difficulty.NORMAL, 1, 2179300, 3, 0, 2);
+                    for (int i = 0; i < 12000 && game.phase() != GameSimulation.Phase.GAME_OVER; i++) {
+                        game.tick(GameSimulation.Input.NONE);
+                    }
+                    assertEquals(GameSimulation.Phase.GAME_OVER, game.phase());
+                    return game.score();
+                });
+                waitFor(activity, activity.game::rankingAvailable, 20_000);
+                assertTrue(scores.getString("NORMAL", "").startsWith(points + ",1,2,PILOT;"));
+                captureMenu(activity, "score-result.png");
+                Rectangle stage = onRenderThread(activity, () -> new Rectangle(activity.game.viewport().stage));
+                int buttonY = onRenderThread(activity, () -> (int) activity.game.viewport().scoreButtonY());
+                tapSourcePoint(stage, 150, buttonY);
+                waitFor(activity, activity.game::isEnteringSaveName);
+                typeSaveName(activity, "rAF12");
+                waitFor(activity, () -> activity.game.scores.draft().equals("RAF12"));
+                captureMenu(activity, "score-name.png");
+                Rectangle keyboard = onRenderThread(activity, () -> new Rectangle(activity.game.viewport().stage));
+                tapSourcePoint(keyboard, 206, 235);
+                waitFor(activity, () -> activity.game.scorePage() == HighScores.Page.TABLE && !isSaveKeyboardVisible(activity));
+                assertTrue(scores.getString("NORMAL", "").startsWith(points + ",1,2,RAF12;"));
+                captureMenu(activity, "score-highlight.png");
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+                waitFor(activity, () -> activity.game.scorePage() == HighScores.Page.CLOSED && activity.game.rankingAvailable());
+            }
+            try (ActivityScenario<AndroidLauncher> scenario = ActivityScenario.launch(AndroidLauncher.class)) {
+                AndroidLauncher activity = currentActivity(scenario);
+                waitFor(activity, () -> activity.game.viewport().menu.width > 0);
+                Rectangle menu = onRenderThread(activity, () -> {
+                    activity.game.activate(RaidenXGame.Action.MENU);
+                    return new Rectangle(activity.game.viewport().menu);
+                });
+                tapSourcePoint(menu, 150, 294);
+                waitFor(activity, () -> activity.game.scorePage() == HighScores.Page.TABLE);
+                GameSimulation.Difficulty initial = onRenderThread(activity, () -> activity.game.scores.difficulty());
+                for (int i = 0; i < 3; i++) {
+                    GameSimulation.Difficulty level = onRenderThread(activity, () -> activity.game.scores.difficulty());
+                    if (level == GameSimulation.Difficulty.NORMAL) {
+                        assertEquals(points, (int) onRenderThread(activity, () -> activity.game.scores.row(0).points));
+                        assertEquals("RAF12", onRenderThread(activity, () -> activity.game.scores.row(0).name));
+                        captureMenu(activity, "score-restored.png");
+                    }
+                    tapSourcePoint(menu, 226, 54);
+                    waitFor(activity, () -> activity.game.scores.difficulty() != level);
+                }
+                tapSourcePoint(menu, 73, 54);
+                waitFor(activity, () -> activity.game.scores.difficulty() != initial);
+                tapSourcePoint(menu, 150, 326);
+                waitFor(activity, () -> activity.game.scorePage() == HighScores.Page.CLOSED);
+                captureMenu(activity, "score-menu.png");
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER);
+                waitFor(activity, () -> activity.game.scorePage() == HighScores.Page.TABLE);
+                assertEquals(initial, onRenderThread(activity, () -> activity.game.scores.difficulty()));
+            }
+        } finally {
+            assertTrue(scores.edit().putString("NORMAL", previous).commit());
+        }
+    }
+
 
     @Test
     public void showsTheOriginalGameOverRankingAndRestartsTheIntro() throws Exception {

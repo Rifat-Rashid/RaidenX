@@ -6,7 +6,7 @@ import java.util.Objects;
 /** The menu on SWF sprite 1289, using coordinates on the original 300 x 350 stage. */
 public final class OriginalMenuNavigation {
     public enum Page {
-        MENU(1, 3, false),
+        MENU(1, 4, false),
         SETTINGS(6, 6, true),
         CONTROLS(14, 3, false),
         DIFFICULTY(19, 3, false),
@@ -28,7 +28,7 @@ public final class OriginalMenuNavigation {
     public enum Quality { LOW, MEDIUM, BEST }
 
     /** The surrounding app handles effects that leave the menu or need platform services. */
-    public enum Choice { NONE, NEW_GAME, LOAD_SLOT, SPONSOR, TITLE }
+    public enum Choice { NONE, NEW_GAME, HIGH_SCORES, LOAD_SLOT, SPONSOR, TITLE }
 
     // Root placement is (155.4, 309.2). These bands enclose the highlight and its shadow.
     private static final int FIRST_ROW_TOP = 231;
@@ -55,7 +55,7 @@ public final class OriginalMenuNavigation {
 
     public Page page() { return page; }
     public int selection() { return selection; }
-    public int sourceFrame() { return page.firstFrame + selection; }
+    public int sourceFrame() { return page == Page.MENU && selection >= 2 ? 3 : page.firstFrame + selection; }
     public Difficulty difficulty() { return difficulty; }
     public Quality quality() { return quality; }
     public int volume() { return volume; }
@@ -112,6 +112,7 @@ public final class OriginalMenuNavigation {
         switch (page) {
             case MENU:
                 if (selection == 0) return Choice.NEW_GAME;
+                if (selection == 2) return Choice.HIGH_SCORES;
                 if (selection == 1) reset(Page.LOAD, 0);
                 else reset(Page.SETTINGS, 0);
                 break;
@@ -122,7 +123,7 @@ public final class OriginalMenuNavigation {
                     case 2: return Choice.SPONSOR;
                     case 3: reset(Page.QUALITY, quality.ordinal()); break;
                     case 4: reset(Page.VOLUME, 0); break;
-                    default: resetToMenu(2); break;
+                    default: resetToMenu(3); break;
                 }
                 break;
             case DIFFICULTY:
@@ -152,7 +153,7 @@ public final class OriginalMenuNavigation {
     public Choice back() {
         switch (page) {
             case MENU: return Choice.TITLE;
-            case SETTINGS: resetToMenu(2); break;
+            case SETTINGS: resetToMenu(3); break;
             case LOAD: resetToMenu(1); break;
             case CONTROLS: reset(Page.SETTINGS, 0); break;
             case DIFFICULTY: reset(Page.SETTINGS, 1); break;
@@ -170,10 +171,13 @@ public final class OriginalMenuNavigation {
      * use the bounds on the slot numbers, live labels and Back in sprite 1289.
      */
     public int rowAt(double worldX, double worldY) {
+        if (page == Page.MENU) {
+            if (!within(worldX, 68, 246) || !(worldY >= 225 && worldY < 334)) return -1;
+            return worldY < 253 ? 0 : worldY < 281 ? 1 : worldY < 307 ? 2 : 3;
+        }
         if (!(worldY >= FIRST_ROW_TOP && worldY < LAST_ROW_BOTTOM)) return -1;
         int row = worldY < SECOND_ROW_TOP ? 0 : worldY < THIRD_ROW_TOP ? 1 : 2;
         switch (page) {
-            case MENU: return within(worldX, 71.15, 220.05) ? row : -1;
             case SETTINGS:
                 if (within(worldX, 7.15, 156.85)) return row;
                 return within(worldX, 167.15, 284.75) ? row + 3 : -1;

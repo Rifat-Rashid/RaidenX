@@ -72,6 +72,10 @@ final class ViewportLayout {
     float flightTop() { return -playArea.y * WORLD_WIDTH / playArea.width; }
     float flightBottom() { return (displayHeight - playArea.y) * WORLD_WIDTH / playArea.width; }
 
+    float scoreButtonY() {
+        return stage.y + 403 * scale < displayHeight ? 379 : 155;
+    }
+
     void fitSaveStageAboveKeyboard(int height, int keyboardInset) {
         stage.set(playArea);
         if (keyboardInset > 0) {

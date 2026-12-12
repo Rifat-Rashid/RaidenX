@@ -19,21 +19,37 @@ public class OriginalMenuNavigationTest {
         assertEquals(Difficulty.HARD, menu.difficulty());
         assertEquals(73, menu.volume());
 
-        menu.confirmAt(2);
+        menu.confirmAt(3);
         menu.confirmAt(3);
         assertEquals(24, menu.sourceFrame());
         menu.confirmAt(2);
         menu.confirmAt(5);
-        menu.confirmAt(2);
+        menu.confirmAt(3);
         menu.confirmAt(3);
         assertEquals(26, menu.sourceFrame());
 
         menu.enterMainMenu();
-        menu.confirmAt(2);
+        menu.confirmAt(3);
         menu.confirmAt(3);
         assertEquals(24, menu.sourceFrame());
         assertEquals(Difficulty.HARD, menu.difficulty());
         assertEquals(73, menu.volume());
+    }
+
+    @Test
+    public void highScoresSitBetweenLoadAndSettings() {
+        OriginalMenuNavigation menu = new OriginalMenuNavigation();
+        assertEquals(Choice.HIGH_SCORES, menu.tap(159, 294));
+        assertEquals(Page.MENU, menu.page());
+        menu.move(-1);
+        assertEquals(1, menu.selection());
+        menu.move(1);
+        assertEquals(Choice.HIGH_SCORES, menu.confirm());
+        menu.move(1);
+        menu.confirm();
+        assertEquals(Page.SETTINGS, menu.page());
+        menu.back();
+        assertEquals(3, menu.selection());
     }
 
     @Test

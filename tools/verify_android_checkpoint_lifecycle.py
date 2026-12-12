@@ -22,6 +22,7 @@ from time import monotonic
 PACKAGE = "com.genius.raidenx"
 PREFS = "shared_prefs/raidenx-checkpoints.xml"
 SETTINGS = "shared_prefs/raidenx-settings-v1.xml"
+SCORES = "shared_prefs/raidenx-high-scores-v1.xml"
 TEST = f"{PACKAGE}.PortraitGameplayTest#savesAndRestoresCheckpointAcrossLifecycle"
 NATURAL_TEST = f"{PACKAGE}.PortraitGameplayTest#savesNormallyClearStageAndRestoresAfterRestart"
 CAMPAIGN_TEST = f"{PACKAGE}.PortraitGameplayTest#playsCampaignThroughNormalAndroidControls"
@@ -218,7 +219,7 @@ def verify(adb, evidence=None, *, natural=False):
 
 def verify_campaign(adb, evidence=None, *, touch=False, seed=None):
     stages = []
-    with preserve_preferences(adb, (SETTINGS,)):
+    with preserve_preferences(adb, (SETTINGS, SCORES)):
         try:
             run_campaign(adb, stages, touch=touch, seed=seed)
         except (RuntimeError, OSError, subprocess.SubprocessError, KeyboardInterrupt):

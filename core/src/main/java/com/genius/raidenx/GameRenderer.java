@@ -70,8 +70,10 @@ final class GameRenderer implements Disposable {
     private boolean pauseOpeningGlint;
     private RaidenXGame.Screen glintScreen;
     private boolean checkpointDoors;
+    private final HighScores scores;
+    private final ScoreArtwork scoreArtwork;
 
-    GameRenderer(ViewportLayout layout, GameAssets assets, boolean touch, SponsorStarfield sponsorStars) {
+    GameRenderer(ViewportLayout layout, GameAssets assets, boolean touch, SponsorStarfield sponsorStars, HighScores scores) {
         this.layout = layout;
         this.assets = assets;
         this.touch = touch;
@@ -81,6 +83,8 @@ final class GameRenderer implements Disposable {
         pixel.fill();
         white = new Texture(pixel);
         pixel.dispose();
+        this.scores = scores;
+        scoreArtwork = new ScoreArtwork(batch, white, scores, assets.hudCounters);
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
     }
 
@@ -205,6 +209,11 @@ final class GameRenderer implements Disposable {
             batch.draw(art.rankingBackdrop, area.x, height - area.y - area.height, area.width, area.height,
                     0, sourceTop, art.rankingBackdrop.getWidth(), sourceHeight, false, false);
         }
+        if (scores.page() != HighScores.Page.CLOSED) {
+            scoreArtwork.overlay(layout, assets.menuDetails(), height, menuGlintTime);
+            batch.end();
+            return;
+        }
         image(art.rankingForeground, area.x, area.y, area.width, area.height);
         drawPortal(input, area, scale);
         Rectangle retry = art.retryPlacement;
@@ -215,9 +224,11 @@ final class GameRenderer implements Disposable {
         String[] values = {Integer.toString(game.score()), game.difficulty().name(), Integer.toString(game.missionNumber()),
                 Long.toString(levels), Integer.toString(game.bombsUsed()), Integer.toString(game.itemsCollected())};
         MenuDetailsArtwork.Field[] stats = assets.menuDetails().ranking;
-        for (int i = 0; i < values.length; i++) {
+        stats[0].drawScore(batch, assets.hudCounters, area, scale, height, values[0]);
+        for (int i = 1; i < values.length; i++) {
             stats[i].draw(batch, area, scale, height, values[i], Color.YELLOW);
         }
+        scoreArtwork.result(layout, height, menuGlintTime);
         batch.end();
     }
 
@@ -389,8 +400,17 @@ final class GameRenderer implements Disposable {
         batch.disableBlending();
         drawMenuScene(scenery, area, scale);
         batch.enableBlending();
-        drawRegisteredOption(option, area, scale, animated.optionsX, animated.optionsY);
-        drawMenuGlint(MenuDetailsArtwork.Selector.MAIN, originalMenu.sourceFrame(), area, scale, animated.optionsX, animated.optionsY);
+        if (scores.page() != HighScores.Page.CLOSED) {
+            scoreArtwork.overlay(layout, assets.menuDetails(), height, menuGlintTime);
+            batch.end();
+            return;
+        }
+        if (originalMenu.page() == OriginalMenuNavigation.Page.MENU) {
+            scoreArtwork.main(animated, assets.menuDetails(), area, height, menuGlintTime, originalMenu.selection());
+        } else {
+            drawRegisteredOption(option, area, scale, animated.optionsX, animated.optionsY);
+            drawMenuGlint(MenuDetailsArtwork.Selector.MAIN, originalMenu.sourceFrame(), area, scale, animated.optionsX, animated.optionsY);
+        }
         image(animated.foreground, area.x, area.y, area.width, area.height);
         drawPortal(input, area, scale);
         if (originalMenu.page() == OriginalMenuNavigation.Page.LOAD) {
@@ -1464,10 +1484,7 @@ final class GameRenderer implements Disposable {
     private void drawHud(GameSimulation game) {
         Rectangle area = layout.stage;
         float scale = layout.scale;
-        font.getData().setScale(12 * scale / capHeight);
-        font.setColor(Color.YELLOW);
-        font.draw(batch, Integer.toString(game.score()), area.x, height - area.y - 5 * scale,
-                area.width - 3 * scale, Align.right, false);
+        assets.hudCounters.drawScore(batch, area.x, height - area.y, scale, game.score());
         if (assets.hudBomb != null) {
             sprite(assets.hudBomb, 13, 313, 0);
         }
@@ -2065,6 +2082,7 @@ final class GameRenderer implements Disposable {
         batch.dispose();
         shapes.dispose();
         font.dispose();
+        scoreArtwork.dispose();
         white.dispose();
     }
 }

@@ -6,6 +6,14 @@
 
 Android touch controls now let the jet fly to both portrait edges. Enemies, incoming shots, player fire and pickups use the extended height for drawing and collision. The desktop version retains the original playfield. Three checks passed on the Pixel 8 emulator with the bundle-derived APK, covering touch steering and jet visibility at both edges, the Stage 1 launch, and backgrounding during play.
 
+## Local high scores
+
+Select **High Scores** between Load Game and Setting. Easy, Normal and Hard each keep ten results. The arrows switch boards without changing the game difficulty. The Stage column shows mission and stage, so 2-1 means Mission 2, Stage 1.
+
+Game Over automatically records qualifying positive scores as PILOT. Tap **Add Name** to enter up to five letters or digits. Skip keeps the saved name. Tied scores retain their order. These local LibGDX preferences use a file named `raidenx-high-scores-v1` separate from the five checkpoint slots. Clearing app data erases the boards.
+
+Gameplay uses the SWF's 15-unit device font and two-unit black shadow. Game Over uses the original ranking field placement. [Local score comparison and screenshots](reverse_engineering/android/high-scores/README.md)
+
 ## Audio and release checks
 
 Android preloads 69 effects and plays 17 music tracks from 16 FLAC streams with Flash's seek offsets and sample lengths applied. A single stream carries the intro into the menu. The Pixel 8 recording no longer contains the earlier 200 ms gap at that transition. The laser, plasma, boss volleys and ending award have regression tests for their original cues. See the [local measurements and recordings](reverse_engineering/android/audio-release-fix/README.md).
@@ -22,13 +30,13 @@ The [full-height Start screen](reverse_engineering/android/star-entry/title.mp4)
 
 The native port includes all eight stages, the ending and next mission, the original menu fly-by, and five local save slots. The portrait layout extends the scenery above and below the original 300 × 350 stage. [Menu artwork and timing](reverse_engineering/staging/menu/VISUALS.md) · [Previous builds and comparisons](reverse_engineering/PORTING_HISTORY.md)
 
-The current build passed 179 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
+The current build passed 184 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 194,000,420 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,126,046 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 188,227,380 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 194,000,493 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,212,657 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 188,325,757 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
