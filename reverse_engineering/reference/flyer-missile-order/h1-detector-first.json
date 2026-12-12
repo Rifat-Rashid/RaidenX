@@ -1,0 +1,193 @@
+{
+  "source_sha256": "333887ce6efd88aed74846120f3621c0f58a37cd91cdf448b8411fb7a9456efc",
+  "level": 1,
+  "roster": 0,
+  "next_roster": null,
+  "root_tag_changes": [
+    [
+      3,
+      39,
+      165
+    ],
+    [
+      368,
+      39,
+      1431
+    ],
+    [
+      368,
+      39,
+      1432
+    ],
+    [
+      368,
+      39,
+      1494
+    ],
+    [
+      369,
+      12,
+      null
+    ]
+  ],
+  "fields": {
+    "0": "kind tick level roster",
+    "1": "kind tick group roster start",
+    "2": "kind tick slot roster target heading",
+    "6": "kind tick flight_frame x y heading missile_top target_bottom",
+    "7": "kind tick flight_frame x y heading target_hp score",
+    "8": "kind tick detector_left top right bottom",
+    "9": "kind tick slot flight_frame x y heading target_hp",
+    "10": "kind tick detector_registered",
+    "11": "kind tick impact_x impact_y"
+  },
+  "trace": [
+    [
+      0,
+      218,
+      1,
+      0
+    ],
+    [
+      10,
+      222
+    ],
+    [
+      1,
+      235,
+      0,
+      1,
+      0
+    ],
+    [
+      2,
+      236,
+      2,
+      1,
+      null,
+      25
+    ],
+    [
+      2,
+      236,
+      1,
+      1,
+      null,
+      -25
+    ],
+    [
+      6,
+      238,
+      5,
+      150,
+      150,
+      0,
+      143,
+      142.95
+    ],
+    [
+      7,
+      238,
+      5,
+      150,
+      150,
+      0,
+      500,
+      0
+    ],
+    [
+      8,
+      238,
+      143,
+      129.05,
+      157,
+      142.95
+    ],
+    [
+      9,
+      238,
+      1,
+      6,
+      150,
+      147.6,
+      0,
+      500
+    ],
+    [
+      7,
+      239,
+      6,
+      150,
+      147.6,
+      0,
+      500,
+      0
+    ],
+    [
+      11,
+      239,
+      150,
+      143.25
+    ],
+    [
+      8,
+      239,
+      143,
+      129.05,
+      157,
+      142.95
+    ],
+    [
+      7,
+      240,
+      1,
+      150,
+      143.25,
+      0,
+      500,
+      150
+    ],
+    [
+      7,
+      241,
+      1,
+      150,
+      256,
+      0,
+      500,
+      150
+    ],
+    [
+      7,
+      242,
+      1,
+      150,
+      256,
+      0,
+      500,
+      150
+    ],
+    [
+      7,
+      243,
+      1,
+      150,
+      256,
+      0,
+      500,
+      150
+    ],
+    [
+      7,
+      244,
+      1,
+      150,
+      256,
+      0,
+      null,
+      150
+    ]
+  ],
+  "contact": "detector-first",
+  "contact_actor": "fly"
+}

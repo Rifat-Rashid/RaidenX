@@ -1,0 +1,150 @@
+{
+  "source_sha256": "333887ce6efd88aed74846120f3621c0f58a37cd91cdf448b8411fb7a9456efc",
+  "level": 8,
+  "contact_actor": "tank",
+  "contact": "detector-first",
+  "contact_hp": 10,
+  "root_tag_changes": [
+    [
+      1,
+      39,
+      12
+    ],
+    [
+      368,
+      39,
+      1389
+    ],
+    [
+      368,
+      39,
+      1390
+    ],
+    [
+      369,
+      12,
+      null
+    ]
+  ],
+  "fields": {
+    "2": "kind tick slot",
+    "6": "kind tick frame x y rotation beam_top target_bottom damage",
+    "7": "kind tick frame x y rotation hp score",
+    "8": "kind tick left top right bottom",
+    "9": "kind tick contact_y",
+    "10": "kind tick",
+    "11": "kind tick blast_center_x blast_y final_blast_x"
+  },
+  "trace": [
+    [
+      10,
+      228
+    ],
+    [
+      2,
+      232,
+      1
+    ],
+    [
+      6,
+      233,
+      3,
+      150,
+      150,
+      0,
+      136,
+      135.95,
+      10
+    ],
+    [
+      7,
+      233,
+      3,
+      150,
+      150,
+      0,
+      10,
+      0
+    ],
+    [
+      8,
+      233,
+      139,
+      104.15,
+      161,
+      135.95
+    ],
+    [
+      9,
+      233,
+      130
+    ],
+    [
+      7,
+      234,
+      3,
+      150,
+      130,
+      0,
+      0,
+      20
+    ],
+    [
+      11,
+      234,
+      150,
+      110,
+      144
+    ],
+    [
+      7,
+      235,
+      1,
+      150,
+      204,
+      0,
+      0,
+      260
+    ],
+    [
+      7,
+      236,
+      1,
+      150,
+      204,
+      0,
+      0,
+      260
+    ],
+    [
+      7,
+      237,
+      1,
+      150,
+      204,
+      0,
+      0,
+      260
+    ],
+    [
+      7,
+      238,
+      1,
+      150,
+      204,
+      0,
+      0,
+      260
+    ],
+    [
+      7,
+      239,
+      1,
+      150,
+      204,
+      0,
+      null,
+      260
+    ]
+  ]
+}

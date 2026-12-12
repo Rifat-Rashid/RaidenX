@@ -1,0 +1,59 @@
+{
+  "source_sha256": "333887ce6efd88aed74846120f3621c0f58a37cd91cdf448b8411fb7a9456efc",
+  "level": 1,
+  "roster": 0,
+  "next_roster": null,
+  "root_tag_changes": [
+    [
+      368,
+      39,
+      1432
+    ],
+    [
+      368,
+      39,
+      1494
+    ],
+    [
+      369,
+      12,
+      null
+    ]
+  ],
+  "fields": {
+    "0": "kind tick level roster",
+    "1": "kind tick group roster start",
+    "2": "kind tick slot roster target heading"
+  },
+  "trace": [
+    [
+      0,
+      218,
+      1,
+      0
+    ],
+    [
+      1,
+      219,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      220,
+      2,
+      0,
+      null,
+      25
+    ],
+    [
+      2,
+      220,
+      1,
+      0,
+      null,
+      -25
+    ]
+  ]
+}

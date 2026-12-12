@@ -1,0 +1,285 @@
+{
+  "source_sha256": "333887ce6efd88aed74846120f3621c0f58a37cd91cdf448b8411fb7a9456efc",
+  "ruffle": "0.7.1",
+  "browser": "158.0.8127.108",
+  "root_tag_changes": [
+    [
+      1,
+      39,
+      12
+    ],
+    [
+      3,
+      39,
+      106
+    ],
+    [
+      3,
+      39,
+      133
+    ],
+    [
+      3,
+      39,
+      145
+    ],
+    [
+      3,
+      39,
+      165
+    ],
+    [
+      369,
+      12,
+      null
+    ],
+    [
+      380,
+      39,
+      1659
+    ]
+  ],
+  "waves": [
+    {
+      "stage": 5,
+      "wave": 6,
+      "actors": [
+        {
+          "depth": 1,
+          "symbol": 803,
+          "x": 0,
+          "y": 0,
+          "registration_from_seek": 4
+        },
+        {
+          "depth": 2,
+          "symbol": 209,
+          "x": 140,
+          "y": 0,
+          "registration_from_seek": 10
+        },
+        {
+          "depth": 3,
+          "symbol": 209,
+          "x": 180,
+          "y": 0,
+          "registration_from_seek": 10
+        },
+        {
+          "depth": 4,
+          "symbol": 209,
+          "x": 220,
+          "y": 0,
+          "registration_from_seek": 10
+        }
+      ],
+      "ties": [
+        {
+          "registration_tick": 10,
+          "registration_from_seek": 10,
+          "registration_order": [
+            3,
+            2,
+            1
+          ],
+          "draw_order": [
+            1,
+            2,
+            3
+          ],
+          "rolls": [
+            {
+              "actor": 1,
+              "detector": 12,
+              "actor_frame": 12,
+              "bound": 8,
+              "result": 4
+            },
+            {
+              "actor": 2,
+              "detector": 12,
+              "actor_frame": 12,
+              "bound": 8,
+              "result": 1
+            },
+            {
+              "actor": 3,
+              "detector": 12,
+              "actor_frame": 12,
+              "bound": 8,
+              "result": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "wave": 45,
+      "actors": [
+        {
+          "depth": 5,
+          "symbol": 803,
+          "x": 220,
+          "y": 0,
+          "registration_from_seek": 4
+        },
+        {
+          "depth": 6,
+          "symbol": 803,
+          "x": 220,
+          "y": 0,
+          "registration_from_seek": 4
+        },
+        {
+          "depth": 7,
+          "symbol": 750,
+          "x": 20,
+          "y": 0,
+          "registration_from_seek": 0
+        },
+        {
+          "depth": 8,
+          "symbol": 750,
+          "x": 60,
+          "y": 0,
+          "registration_from_seek": 0
+        }
+      ],
+      "ties": [
+        {
+          "registration_tick": 4,
+          "registration_from_seek": 0,
+          "registration_order": [
+            2,
+            3
+          ],
+          "draw_order": [
+            3,
+            2
+          ],
+          "rolls": [
+            {
+              "actor": 3,
+              "detector": 145,
+              "actor_frame": 1,
+              "bound": 16,
+              "result": 7
+            },
+            {
+              "actor": 2,
+              "detector": 145,
+              "actor_frame": 1,
+              "bound": 16,
+              "result": 15
+            }
+          ]
+        },
+        {
+          "registration_tick": 8,
+          "registration_from_seek": 4,
+          "registration_order": [
+            1,
+            0
+          ],
+          "draw_order": [
+            0,
+            1
+          ],
+          "rolls": [
+            {
+              "actor": 0,
+              "detector": 165,
+              "actor_frame": 6,
+              "bound": 16,
+              "result": 15
+            },
+            {
+              "actor": 1,
+              "detector": 165,
+              "actor_frame": 6,
+              "bound": 16,
+              "result": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cross_wave_ties": [
+    {
+      "stage": 5,
+      "tick": 4,
+      "registers": [
+        [
+          2,
+          5,
+          6,
+          4,
+          1,
+          165,
+          5,
+          16,
+          -1
+        ],
+        [
+          2,
+          5,
+          45,
+          4,
+          7,
+          145,
+          1,
+          16,
+          -1
+        ],
+        [
+          2,
+          5,
+          45,
+          4,
+          8,
+          145,
+          1,
+          16,
+          -1
+        ]
+      ],
+      "draws": [
+        [
+          3,
+          5,
+          45,
+          4,
+          8,
+          145,
+          1,
+          16,
+          7
+        ],
+        [
+          3,
+          5,
+          45,
+          4,
+          7,
+          145,
+          1,
+          16,
+          15
+        ],
+        [
+          3,
+          5,
+          6,
+          4,
+          1,
+          165,
+          6,
+          16,
+          14
+        ]
+      ]
+    }
+  ]
+}

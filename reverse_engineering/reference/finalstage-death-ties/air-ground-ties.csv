@@ -1,0 +1,4 @@
+stage,wave,registration_tick,draw_tick,actor_depth,attachment_index,registration_index,bound,roll
+5,24,10,10,1,0,2,8,4
+5,24,10,10,2,1,1,8,1
+5,24,10,10,3,2,0,8,6
