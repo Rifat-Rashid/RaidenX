@@ -10,7 +10,7 @@ import com.badlogic.gdx.utils.JsonValue;
 
 /** Authored Up and Over/Down states for buttons 1085 and 75. */
 final class MenuButtonArtwork implements Disposable {
-    // Button 75 scales shape 11 about (153.3, 109) on Title, Main, and Game Over.
+    // Button 75 scales shape 11 about (153.3, 109) on Title and Game Over.
     static final Rectangle PORTAL_HIT = new Rectangle(34.01f, 95.05f, 194.30f, 24.3f);
     // Button 1090 places shape 11 over the sponsor card on root frames 136–349.
     static final Rectangle SPONSOR_HIT = new Rectangle(71f, 0.1f, 156.01f, 163.8f);

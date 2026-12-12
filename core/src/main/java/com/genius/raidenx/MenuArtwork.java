@@ -2,6 +2,8 @@ package com.genius.raidenx;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
@@ -18,7 +20,9 @@ final class MenuArtwork implements Disposable {
     };
 
     final TimelineArtwork scenery;
-    final Texture foreground;
+    private final Texture foreground;
+    final TextureRegion logo;
+    final TextureRegion credit;
     final OptionFrame[] options;
     final OptionFrame volumeThumb;
     final float optionsX;
@@ -30,6 +34,10 @@ final class MenuArtwork implements Disposable {
         JsonValue manifest = new JsonReader().parse(Gdx.files.internal("menu-animation-manifest.json"));
         scenery = new TimelineArtwork(manifest, null, true);
         foreground = texture(manifest.getString("foreground_path"));
+        // The original foreground combines the logo and credit at twice the stage resolution.
+        Rectangle strip = MenuButtonArtwork.CREDIT_HIT;
+        logo = new TextureRegion(foreground, 0, 0, foreground.getWidth(), (int) strip.y * 2);
+        credit = new TextureRegion(foreground, 0, (int) strip.y * 2, (int) strip.width * 2, (int) strip.height * 2);
         JsonValue origin = manifest.require("options_origin_twips");
         optionsX = origin.getFloat(0) / TWIPS_PER_PIXEL;
         optionsY = origin.getFloat(1) / TWIPS_PER_PIXEL;

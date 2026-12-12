@@ -462,6 +462,10 @@ public final class RaidenXGame extends ApplicationAdapter {
             return Action.NONE;
         }
         Rectangle area = isRunScreen() ? layout.stage : layout.menu;
+        boolean launchConfirm = screen == Screen.MENU_LAUNCH && menuLaunch.confirmFrame() > 0;
+        if (usesOriginalMenu() || launchConfirm) {
+            return layout.menuCredit.contains(x, y) ? Action.RAIDAR : Action.NONE;
+        }
         if (!area.contains(x, y)) {
             return Action.NONE;
         }
@@ -469,8 +473,7 @@ public final class RaidenXGame extends ApplicationAdapter {
         float localY = (y - area.y) * ViewportLayout.WORLD_HEIGHT / area.height;
         boolean ranking = screen == Screen.LOST && rankingAvailable();
         boolean titleFade = screen == Screen.STARTUP && StartupArtwork.isTitleFade(startupFrame);
-        boolean launchConfirm = screen == Screen.MENU_LAUNCH && menuLaunch.confirmFrame() > 0;
-        if (screen == Screen.TITLE || usesOriginalMenu() || ranking || titleFade || launchConfirm) {
+        if (screen == Screen.TITLE || ranking || titleFade) {
             if (MenuButtonArtwork.PORTAL_HIT.contains(localX, localY)
                     || ranking && MenuButtonArtwork.RANKING_PROMO_HIT.contains(localX, localY)) {
                 return Action.CRAZY_MONKEY;

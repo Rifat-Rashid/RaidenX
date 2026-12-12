@@ -131,10 +131,10 @@ final class GameRenderer implements Disposable {
             case MENU:
             case SETTINGS:
             case LOAD:
-                drawMenu(checkpointLabels, menuFrame, originalMenu, input);
+                drawMenu(checkpointLabels, menuFrame, originalMenu);
                 return;
             case MENU_LAUNCH:
-                drawMenuLaunch(menuLaunch, input, simulation.stageNumber());
+                drawMenuLaunch(menuLaunch, simulation.stageNumber());
                 return;
             case LOST:
                 drawGameOver(simulation, input, gameOverTick, stageFilter);
@@ -382,7 +382,7 @@ final class GameRenderer implements Disposable {
         }
     }
 
-    private void drawMenu(String[] checkpointLabels, int menuFrame, OriginalMenuNavigation originalMenu, GameInput input) {
+    private void drawMenu(String[] checkpointLabels, int menuFrame, OriginalMenuNavigation originalMenu) {
         Rectangle area = layout.menu;
         float scale = area.width / ViewportLayout.WORLD_WIDTH;
         MenuArtwork animated = assets.animatedMenu();
@@ -405,8 +405,7 @@ final class GameRenderer implements Disposable {
             drawRegisteredOption(option, area, scale, animated.optionsX, animated.optionsY);
             drawMenuGlint(MenuDetailsArtwork.Selector.MAIN, originalMenu.sourceFrame(), area, scale, animated.optionsX, animated.optionsY);
         }
-        image(animated.foreground, area.x, area.y, area.width, area.height);
-        drawPortal(input, area, scale);
+        drawMenuBranding(animated, area, scale);
         if (originalMenu.page() == OriginalMenuNavigation.Page.LOAD) {
             drawSlotLabels(assets.menuDetails().load, area, scale, checkpointLabels, originalMenu.selection());
         } else if (originalMenu.page() == OriginalMenuNavigation.Page.VOLUME) {
@@ -415,7 +414,15 @@ final class GameRenderer implements Disposable {
         batch.end();
     }
 
-    private void drawMenuLaunch(MenuLaunchSequence launch, GameInput input, int stage) {
+    private void drawMenuBranding(MenuArtwork art, Rectangle area, float scale) {
+        batch.setColor(Color.WHITE);
+        float logoHeight = art.logo.getRegionHeight() * .5f * scale;
+        batch.draw(art.logo, area.x, height - area.y - logoHeight, area.width, logoHeight);
+        Rectangle credit = layout.menuCredit;
+        batch.draw(art.credit, credit.x, height - credit.y - credit.height, credit.width, credit.height);
+    }
+
+    private void drawMenuLaunch(MenuLaunchSequence launch, int stage) {
         MenuLaunchArtwork art = assets.menuLaunch();
         if (launch.confirmFrame() > 0) {
             Rectangle area = layout.menu;
@@ -426,8 +433,7 @@ final class GameRenderer implements Disposable {
             batch.begin();
             drawMenuScene(scenery, area, scale);
             art.confirm.draw(batch, area, scale, height, launch.confirmFrame());
-            image(menu.foreground, area.x, area.y, area.width, area.height);
-            drawPortal(input, area, scale);
+            drawMenuBranding(menu, area, scale);
         } else {
             batch.begin();
             rectangle(0, 0, width, height, Color.BLACK);

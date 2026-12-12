@@ -8,6 +8,7 @@ final class ViewportLayout {
     static final float WORLD_HEIGHT = GameSimulation.HEIGHT;
 
     final Rectangle menu = new Rectangle();
+    final Rectangle menuCredit = new Rectangle();
     final Rectangle stage = new Rectangle();
     final Rectangle pause = new Rectangle();
     final Rectangle fire = new Rectangle();
@@ -40,6 +41,12 @@ final class ViewportLayout {
         displayHeight = height;
         unit = touch ? Math.max(1, density) : Math.max(0.65f, Math.min(width, height) / 450f);
         fit(menu, left, top, safeWidth, safeHeight);
+        Rectangle credit = MenuButtonArtwork.CREDIT_HIT;
+        float menuScale = menu.width / WORLD_WIDTH;
+        float padding = 6 * unit;
+        menuCredit.set(Math.max(left + padding, gestureLeft),
+                height - Math.max(bottom, gestureBottom) - padding - credit.height * menuScale,
+                credit.width * menuScale, credit.height * menuScale);
         if (!touch) {
             playArea.set(menu);
             fitSaveStageAboveKeyboard(height, 0);

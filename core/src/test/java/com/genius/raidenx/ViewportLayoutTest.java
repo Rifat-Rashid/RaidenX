@@ -8,6 +8,20 @@ import org.junit.Test;
 
 public final class ViewportLayoutTest {
     @Test
+    public void menuCreditFollowsBottomLeftSafeCornerOutsideOriginalStage() {
+        ViewportLayout layout = new ViewportLayout();
+        layout.setGestureInsets(58, 0, 88);
+        for (int height : new int[]{1920, 2400, 2640}) {
+            layout.resize(1080, height, 3, true, 0, 82, 0, 24);
+            Rectangle credit = layout.menuCredit;
+            assertEquals(58, credit.x, .01f);
+            assertEquals(height - 88 - 18, credit.y + credit.height, .01f);
+            assertTrue(credit.y > layout.menu.y + layout.menu.height);
+            assertTrue(credit.x + credit.width <= 1080);
+        }
+    }
+
+    @Test
     public void portraitProfilesFitOriginalCoordinatesAndKeepTouchControlsOutside() {
         verifyPortrait(1080, 1920, 3, 64, 32);
         verifyPortrait(1080, 2400, 2.625f, 85, 30);
