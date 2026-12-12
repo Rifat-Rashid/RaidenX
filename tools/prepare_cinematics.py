@@ -15,6 +15,9 @@ from prepare_combat_hitboxes import matrix
 SCENES = {1188: ('menu-motion', 1, 2329, 0), 1674: ('factory-takeoff', 379, 1485, 254),
           1819: ('ending-scene', 1, 1427, 1267)}
 IDENTITY = (1, 0, 0, 1, 0, 0)
+LAYER_ORIGIN = 540
+TERRAIN_DEPTH = {1097: 42, 1108: 72, 1115: 62, 1132: 44, 1133: 43, 1137: 36, 1147: 76}
+TERRAIN_CROWN = {1097, 1108, 1115, 1133}
 PLAIN = (256, 256, 256, 256, 0, 0, 0, 0)
 
 
@@ -90,10 +93,10 @@ def draw_sizes(scenes):
     return sizes
 
 
-def pieces(sprites, definitions, sizes, scratch, ffdec):
+def layer_movie(sprites, definitions, sizes, movie):
     # A synthetic display list renders each child at its own pivot, without
     # its parent motion. The source definitions (including masks) are unchanged.
-    origin = 540
+    origin = LAYER_ORIGIN
     plan = []
     body = bytearray()
     for i, scale in sorted(sizes.items()):
@@ -115,8 +118,14 @@ def pieces(sprites, definitions, sizes, scratch, ffdec):
     for kind, definition in definitions:
         data.extend(tagged(kind, definition))
     data.extend(body + tagged(0))
-    movie = scratch / "layers.swf"
     movie.write_bytes(b"FWS\x06" + struct.pack("<I", len(data) + 8) + data)
+    return plan
+
+
+def pieces(sprites, definitions, sizes, scratch, ffdec):
+    origin = LAYER_ORIGIN
+    movie = scratch / "layers.swf"
+    plan = layer_movie(sprites, definitions, sizes, movie)
     output = scratch / "layers"
     checked_call(ffdec + ["-export", "frame", str(output), str(movie)])
     assets = {}
@@ -138,11 +147,10 @@ def pieces(sprites, definitions, sizes, scratch, ffdec):
 def portrait_terrain(assets):
     # Continue the actual river, canopy and ground *before* their camera transform.
     # Aircraft, logo and foreground objects never enter the extra scenery strip.
-    for symbol, depth in ((1097, 42), (1108, 72), (1115, 62), (1132, 44),
-                          (1133, 43), (1137, 36), (1147, 76)):
+    for symbol, depth in TERRAIN_DEPTH.items():
         img, (x, y), scale = assets[symbol, 0]
         w, h = img.size
-        top = 115 if symbol in (1097, 1108, 1115, 1133) else 0
+        top = 115 if symbol in TERRAIN_CROWN else 0
         # These JPEXS bounds include anti-aliased strokes outside the opaque
         # bank. Start inside the bank so a stretched transparent row can't
         # expose the sky underneath it.
