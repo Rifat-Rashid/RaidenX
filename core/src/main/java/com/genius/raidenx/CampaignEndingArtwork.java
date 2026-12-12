@@ -90,7 +90,7 @@ final class CampaignEndingArtwork implements Disposable {
     }
 
     private static Texture load(String path) {
-        Texture texture = new Texture(Gdx.files.internal(path));
+        Texture texture = GameAssets.requireTexture(path);
         texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         return texture;
     }

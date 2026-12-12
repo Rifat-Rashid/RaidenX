@@ -67,6 +67,7 @@ final class GameAssets implements Disposable {
     private StageOneBossArtwork stageOneBossArt;
     private StageOneFlyerArtwork stageOneFlyer;
     private RockyFlyerArtwork rockyFlyer;
+    private BossEffects bossEffects;
     private StageFourEffectsArtwork stageFourEffects;
     private BasaltCityArtwork basaltCity;
     private FactoryBossArtwork factoryBoss;
@@ -277,13 +278,18 @@ final class GameAssets implements Disposable {
         return satelliteArtwork;
     }
 
+    private BossEffects bossEffects() {
+        if (bossEffects == null) bossEffects = new BossEffects();
+        return bossEffects;
+    }
+
     StageFourEffectsArtwork stageFourEffects() {
-        if (stageFourEffects == null) stageFourEffects = new StageFourEffectsArtwork();
+        if (stageFourEffects == null) stageFourEffects = new StageFourEffectsArtwork(bossEffects());
         return stageFourEffects;
     }
 
     BasaltCityArtwork basaltCity() {
-        if (basaltCity == null) basaltCity = new BasaltCityArtwork();
+        if (basaltCity == null) basaltCity = new BasaltCityArtwork(bossEffects());
         return basaltCity;
     }
 
@@ -295,7 +301,7 @@ final class GameAssets implements Disposable {
     }
 
     FactoryBossArtwork factoryBoss() {
-        if (factoryBoss == null) factoryBoss = new FactoryBossArtwork();
+        if (factoryBoss == null) factoryBoss = new FactoryBossArtwork(bossEffects());
         return factoryBoss;
     }
 
@@ -335,7 +341,7 @@ final class GameAssets implements Disposable {
     }
 
     RaidenHqBossArtwork raidenHqBoss() {
-        if (raidenHqBoss == null) raidenHqBoss = new RaidenHqBossArtwork();
+        if (raidenHqBoss == null) raidenHqBoss = new RaidenHqBossArtwork(bossEffects());
         return raidenHqBoss;
     }
 
@@ -370,7 +376,7 @@ final class GameAssets implements Disposable {
     }
 
     RockyHarbourArtwork rockyHarbour() {
-        if (rockyHarbour == null) rockyHarbour = new RockyHarbourArtwork();
+        if (rockyHarbour == null) rockyHarbour = new RockyHarbourArtwork(bossEffects());
         return rockyHarbour;
     }
 
@@ -446,17 +452,30 @@ final class GameAssets implements Disposable {
         return texture;
     }
 
+    interface WebpLoader {
+        Texture loadWebp(FileHandle file);
+    }
+
+    static Texture requireTexture(String path) {
+        Texture texture = imageFile(path);
+        if (texture == null) throw new IllegalArgumentException("Missing artwork " + path);
+        return texture;
+    }
+
     private static Texture imageFile(String path) {
         if (path == null) {
             return null;
         }
         FileHandle file = Gdx.files.internal(path);
-        if (!file.exists()) {
-            return null;
+        if (file.exists()) return new Texture(file);
+        if (Gdx.app instanceof WebpLoader && path.endsWith(".png")) {
+            String stem = path.substring(0, path.length() - 4);
+            FileHandle webp = Gdx.files.internal(stem + ".webp");
+            if (webp.exists()) return ((WebpLoader) Gdx.app).loadWebp(webp);
+            FileHandle indexed = Gdx.files.internal(stem + ".pal.png");
+            if (indexed.exists()) return new Texture(indexed);
         }
-        Texture texture = new Texture(file);
-        texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        return texture;
+        return null;
     }
 
     private static Music music(String name) {
@@ -534,6 +553,7 @@ final class GameAssets implements Disposable {
         if (stageOneBossArt != null) stageOneBossArt.dispose();
         if (stageOneFlyer != null) stageOneFlyer.dispose();
         if (rockyFlyer != null) rockyFlyer.dispose();
+        if (bossEffects != null) bossEffects.dispose();
         if (stageFourEffects != null) stageFourEffects.dispose();
         releaseBasaltCity();
         releaseFactoryBoss();

@@ -99,7 +99,7 @@ final class MenuLayerArtwork implements Disposable {
     }
 
     private Texture load(String suffix, int first, int end, Texture.TextureFilter filter) {
-        Texture page = new Texture(Gdx.files.internal(prefix + suffix + ".png"));
+        Texture page = GameAssets.requireTexture(prefix + suffix + ".png");
         page.setFilter(filter, filter);
         for (int i = first; i < end; i++) {
             int[] rect = rectangles[i];

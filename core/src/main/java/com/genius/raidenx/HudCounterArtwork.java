@@ -1,6 +1,5 @@
 package com.genius.raidenx;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -25,7 +24,7 @@ final class HudCounterArtwork implements Disposable {
     private final Counter lives;
 
     HudCounterArtwork(JsonValue definition) {
-        atlas = new Texture(Gdx.files.internal(definition.getString("path")));
+        atlas = GameAssets.requireTexture(definition.getString("path"));
         atlas.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         float density = definition.getFloat("pixels_per_unit");
         JsonValue origin = definition.require("origin_px");

@@ -22,19 +22,19 @@ final class RaidenHqBossArtwork implements Disposable {
     final Sound shotCue;
 
     private final RegisteredAtlas live;
-    private final RegisteredAtlas effects;
+    private final BossEffects effects;
     private final Form outer;
     private final Form middle;
     private final Form core;
     private final int pulseFrames;
 
-    RaidenHqBossArtwork() {
+    RaidenHqBossArtwork(BossEffects effects) {
         JsonValue manifest = new JsonReader().parse(Gdx.files.internal("stage8-boss-manifest.json"));
         float density = manifest.getFloat("pixels_per_unit");
         stageScaleY = manifest.getFloat("stage_scale_y");
         pulseFrames = manifest.getInt("pulse_frames");
         live = new RegisteredAtlas(manifest.require("live"), density);
-        effects = new RegisteredAtlas(manifest.require("effects"), density);
+        this.effects = effects;
         outer = new Form(manifest, OUTER);
         middle = new Form(manifest, MIDDLE);
         core = new Form(manifest, CORE);
@@ -64,12 +64,12 @@ final class RaidenHqBossArtwork implements Disposable {
         return live.frame(hit ? form.hitGroup : form.intactGroup, frame);
     }
 
-    RegisteredAtlasFrame defeat(Form form, int age) {
-        return age < form.effectFrames ? effects.frame(form.defeatGroup, age) : null;
+    BossEffects.Burst defeat(Form form, int age) {
+        return age < form.effectFrames ? effects.sequence("8/" + form.defeatGroup)[age] : null;
     }
 
     RegisteredAtlasFrame flash(RegisteredAtlas.FlashTrack track) {
-        return effects.frame(track.group, 0);
+        return effects.atlas.frame("8/" + track.group, 0);
     }
 
     RegisteredAtlasFrame middleWreck() { return live.frame("991_wreck", 0); }
@@ -83,7 +83,6 @@ final class RaidenHqBossArtwork implements Disposable {
     @Override
     public void dispose() {
         live.dispose();
-        effects.dispose();
         blastCue.dispose();
         transitionCue.dispose();
         largeBlastCue.dispose();

@@ -1,6 +1,7 @@
-"""Check API 23 desugaring, audio packaging, ABIs, 16 KiB alignment and SWF exclusion."""
+"""Check Android artwork, API 23 desugaring, audio packaging, ABIs and 16 KiB alignment."""
 
 import argparse
+import json
 import math
 from pathlib import Path
 import struct
@@ -44,6 +45,41 @@ def verify_cinematics(archive, prefix):
         if pos != len(data) or used != set(range(placements)):
             raise ValueError(f"Incorrect frame or placement references in {name}")
     print("  Cinematic display lists and atlas bounds verified")
+
+
+def verify_gameplay(archive, prefix):
+    names = {s[len(prefix):] for s in archive.namelist() if s.startswith(prefix)}
+    assets = json.loads(archive.read(prefix + "asset-manifest.json"))
+    if [stage["id"] for stage in assets["stages"]] != list(range(1, 9)):
+        raise ValueError("Missing stage in the campaign")
+    required = {"gfx/boss-damage-smoke.png", "boss-damage-smoke.json", "red-bomb-layers.json",
+                "gfx/weapons/red-bomb-launch.png", "gfx/weapons/red-bomb-glows.png"}
+    for stage in assets["stages"]:
+        required.update(f'{stage["strip_prefix"]}{index}.png' for index in range(stage["strip_count"]))
+    projectiles = json.loads(archive.read(prefix + "projectile-atlas.json"))
+    required.add(projectiles["texture"])
+    effects = json.loads(archive.read(prefix + "boss-effects.json"))
+    required.add(effects["path"])
+    if sum(map(len, effects["bursts"].values())) != 263:
+        raise ValueError("Missing boss animation frames")
+    logical = set(names)
+    for name in names:
+        if name.endswith((".webp", ".pal.png")):
+            png = name.removesuffix(".webp").removesuffix(".pal.png") + ".png"
+            if png in logical:
+                raise ValueError(f"Duplicate texture encodings for {png}")
+            logical.add(png)
+    if required - logical:
+        raise ValueError(f"Missing lightweight artwork: {sorted(required - logical)}")
+    redundant = set(projectiles["regions"])
+    redundant.update("gfx/" + s + ".png" for s in (
+        "stage2-boss-smoke", "stage3-boss-smoke", "stage2-boss-effects", "stage3-boss-defeat",
+        "stage4-effects", "stage5-boss-effects", "stage8-boss-effects"))
+    redundant.update(name for name in names if name.startswith(("gfx/weapons/bomb-red-atlas-", "gfx/bomb-blast-")))
+    if redundant & logical:
+        raise ValueError(f"Redundant artwork: {sorted(redundant & logical)}")
+    size = sum(item.file_size for item in archive.infolist() if item.filename.startswith(prefix + "gfx/"))
+    print(f"  Found eight stages and {len(projectiles['regions'])} packed projectile regions, {size:,} graphics bytes")
 
 
 def verify_desugaring(archive):
@@ -120,6 +156,7 @@ def verify_package(package):
         verify_desugaring(archive)
         prefix = "assets/" if is_apk else "base/assets/"
         verify_cinematics(archive, prefix)
+        verify_gameplay(archive, prefix)
         tracks = {Path(name).stem for name in archive.namelist()
                   if name.startswith(prefix + "audio/") and name.endswith(".mp3")}
         streams = {prefix + "music/" + name + ".flac"

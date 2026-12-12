@@ -70,7 +70,7 @@ final class StageClearArtwork implements Disposable {
         private final int columns;
 
         Layer(JsonValue definition) {
-            texture = new Texture(Gdx.files.internal(definition.getString("path")));
+            texture = GameAssets.requireTexture(definition.getString("path"));
             texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
             tile = new TextureRegion(texture);
             rect = definition.require("rect").asFloatArray();

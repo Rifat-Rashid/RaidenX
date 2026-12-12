@@ -81,7 +81,7 @@ final class StartupArtwork implements Disposable {
         Layer[] layers = layersAt(frame);
         if (layers.length == 0) return;
         if (atlas == null) {
-            atlas = new Texture(Gdx.files.internal(atlasPath));
+            atlas = GameAssets.requireTexture(atlasPath);
             atlas.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         }
         float scale = area.width / ViewportLayout.WORLD_WIDTH;

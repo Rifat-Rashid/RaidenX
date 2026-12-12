@@ -72,7 +72,7 @@ final class TimelineArtwork implements Disposable {
         if (wantedPage != currentPage) {
             if (pageLoader == null) {
                 releasePage();
-                setPage(new Texture(Gdx.files.internal(atlasPaths[wantedPage])), wantedPage);
+                setPage(GameAssets.requireTexture(atlasPaths[wantedPage]), wantedPage);
             } else if (!loadPrefetchedPage(wantedPage)) {
                 return region;
             }

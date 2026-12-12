@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.zip.ZipFile
 
 plugins {
@@ -74,8 +75,28 @@ android {
     // Keep full raster references for export checks, outside the Android package.
     androidResources.ignoreAssetsPatterns.addAll(rootProject.fileTree("core/assets/gfx") {
         include("menu-motion-*.jpg", "ending-scene-*.png", "factory-takeoff-*.png",
-            "menu-button-start-*.png", "menu-launch-confirm-*.png", "startup-intro-*.png")
+            "menu-button-start-*.png", "menu-launch-confirm-*.png", "startup-intro-*.png",
+            "stage2-boss-effects.png", "stage3-boss-defeat.png", "stage4-effects.png",
+            "stage5-boss-effects.png", "stage8-boss-effects.png", "stage2-boss-smoke.png",
+            "stage3-boss-smoke.png", "weapons/bomb-red-atlas-*.png",
+            "bomb-blast-*.png", "title.png", "menu.png", "menu-portrait.png",
+            "menu-title-portrait.png", "title-portrait.png")
     }.files.map { it.name })
+    // AAPT filters by basename. Reject a collision rather than omitting an unrelated sprite.
+    val artRoot = rootProject.file("core/assets")
+    val projectileJson = JsonSlurper().parseText(providers.fileContents(
+        rootProject.layout.projectDirectory.file("core/assets/projectile-atlas.json")
+    ).asText.get()) as Map<*, *>
+    val packedSprites = (projectileJson["regions"] as Map<*, *>).keys.map { it.toString() }
+    val compressed = fileTree("src/main/assets/gfx") { include("*.webp", "*.pal.png") }.files.map {
+        "gfx/" + it.name.removeSuffix(".webp").removeSuffix(".pal.png") + ".png"
+    }
+    val replacements = (packedSprites + compressed).toSet()
+    val basenames = replacements.map { it.substringAfterLast('/') }.toSet()
+    val matches = rootProject.fileTree(artRoot) { include("**/*.png") }.files
+        .filter { it.name in basenames }.map { it.relativeTo(artRoot).invariantSeparatorsPath }.toSet()
+    check(matches == replacements) { "Ambiguous or missing optimized artwork: " + (matches - replacements) + (replacements - matches) }
+    androidResources.ignoreAssetsPatterns.addAll(basenames)
     // AssetManager.openFd requires uncompressed music entries.
     androidResources.noCompress += "flac"
 }

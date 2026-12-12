@@ -74,7 +74,7 @@ final class MenuArtwork implements Disposable {
     }
 
     private static Texture texture(String path) {
-        Texture texture = new Texture(Gdx.files.internal(path));
+        Texture texture = GameAssets.requireTexture(path);
         texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         return texture;
     }

@@ -35,6 +35,23 @@ CASES = (
     "scoreMatchesTheSwfTextFieldsAtFourTimesScale",
     "highScoresPersistFromGameOverAndBrowseWithoutChangingDifficulty",
 )
+ARTWORK_CASES = (
+    "drawsTheEndingAndContinuesIntoTheNextMission",
+    "bootsInPortraitAndAcceptsMovementFireBombAndCancellationTogether",
+    "stageOneDoorsAndRunwayReachThePortraitEdges",
+    "stageOneWalkersRenderFourRegisteredFeetAndIndependentTurrets",
+    "drawsBasaltCityCarrierSwarmDamageAndDefeat",
+    "drawsRockyHarbourBossTurretDamageAndWreck",
+    "drawsGoldenDesertDamageAndDefeatEffects",
+    "drawsNuclearFactoryBossPhasesAndHandoffs",
+    "drawsAsteroidBeltTurretsDamageAndWreck",
+    "drawsDreadBattleshipExhaustDamageAndDefeat",
+    "drawsRaidenHqShellsAndTheRotatingCore",
+    "pausesAndCentersTheRedBombBeforeResumingItsShake",
+    "firesCheckpointLaserAndNuclearMissilesAndUsesTheBlueBomb",
+    "firesCheckpointPlasmaAndHomingMissilesAndUsesThePurpleBomb",
+    "navigatesAuthoredMenuSelectionsByKeyboardAndTouch",
+)
 MOBILE_CASES = (
     "transparentControlsFadeOnlyNearTheJet",
     "preloadsEffectsAndLoopsAtOriginalMusicBoundaries",
@@ -97,14 +114,24 @@ def install(adb, apk, *, test=False):
     print(f"Installed {apk.name} SHA-256 {digest}", flush=True)
 
 
-def verify(adb, evidence, campaign, seed, mobile=False):
+def verify(adb, evidence, campaign, seed, mobile=False, artwork=False):
     for apk in (DEBUG, TEST, RELEASE):
         if not apk.is_file():
             raise FileNotFoundError(apk)
     runner = build_local_runner(adb)
     install(adb, DEBUG)
     install(adb, runner, test=True)
-    if mobile:
+    if artwork:
+        captures = [
+            "title-animation-portrait.png", "startup-portrait.png", "startup-credits-portrait.png",
+            "main-menu-portrait.png", "main-menu-portrait-later.png", "settings-menu-portrait.png",
+            "new-game-confirmation-portrait.png", "controls-idle.png", "ending-opening.png",
+            "walker-1-285.png", "walker-2-112.png", "basalt-city-carrier-defeat-portrait.png",
+            "rocky-harbour-boss-damage-portrait.png", "rocky-harbour-boss-wreck-portrait.png", "golden-desert-boss-portrait.png",
+            "nuclear-factory-boss-final-damage.png", "asteroid-belt-boss-defeat.png", "dread-battleship-boss-defeat.png",
+            "raiden-hq-core-defeat.png",
+        ]
+    elif mobile:
         captures = ["checkpoint-results-before-save.png", "checkpoint-after-activity-recreation.png",
                     "checkpoint-after-process-restart.png", "pause-menu-portrait.png",
                     "flight-top.png", "flight-bottom.png", "controls-idle.png", "controls-firing.png",
@@ -136,6 +163,10 @@ def verify(adb, evidence, campaign, seed, mobile=False):
                 print("Loaded the debug save after APK replacement.", writer, reader, flush=True)
                 for case in MOBILE_CASES:
                     run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
+            elif artwork:
+                run_case(adb, f"{PACKAGE}.TextureEncodingTest#decodedPixelsMatchTheSourcePngs", {}, {})
+                for case in ARTWORK_CASES:
+                    run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
             elif campaign:
                 run_campaign(adb, [], touch=True, seed=seed)
             else:
@@ -159,9 +190,10 @@ if __name__ == "__main__":
     parser.add_argument("--evidence", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--campaign-touch", action="store_true")
+    mode.add_argument("--artwork", action="store_true", help="Test the lightweight package, menu, bosses and ending")
     mode.add_argument("--mobile", action="store_true", help="Test interruptions, input and same-key APK replacement")
     parser.add_argument("--seed", type=int)
     args = parser.parse_args()
     if args.seed is not None and (not args.campaign_touch or not -(2**63) <= args.seed < 2**63):
         parser.error("--seed requires --campaign-touch and a signed 64-bit integer")
-    verify([args.adb, "-s", args.serial], args.evidence, args.campaign_touch, args.seed, args.mobile)
+    verify([args.adb, "-s", args.serial], args.evidence, args.campaign_touch, args.seed, args.mobile, args.artwork)

@@ -17,25 +17,24 @@ final class BasaltCityArtwork implements Disposable {
     final Sound shotCue;
 
     private final RegisteredAtlas live;
-    private final RegisteredAtlas smoke;
-    private final RegisteredAtlas effects;
+    final BossDamageSmoke smoke;
+    private final BossEffects effects;
     private final RegisteredAtlasFrame[] intact;
     private final RegisteredAtlasFrame[] intactHit;
     private final RegisteredAtlasFrame[] damaged;
     private final RegisteredAtlasFrame[] damagedHit;
-    private RegisteredAtlasFrame[] smokeFrames;
-    private RegisteredAtlasFrame[] defeatFrames;
+    private BossEffects.Burst[] defeatFrames;
     private RegisteredAtlasFrame[] fighterAppearFrames;
     private RegisteredAtlasFrame debris;
 
-    BasaltCityArtwork() {
+    BasaltCityArtwork(BossEffects effects) {
         JsonValue manifest = new JsonReader().parse(Gdx.files.internal("stage2-boss-manifest.json"));
         float density = manifest.getFloat("pixels_per_unit");
         stageScaleY = manifest.getFloat("stage_scale_y");
         retainedBodyTicks = manifest.getInt("defeat_retained_body_ticks");
         live = new RegisteredAtlas(manifest.require("live"), density);
-        smoke = new RegisteredAtlas(manifest.require("smoke"), density);
-        effects = new RegisteredAtlas(manifest.require("effects"), density);
+        smoke = new BossDamageSmoke(596);
+        this.effects = effects;
         intact = live.frames("intact");
         intactHit = live.frames("intact_hit");
         damaged = live.frames("damaged");
@@ -55,26 +54,22 @@ final class BasaltCityArtwork implements Disposable {
         return poses[2 * (age / 2 % 2) + (age % 21 >= 10 ? 1 : 0)];
     }
 
-    RegisteredAtlasFrame smoke(int age) {
-        if (smokeFrames == null) smokeFrames = smoke.frames("smoke");
-        return smokeFrames[age % smokeFrames.length];
-    }
-
     RegisteredAtlasFrame fighterAppear(int frame) {
         if (fighterAppearFrames == null) fighterAppearFrames = live.frames("fighter_appear");
         return fighterAppearFrames[frame - 1];
     }
 
-    RegisteredAtlasFrame defeat(int age) {
-        if (age >= defeatLength()) return null;
-        if (defeatFrames == null) defeatFrames = effects.frames("defeat");
-        return defeatFrames[age];
+    BossEffects.Burst defeat(int age) {
+        return age < defeatLength() ? defeatFrames[age] : null;
     }
 
-    int defeatLength() { return effects.length("defeat"); }
+    int defeatLength() {
+        if (defeatFrames == null) defeatFrames = effects.sequence("2/defeat");
+        return defeatFrames.length;
+    }
 
     RegisteredAtlasFrame debris() {
-        if (debris == null) debris = effects.frames("debris")[0];
+        if (debris == null) debris = effects.atlas.frame("2/debris", 0);
         return debris;
     }
 
@@ -86,7 +81,6 @@ final class BasaltCityArtwork implements Disposable {
     public void dispose() {
         live.dispose();
         smoke.dispose();
-        effects.dispose();
         defeatCue.dispose();
         swarmCue.dispose();
         transitionCue.dispose();

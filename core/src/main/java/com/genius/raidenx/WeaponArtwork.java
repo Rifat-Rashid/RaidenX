@@ -2,8 +2,11 @@ package com.genius.raidenx;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
@@ -191,7 +194,7 @@ final class WeaponArtwork implements Disposable {
     }
 
     private static Texture texture(String path) {
-        Texture texture = new Texture(Gdx.files.internal(path));
+        Texture texture = GameAssets.requireTexture(path);
         texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         return texture;
     }
@@ -200,7 +203,7 @@ final class WeaponArtwork implements Disposable {
         return path == null ? null : sounds.computeIfAbsent(path, name -> Gdx.audio.newSound(Gdx.files.internal(name)));
     }
 
-    void releaseBombPages() { for (BombArt art : bombs.values()) art.timeline.releasePage(); }
+    void releaseBombPages() { for (BombArt art : bombs.values()) art.releasePage(); }
 
     @Override
     public void dispose() {
@@ -210,7 +213,7 @@ final class WeaponArtwork implements Disposable {
         }
         projectileAtlas.dispose();
         for (Sound sound : sounds.values()) sound.dispose();
-        for (BombArt art : bombs.values()) art.timeline.dispose();
+        for (BombArt art : bombs.values()) art.dispose();
     }
 
     static final class Frame {
@@ -229,12 +232,13 @@ final class WeaponArtwork implements Disposable {
         }
     }
 
-    static final class BombArt {
-        final TimelineArtwork timeline;
-        final float pivotX;
-        final float pivotY;
-        final float width;
-        final float height;
+    static final class BombArt implements Disposable {
+        private final TimelineArtwork timeline;
+        private final RedBombArtwork red;
+        private final float pivotX;
+        private final float pivotY;
+        private final float width;
+        private final float height;
         final String launchSound;
         final String blastSound;
         final int blastFrame;
@@ -243,7 +247,8 @@ final class WeaponArtwork implements Disposable {
 
         BombArt(JsonValue definition) {
             JsonValue data = definition.require("timeline");
-            timeline = new TimelineArtwork(data, null, true);
+            red = data.getInt("source_sprite") == 1355 ? new RedBombArtwork() : null;
+            timeline = red == null ? new TimelineArtwork(data, null, true) : null;
             float density = data.getFloat("pixels_per_unit");
             JsonValue pivot = data.require("pivot");
             pivotX = pivot.getFloat(0) / density;
@@ -256,6 +261,31 @@ final class WeaponArtwork implements Disposable {
             crackleSound = definition.getString("crackle_sound", null);
             JsonValue crackles = definition.get("crackle_source_frames");
             crackleFrames = crackles == null ? new int[0] : crackles.asIntArray();
+        }
+
+        void draw(SpriteBatch batch, Rectangle area, float scale, float screenHeight, GameSimulation.Bomb bomb) {
+            if (red != null) {
+                red.draw(batch, area.x + (float) bomb.x() * scale, screenHeight - area.y - (float) bomb.y() * scale,
+                        scale, bomb.frame());
+                return;
+            }
+            TextureRegion frame = timeline.atFrame(bomb.frame());
+            if (frame != null) {
+                batch.setColor(Color.WHITE);
+                batch.draw(frame, area.x + (float) (bomb.x() - pivotX) * scale,
+                        screenHeight - area.y - (float) (bomb.y() - pivotY + height) * scale,
+                        width * scale, height * scale);
+            }
+        }
+
+        void releasePage() {
+            if (red != null) red.dispose();
+            else timeline.releasePage();
+        }
+
+        @Override public void dispose() {
+            if (red != null) red.dispose();
+            else timeline.dispose();
         }
     }
 

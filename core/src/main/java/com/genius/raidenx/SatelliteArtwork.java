@@ -26,7 +26,7 @@ final class SatelliteArtwork implements Disposable {
         emitters = readEmitters(manifest.require("damage_emitters"));
 
         JsonValue sequence = manifest.require("destruction");
-        destructionPage = new Texture(Gdx.files.internal(sequence.getString("path")));
+        destructionPage = GameAssets.requireTexture(sequence.getString("path"));
         float density = sequence.getFloat("pixels_per_unit");
         JsonValue frames = sequence.require("frames");
         destruction = new RegisteredAtlasFrame[frames.size];

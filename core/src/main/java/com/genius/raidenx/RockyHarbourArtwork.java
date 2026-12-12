@@ -18,22 +18,16 @@ final class RockyHarbourArtwork implements Disposable {
     final Sound enemyShotCue;
 
     private final Texture livePage;
-    private final JsonValue smokeDefinition;
-    private final JsonValue effectsDefinition;
+    final BossDamageSmoke smoke;
+    private final BossEffects effects;
     private final float density;
     private final Shell intact;
     private final Shell damaged;
     private final Shell intactHit;
     private final Shell damagedHit;
     private final float[] defeatOpacity;
-    private Texture smokePage;
-    private Texture effectsPage;
-    private RegisteredAtlasFrame[] smoke;
-    private RegisteredAtlasFrame[] defeat;
-    private RegisteredAtlasFrame wreck;
-    private RegisteredAtlasFrame debris;
 
-    RockyHarbourArtwork() {
+    RockyHarbourArtwork(BossEffects effects) {
         JsonValue manifest = new JsonReader().parse(Gdx.files.internal("stage3-boss-manifest.json"));
         density = manifest.getFloat("pixels_per_unit");
         stageScaleY = manifest.getFloat("stage_scale_y");
@@ -50,8 +44,8 @@ final class RockyHarbourArtwork implements Disposable {
         damaged = new Shell(frames(livePage, liveFrames.require("damaged"), density), lightFrames);
         intactHit = new Shell(frames(livePage, liveFrames.require("intact_hit"), density), lightFrames);
         damagedHit = new Shell(frames(livePage, liveFrames.require("damaged_hit"), density), lightFrames);
-        smokeDefinition = manifest.require("smoke");
-        effectsDefinition = manifest.require("effects");
+        smoke = new BossDamageSmoke(657);
+        this.effects = effects;
         defeatOpacity = manifest.require("defeat_shell_opacity").asFloatArray();
 
         JsonValue sounds = manifest.require("sounds");
@@ -65,38 +59,12 @@ final class RockyHarbourArtwork implements Disposable {
         return hit ? intactHit : intact;
     }
 
-    RegisteredAtlasFrame smoke(int age) {
-        if (smokePage == null) {
-            smokePage = page(smokeDefinition);
-            smoke = frames(smokePage, smokeDefinition.require("frames").require("smoke"), density);
-        }
-        return smoke[age % smoke.length];
+    BossEffects.Burst defeat(int age) {
+        return age < defeatLength() ? effects.sequence("3/defeat")[age] : null;
     }
 
-    RegisteredAtlasFrame defeat(int age) {
-        if (age >= defeatLength()) return null;
-        loadEffects();
-        return defeat[age];
-    }
-
-    RegisteredAtlasFrame wreck() {
-        loadEffects();
-        return wreck;
-    }
-
-    RegisteredAtlasFrame debris() {
-        loadEffects();
-        return debris;
-    }
-
-    private void loadEffects() {
-        if (effectsPage != null) return;
-        effectsPage = page(effectsDefinition);
-        JsonValue effectsFrames = effectsDefinition.require("frames");
-        defeat = frames(effectsPage, effectsFrames.require("defeat"), density);
-        wreck = frames(effectsPage, effectsFrames.require("wreck"), density)[0];
-        debris = frames(effectsPage, effectsFrames.require("debris"), density)[0];
-    }
+    RegisteredAtlasFrame wreck() { return effects.atlas.frame("3/wreck", 0); }
+    RegisteredAtlasFrame debris() { return effects.atlas.frame("3/debris", 0); }
 
     float defeatOpacity(int age) {
         return age < defeatOpacity.length ? defeatOpacity[age] : 0;
@@ -107,7 +75,7 @@ final class RockyHarbourArtwork implements Disposable {
     }
 
     private static Texture page(JsonValue definition) {
-        Texture page = new Texture(Gdx.files.internal(definition.getString("path")));
+        Texture page = GameAssets.requireTexture(definition.getString("path"));
         page.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         return page;
     }
@@ -128,8 +96,7 @@ final class RockyHarbourArtwork implements Disposable {
     @Override
     public void dispose() {
         livePage.dispose();
-        if (smokePage != null) smokePage.dispose();
-        if (effectsPage != null) effectsPage.dispose();
+        smoke.dispose();
         defeatCue.dispose();
         openingVolleyCue.dispose();
         enemyShotCue.dispose();

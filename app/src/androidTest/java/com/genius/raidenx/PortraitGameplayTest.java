@@ -1668,6 +1668,14 @@ public final class PortraitGameplayTest {
                 return previous;
             });
             Rectangle menu = onRenderThread(activity, () -> new Rectangle(activity.game.viewport().menu));
+            assertEquals(RaidenXGame.Action.NONE, onRenderThread(activity, () ->
+                    activity.game.actionAt(Math.round(menu.x + menu.width * .4f),
+                            Math.round(menu.y + menu.height * 109 / 350))));
+            assertEquals(RaidenXGame.Action.RAIDAR, onRenderThread(activity, () -> {
+                Rectangle credit = activity.game.viewport().menuCredit;
+                return activity.game.actionAt(Math.round(credit.x + credit.width / 2),
+                        Math.round(credit.y + credit.height / 2));
+            }));
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN);

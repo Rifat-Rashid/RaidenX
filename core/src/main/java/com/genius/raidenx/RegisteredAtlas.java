@@ -1,6 +1,5 @@
 package com.genius.raidenx;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.JsonValue;
@@ -29,7 +28,7 @@ final class RegisteredAtlas implements Disposable {
 
     private RegisteredAtlasFrame[] loadFrames(String group) {
         if (texture == null) {
-            texture = new Texture(Gdx.files.internal(definition.getString("path")));
+            texture = GameAssets.requireTexture(definition.getString("path"));
             texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         }
         JsonValue placements = definition.require("frames").require(group);

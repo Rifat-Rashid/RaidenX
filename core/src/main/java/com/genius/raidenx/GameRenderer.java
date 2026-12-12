@@ -48,6 +48,7 @@ final class GameRenderer implements Disposable {
     private final List<ShipDestruction.Debris> spaceBossDebris = new ArrayList<>(32);
     private final List<HqDebris> hqDebris = new ArrayList<>(3);
     private final Affine2 stageFrameTransform = new Affine2();
+    private final Affine2 burstTransform = new Affine2();
     private final Matrix4 stageShakeTransform = new Matrix4();
     private BasaltCityDefeat basaltDefeat;
     private GameSimulation.EventPosition walkerDefeat;
@@ -604,7 +605,7 @@ final class GameRenderer implements Disposable {
         for (DesertDefeat defeat : desertDefeats) {
             StageFourEffectsArtwork effects = assets.stageFourEffects();
             if (defeat.wreckVisible()) drawRegisteredFrame(effects.wreck(defeat), defeat.x, defeat.wreckY);
-            drawRegisteredFrame(effects.burst(defeat), defeat.x, defeat.y);
+            drawBossBurst(effects.burst(defeat), defeat.x, defeat.y, 0, 1);
         }
         if (walkerDefeat != null) {
             drawStageOneBoss(walkerDefeat.symbolId(), walkerDefeat.actorFrame(), walkerDefeat.x(),
@@ -814,7 +815,8 @@ final class GameRenderer implements Disposable {
         drawScaledStageFrame(art.shell(enemy.age(), enemy.damagedAppearance(), enemy.basaltHitFlash()),
                 enemy.x(), enemy.y(), 0, art.stageScaleY, 1);
         if (enemy.basaltDamageAge() >= 0) {
-            drawScaledStageFrame(art.smoke(enemy.basaltDamageAge()), enemy.x(), enemy.y(), 0, art.stageScaleY, 1);
+            drawSmokeParticles(art.smoke.frame(), art.smoke.particles(enemy.basaltDamageAge()),
+                    enemy.x(), enemy.y(), art.stageScaleY);
         }
     }
 
@@ -835,8 +837,8 @@ final class GameRenderer implements Disposable {
     private void drawFactoryBoss(GameSimulation.Enemy enemy) {
         FactoryBossArtwork art = assets.factoryBoss();
         int symbol = enemy.type().symbolId();
-        drawScaledStageFrame(art.transition(symbol, enemy.frame()), enemy.factoryOriginX(), enemy.factoryOriginY(),
-                0, art.stageScaleY, 1);
+        drawBossBurst(art.transition(symbol, enemy.frame()), enemy.factoryOriginX(), enemy.factoryOriginY(),
+                0, art.stageScaleY);
         drawScaledStageFrame(art.shell(symbol, enemy.age(), enemy.factoryHitFlash()),
                 enemy.x(), enemy.y(), 0, art.stageScaleY, 1);
         if (enemy.factoryHatchAge() >= 0) {
@@ -862,7 +864,7 @@ final class GameRenderer implements Disposable {
                 drawScaledStageFrame(art.shell(defeat.symbol, defeat.shellAge + defeat.age, false),
                         defeat.x, defeat.y, 0, art.stageScaleY, 1);
             }
-            drawScaledStageFrame(art.defeat(defeat.symbol, defeat.age), defeat.x, defeat.y, 0, art.stageScaleY, 1);
+            drawBossBurst(art.defeat(defeat.symbol, defeat.age), defeat.x, defeat.y, 0, art.stageScaleY);
             RegisteredAtlas.FlashTrack track = defeat.symbol == FactoryBossArtwork.AIR ? art.airCore : art.finalCore;
             drawFactoryFlash(art, track, defeat.x, defeat.y, defeat.age);
         }
@@ -1049,14 +1051,14 @@ final class GameRenderer implements Disposable {
                     gunX, gunY, rotation, bodyScale, 1);
         }
         if (damageAge >= 0) {
-            drawWalkerSmoke(art.atlas.frame("smoke", 0), art.damageSmoke[damageAge % art.damageSmoke.length],
+            drawSmokeParticles(art.atlas.frame("smoke", 0), art.damageSmoke[damageAge % art.damageSmoke.length],
                     x + art.damage.x, y + art.damage.y * bodyScale, bodyScale);
         }
         if (defeatAge >= 0) {
             drawWalkerFlash(art, art.gunBlast, gunX, gunY, bodyScale, rotation, defeatAge);
             int smoke = defeatAge - StageOneBossArtwork.WRECK_SMOKE;
             if (smoke >= 0 && defeatAge < StageOneBossArtwork.BASE_REMOVED) {
-                drawWalkerSmoke(art.atlas.frame("smoke", 1), art.wreckSmoke[smoke % art.wreckSmoke.length],
+                drawSmokeParticles(art.atlas.frame("smoke", 1), art.wreckSmoke[smoke % art.wreckSmoke.length],
                         x + art.wreck.x, y + art.wreck.y * bodyScale, bodyScale);
             }
             int fade = defeatAge - StageOneBossArtwork.FADE_START;
@@ -1071,7 +1073,7 @@ final class GameRenderer implements Disposable {
         batch.draw(frame.region, frame.width, frame.height, transform);
     }
 
-    private void drawWalkerSmoke(RegisteredAtlasFrame frame, float[] row, double x, double y, float scaleY) {
+    private void drawSmokeParticles(RegisteredAtlasFrame frame, float[] row, double x, double y, float scaleY) {
         for (int i = 0; i < row.length; i += 4) {
             drawScaledStageFrame(frame, x + row[i], y + row[i + 1] * scaleY,
                     0, scaleY, row[i + 2], row[i + 3]);
@@ -1151,7 +1153,7 @@ final class GameRenderer implements Disposable {
             drawHqOuterFlash(art, art.outerFade, enemy, defeatAge);
             drawHqOuterFlash(art, art.outerCore, enemy, defeatAge);
         } else {
-            drawScaledStageFrame(art.defeat(form, defeatAge), enemy.x(), enemy.y(), rotation, art.stageScaleY, 1);
+            drawBossBurst(art.defeat(form, defeatAge), enemy.x(), enemy.y(), rotation, art.stageScaleY);
         }
     }
 
@@ -1174,10 +1176,10 @@ final class GameRenderer implements Disposable {
         if (defeat.age < art.retainedBodyTicks) {
             drawScaledStageFrame(art.shell(defeat.shellAge + defeat.age, true, false),
                     defeat.x, defeat.y, 0, art.stageScaleY, 1);
-            drawScaledStageFrame(art.smoke(defeat.smokeAge + defeat.age),
-                    defeat.x, defeat.y, 0, art.stageScaleY, 1);
+            drawSmokeParticles(art.smoke.frame(), art.smoke.particles(defeat.smokeAge + defeat.age),
+                    defeat.x, defeat.y, art.stageScaleY);
         }
-        drawScaledStageFrame(art.defeat(defeat.age), defeat.x, defeat.y, 0, art.stageScaleY, 1);
+        drawBossBurst(art.defeat(defeat.age), defeat.x, defeat.y, 0, art.stageScaleY);
     }
 
     private void drawRockyBoss(GameSimulation.Enemy enemy) {
@@ -1186,7 +1188,8 @@ final class GameRenderer implements Disposable {
         int age = enemy.damagedAppearance() ? enemy.rockyDamageAge() : enemy.age() - 1;
         drawRockyShell(art, shell, enemy.x(), enemy.y(), (float) enemy.turretRotation(), age, 1);
         if (enemy.rockyDamageAge() >= 0) {
-            drawScaledStageFrame(art.smoke(enemy.rockyDamageAge()), enemy.x(), enemy.y(), 0, art.stageScaleY, 1);
+            drawSmokeParticles(art.smoke.frame(), art.smoke.particles(enemy.rockyDamageAge()),
+                    enemy.x(), enemy.y(), art.stageScaleY);
         }
     }
 
@@ -1198,7 +1201,7 @@ final class GameRenderer implements Disposable {
             drawRockyShell(art, art.shell(false, false), defeat.x, defeat.y,
                     (float) defeat.turretRotation, defeat.age, opacity);
         }
-        drawScaledStageFrame(art.defeat(defeat.age), defeat.x, defeat.y, 0, art.stageScaleY, 1);
+        drawBossBurst(art.defeat(defeat.age), defeat.x, defeat.y, 0, art.stageScaleY);
     }
 
     private void drawRockyShell(RockyHarbourArtwork art, RockyHarbourArtwork.Shell shell,
@@ -1207,6 +1210,10 @@ final class GameRenderer implements Disposable {
         drawScaledStageFrame(shell.turret, x + art.turretOffsetX, y + art.turretOffsetY * art.stageScaleY,
                 rotation, art.stageScaleY, opacity);
         drawScaledStageFrame(shell.foreground(age), x, y, 0, art.stageScaleY, opacity);
+    }
+
+    private void drawBossBurst(BossEffects.Burst burst, double x, double y, float rotation, float heightScale) {
+        if (burst != null) burst.draw(batch, stageTransform(x, y, rotation, heightScale), burstTransform);
     }
 
     private void drawScaledStageFrame(RegisteredAtlasFrame frame, double x, double y, float rotation,
@@ -1553,14 +1560,7 @@ final class GameRenderer implements Disposable {
                     0.65f + explosion.age / 24f, 1 - explosion.age / 24f);
         }
         for (GameSimulation.Bomb bomb : game.activeBombs()) {
-            WeaponArtwork.BombArt art = weapons.bomb(bomb.type());
-            TextureRegion frame = art.timeline.atFrame(bomb.frame());
-            if (frame != null) {
-                batch.setColor(Color.WHITE);
-                batch.draw(frame, area.x + (float) (bomb.x() - art.pivotX) * scale,
-                        height - area.y - (float) (bomb.y() - art.pivotY + art.height) * scale,
-                        art.width * scale, art.height * scale);
-            }
+            weapons.bomb(bomb.type()).draw(batch, area, scale, height, bomb);
         }
     }
 
@@ -1740,7 +1740,7 @@ final class GameRenderer implements Disposable {
         }
         int finishedBombs = displayedBombTypes & ~bombTypes;
         for (GameSimulation.BombType type : GameSimulation.BombType.values()) {
-            if ((finishedBombs & 1 << type.ordinal()) != 0) weapons.bomb(type).timeline.releasePage();
+            if ((finishedBombs & 1 << type.ordinal()) != 0) weapons.bomb(type).releasePage();
         }
         displayedBombTypes = bombTypes;
         explosions.removeIf(explosion -> explosion.advance(volume));

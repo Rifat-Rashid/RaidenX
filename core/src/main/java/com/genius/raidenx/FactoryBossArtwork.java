@@ -24,17 +24,17 @@ final class FactoryBossArtwork implements Disposable {
     final RegisteredAtlas.FlashTrack airCore;
     final RegisteredAtlas.FlashTrack finalCore;
     private final RegisteredAtlas live;
-    private final RegisteredAtlas effects;
+    private final BossEffects effects;
     private final SatelliteArtwork.Emitter[] groundSmoke;
     private final SatelliteArtwork.Emitter[] airSmoke;
     private final SatelliteArtwork.Emitter[] finalSmoke;
 
-    FactoryBossArtwork() {
+    FactoryBossArtwork(BossEffects effects) {
         JsonValue manifest = new JsonReader().parse(Gdx.files.internal("stage5-boss-manifest.json"));
         float density = manifest.getFloat("pixels_per_unit");
         stageScaleY = manifest.getFloat("stage_scale_y");
         live = new RegisteredAtlas(manifest.require("live"), density);
-        effects = new RegisteredAtlas(manifest.require("effects"), density);
+        this.effects = effects;
         JsonValue emitters = manifest.require("smoke_emitters");
         groundSmoke = SatelliteArtwork.readEmitters(emitters.require("790"));
         airSmoke = SatelliteArtwork.readEmitters(emitters.require("797"));
@@ -71,19 +71,19 @@ final class FactoryBossArtwork implements Disposable {
         return symbol == GROUND ? groundSmoke : symbol == AIR ? airSmoke : finalSmoke;
     }
 
-    RegisteredAtlasFrame transition(int symbol, int frame) {
+    BossEffects.Burst transition(int symbol, int frame) {
         int age = frame - (symbol == AIR ? 31 : 423);
-        return symbol != GROUND && age >= 0 && age < 16 ? effects.frame(symbol + "_transition", age) : null;
+        return symbol != GROUND && age >= 0 && age < 16 ? effects.sequence("5/" + symbol + "_transition")[age] : null;
     }
 
-    RegisteredAtlasFrame defeat(int symbol, int age) {
-        String group = symbol + "_defeat";
-        return age < effects.length(group) ? effects.frame(group, age) : null;
+    BossEffects.Burst defeat(int symbol, int age) {
+        BossEffects.Burst[] group = effects.sequence("5/" + symbol + "_defeat");
+        return age < group.length ? group[age] : null;
     }
 
-    RegisteredAtlasFrame fuel(int age) { return effects.frame("fuel", age); }
-    RegisteredAtlasFrame debris(int symbol) { return effects.frame(symbol == FINAL ? "debris_7" : "debris_8", 0); }
-    RegisteredAtlasFrame flash(RegisteredAtlas.FlashTrack flash) { return effects.frame(flash.group, 0); }
+    RegisteredAtlasFrame fuel(int age) { return effects.atlas.frame("5/fuel", age); }
+    RegisteredAtlasFrame debris(int symbol) { return effects.atlas.frame(symbol == FINAL ? "5/debris_7" : "5/debris_8", 0); }
+    RegisteredAtlasFrame flash(RegisteredAtlas.FlashTrack flash) { return effects.atlas.frame("5/" + flash.group, 0); }
 
     private static Sound sound(JsonValue sounds, String key) {
         return Gdx.audio.newSound(Gdx.files.internal(sounds.require(key).getString("path")));
@@ -92,7 +92,6 @@ final class FactoryBossArtwork implements Disposable {
     @Override
     public void dispose() {
         live.dispose();
-        effects.dispose();
         warningCue.dispose();
         takeoffCue.dispose();
         airLaunchCue.dispose();

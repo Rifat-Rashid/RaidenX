@@ -58,6 +58,11 @@ final class CinematicLayers implements Disposable {
     }
 
     TextureRegion atFrame(int frame) {
+        // Android can recreate the framebuffer attachment while the animation is paused.
+        if (region.getTexture() != target.getColorBufferTexture()) {
+            region.setRegion(target.getColorBufferTexture());
+            lastFrame = -1;
+        }
         if (frame == lastFrame) return region;
         // Preserve an enclosing offscreen render as well as the normal Android backbuffer.
         GL20 gl = Gdx.gl;

@@ -47,7 +47,7 @@ final class GameOverArtwork implements Disposable {
     }
 
     private static Texture texture(String path) {
-        return new Texture(Gdx.files.internal(path));
+        return GameAssets.requireTexture(path);
     }
 
     private static Rectangle rectangle(JsonValue data) {

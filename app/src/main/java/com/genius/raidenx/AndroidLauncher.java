@@ -13,11 +13,17 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import com.badlogic.gdx.backends.android.AndroidAudio;
 
-public final class AndroidLauncher extends AndroidApplication {
+public final class AndroidLauncher extends AndroidApplication implements GameAssets.WebpLoader {
+    @Override public Texture loadWebp(FileHandle file) {
+        return new Texture(new WebpTextureData(file));
+    }
+
     private static final String STAGE = "raidenx.stage";
     RaidenXGame game;
     private boolean saveKeyboardRequested;

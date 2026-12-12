@@ -20,7 +20,7 @@ final class ShipDestructionArtwork implements Disposable {
 
     ShipDestructionArtwork() {
         JsonValue manifest = new JsonReader().parse(Gdx.files.internal("ship-death-manifest.json"));
-        page = new Texture(Gdx.files.internal(manifest.getString("path")));
+        page = GameAssets.requireTexture(manifest.getString("path"));
         page.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         density = manifest.getFloat("pixels_per_unit");
         burst = frames(manifest.require("burst"));

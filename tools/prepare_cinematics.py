@@ -166,7 +166,7 @@ def portrait_terrain(assets):
         assets[symbol, 0] = result, (x, y - top), scale
 
 
-def pack(assets, output):
+def pack(assets, output, name="cinema"):
     """Shelf-pack each distinct child once. Extend outer pixels for linear filtering."""
     pages, slots, seen = [], {}, {}
     for key, value in sorted(assets.items(), key=lambda kv: -(kv[1][0].height if kv[1] else 0)):
@@ -194,7 +194,7 @@ def pack(assets, output):
         slots[key] = (*seen[digest], width, height, *origin, density)
     for page, image in enumerate(pages):
         image.crop((0, 0, 2048, min(2048, image.getbbox()[3] + 1))).save(
-            output / f'gfx/cinema-{page}.png', optimize=True)
+            output / f'gfx/{name}-{page}.png', optimize=True)
     return slots
 
 
