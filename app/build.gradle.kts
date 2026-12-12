@@ -71,6 +71,11 @@ android {
     sourceSets.named("main") {
         assets.directories.add(rootProject.file("core/assets").path)
     }
+    // Keep full raster references for export checks, outside the Android package.
+    androidResources.ignoreAssetsPatterns.addAll(rootProject.fileTree("core/assets/gfx") {
+        include("menu-motion-*.jpg", "ending-scene-*.png", "factory-takeoff-*.png",
+            "menu-button-start-*.png", "menu-launch-confirm-*.png", "startup-intro-*.png")
+    }.files.map { it.name })
     // AssetManager.openFd requires uncompressed music entries.
     androidResources.noCompress += "flac"
 }

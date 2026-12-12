@@ -216,7 +216,8 @@ final class GameAssets implements Disposable {
 
     void releaseStartupPage() {
         if (startup != null) {
-            startup.timeline.releasePage();
+            startup.dispose();
+            startup = null;
         }
     }
 

@@ -23,6 +23,8 @@ final class TimelineArtwork implements Disposable {
     private int queuedPage = -1;
     private int displayedFrame = -1;
     private Texture page;
+    private final String layerFile;
+    private CinematicLayers layers;
 
     TimelineArtwork(JsonValue definition) {
         this(definition, definition.getString("audio", null));
@@ -39,7 +41,10 @@ final class TimelineArtwork implements Disposable {
         tileHeight = definition.getInt("tile_height");
         columns = definition.getInt("columns");
         tilesPerPage = columns * definition.getInt("rows");
-        pageLoader = prefetch ? new AssetManager() : null;
+        int symbol = definition.getInt("source_sprite", 0);
+        layerFile = symbol == 1188 ? "menu-motion.layers" : symbol == 1674 ? "factory-takeoff.layers"
+                : symbol == 1819 ? "ending-scene.layers" : null;
+        pageLoader = prefetch && layerFile == null ? new AssetManager() : null;
         soundtrack = musicPath == null ? null : Gdx.audio.newMusic(Gdx.files.internal(musicPath));
         if (soundtrack != null) {
             soundtrack.setLooping(false);
@@ -53,6 +58,11 @@ final class TimelineArtwork implements Disposable {
     TextureRegion atFrame(int sourceFrame) {
         if (sourceFrame < 0 || sourceFrame >= frames.length || frames[sourceFrame] < 0) {
             return null;
+        }
+        if (layerFile != null) {
+            if (layers == null) layers = new CinematicLayers(layerFile, tileHeight);
+            displayedFrame = sourceFrame;
+            return layers.atFrame(sourceFrame);
         }
         int tile = frames[sourceFrame];
         int wantedPage = tile / tilesPerPage;
@@ -110,6 +120,10 @@ final class TimelineArtwork implements Disposable {
     }
 
     void releasePage() {
+        if (layers != null) {
+            layers.dispose();
+            layers = null;
+        }
         if (pageLoader != null) {
             pageLoader.clear();
             queuedPage = -1;

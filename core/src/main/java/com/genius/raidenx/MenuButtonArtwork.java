@@ -17,18 +17,18 @@ final class MenuButtonArtwork implements Disposable {
     static final Rectangle CREDIT_HIT = new Rectangle(0, 336, 173, 14);
     static final Rectangle RANKING_PROMO_HIT = new Rectangle(32, 311, 236, 14);
 
-    final Button start;
+    final MenuLayerArtwork start;
     final Button portal;
 
     MenuButtonArtwork() {
         JsonValue data = new JsonReader().parse(Gdx.files.internal("menu-interaction-manifest.json"));
-        start = new Button(data.require("start"), true);
-        portal = new Button(data.require("portal"), false);
+        start = new MenuLayerArtwork("start");
+        portal = new Button(data.require("portal"));
     }
 
     @Override
     public void dispose() {
-        start.timeline.dispose();
+        start.dispose();
         portal.timeline.dispose();
     }
 
@@ -37,8 +37,8 @@ final class MenuButtonArtwork implements Disposable {
         private final Rectangle placement;
         private final int lastFrame;
 
-        Button(JsonValue data, boolean prefetch) {
-            timeline = new TimelineArtwork(data, null, prefetch);
+        Button(JsonValue data) {
+            timeline = new TimelineArtwork(data);
             JsonValue rect = data.require("pixel_rect");
             placement = new Rectangle(rect.getFloat(0) / 2, rect.getFloat(1) / 2,
                     rect.getFloat(2) / 2, rect.getFloat(3) / 2);

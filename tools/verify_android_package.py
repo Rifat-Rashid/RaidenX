@@ -1,6 +1,7 @@
 """Check API 23 desugaring, audio packaging, ABIs, 16 KiB alignment and SWF exclusion."""
 
 import argparse
+import math
 from pathlib import Path
 import struct
 from zipfile import ZIP_STORED, ZipFile
@@ -8,6 +9,41 @@ from zipfile import ZIP_STORED, ZipFile
 
 PAGE_SIZE = 16 * 1024
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86"}
+
+
+def verify_cinematics(archive, prefix):
+    """Check every display list and atlas reference as shipped, including the empty index zero."""
+    names = {s[len(prefix):] for s in archive.namelist() if s.startswith(prefix)}
+    for stem in ("menu-motion", "factory-takeoff", "ending-scene", "menu-button-start",
+                 "menu-launch-confirm", "startup-intro"):
+        if any(s.startswith(f"gfx/{stem}-") and s.endswith((".png", ".jpg")) for s in names):
+            raise ValueError(f"Legacy frame sheets still packaged for {stem}")
+    pages = []
+    for page in range(3):
+        header = archive.read(prefix + f"gfx/cinema-{page}.png")
+        pages.append(struct.unpack_from(">II", header, 16))
+    entry = struct.Struct(">B4H6f7hbf")
+    for name, symbol, frames in (("menu-motion", 1188, 2329), ("factory-takeoff", 1674, 1486),
+                                 ("ending-scene", 1819, 1428)):
+        data = archive.read(prefix + name + ".layers")
+        magic, source, count, placements = struct.unpack_from(">4sHHH", data)
+        if (magic, source, count) != (b"RX01", symbol, frames + 1) or not placements:
+            raise ValueError(f"Unexpected timeline header for {name}")
+        pos = 10
+        for _ in range(placements):
+            page, x, y, w, h, *transform = entry.unpack_from(data, pos)
+            if (page >= len(pages) or not w or not h or x + w > pages[page][0]
+                    or y + h > pages[page][1] or not all(map(math.isfinite, transform))):
+                raise ValueError(f"Invalid image placement in {name} at byte {pos}")
+            pos += entry.size
+        used = set()
+        for _ in range(count):
+            size = data[pos]
+            used.update(struct.unpack_from(f">{size}H", data, pos + 1))
+            pos += 1 + size * 2
+        if pos != len(data) or used != set(range(placements)):
+            raise ValueError(f"Incorrect frame or placement references in {name}")
+    print("  Cinematic display lists and atlas bounds verified")
 
 
 def verify_desugaring(archive):
@@ -83,6 +119,7 @@ def verify_package(package):
     with ZipFile(package) as archive, package.open("rb") as package_file:
         verify_desugaring(archive)
         prefix = "assets/" if is_apk else "base/assets/"
+        verify_cinematics(archive, prefix)
         tracks = {Path(name).stem for name in archive.namelist()
                   if name.startswith(prefix + "audio/") and name.endswith(".mp3")}
         streams = {prefix + "music/" + name + ".flac"

@@ -351,7 +351,6 @@ final class GameRenderer implements Disposable {
             return;
         }
         StartupArtwork artwork = assets.startup();
-        TextureRegion scenery = artwork.timeline.atFrame(sourceFrame);
         Rectangle area = layout.menu;
         float scale = area.width / ViewportLayout.WORLD_WIDTH;
         batch.begin();
@@ -373,7 +372,7 @@ final class GameRenderer implements Disposable {
                 Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
             }
         }
-        if (scenery != null) drawMenuScene(scenery, area, scale);
+        artwork.draw(batch, sourceFrame, area, width, height, touch);
         batch.end();
     }
 
@@ -418,18 +417,19 @@ final class GameRenderer implements Disposable {
 
     private void drawMenuLaunch(MenuLaunchSequence launch, GameInput input, int stage) {
         MenuLaunchArtwork art = assets.menuLaunch();
-        batch.begin();
         if (launch.confirmFrame() > 0) {
             Rectangle area = layout.menu;
             float scale = area.width / ViewportLayout.WORLD_WIDTH;
             MenuArtwork menu = assets.animatedMenu();
             TextureRegion scenery = menu.scenery.atFrame(launch.sceneryFrame());
             setFilter(scenery.getTexture(), Texture.TextureFilter.Linear);
+            batch.begin();
             drawMenuScene(scenery, area, scale);
             art.confirm.draw(batch, area, scale, height, launch.confirmFrame());
             image(menu.foreground, area.x, area.y, area.width, area.height);
             drawPortal(input, area, scale);
         } else {
+            batch.begin();
             rectangle(0, 0, width, height, Color.BLACK);
             if (touch && stage == 1) art.mosaic.drawPortraitDoors(batch, width, height, launch.mosaicFrame());
             else art.mosaic.draw(batch, layout.stage, layout.scale, height, launch.mosaicFrame());
@@ -586,7 +586,9 @@ final class GameRenderer implements Disposable {
         }
         if (takeoff != null) {
             batch.setColor(Color.WHITE);
+            batch.setBlendFunction(GL20.GL_ONE, GL20.GL_ONE_MINUS_SRC_ALPHA);
             batch.draw(takeoff, area.x, height - area.y - area.height, area.width, area.height);
+            batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         }
         for (GameSimulation.TankDefeat defeat : game.tankDefeats()) {
             if (defeat.wreckVisible()) {
@@ -1272,7 +1274,9 @@ final class GameRenderer implements Disposable {
             drawShip(game, game.phaseTick());
             if (scene != null) {
                 batch.setColor(Color.WHITE);
+                batch.setBlendFunction(GL20.GL_ONE, GL20.GL_ONE_MINUS_SRC_ALPHA);
                 batch.draw(scene, area.x, height - area.y - area.height, area.width, area.height);
+                batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
             }
             if (bonus != null) {
                 batch.setColor(Color.WHITE);

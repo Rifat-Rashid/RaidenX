@@ -11,25 +11,25 @@ import com.badlogic.gdx.utils.JsonValue;
 
 /** Original New Game sparks (1291) and launch mosaic (1340). */
 final class MenuLaunchArtwork implements Disposable {
-    final Clip confirm;
+    final MenuLayerArtwork confirm;
     final Clip mosaic;
     final Sound cue;
 
     MenuLaunchArtwork() {
         JsonValue data = new JsonReader().parse(Gdx.files.internal("menu-launch-manifest.json"));
-        confirm = new Clip(data.require("confirm"));
+        confirm = new MenuLayerArtwork("confirm");
         mosaic = new Clip(data.require("mosaic"));
         cue = Gdx.audio.newSound(Gdx.files.internal(data.require("cue").getString("path")));
     }
 
     void releasePages() {
-        confirm.timeline.releasePage();
+        confirm.release();
         mosaic.timeline.releasePage();
     }
 
     @Override
     public void dispose() {
-        confirm.timeline.dispose();
+        confirm.dispose();
         mosaic.timeline.dispose();
         cue.dispose();
     }
