@@ -23,13 +23,16 @@ For releases, also build and check the bundle.
 python tools/verify_android_package.py app/build/outputs/apk/debug/app-debug.apk app/build/outputs/bundle/release/app-release.aab
 ```
 
-The shared music files in `core/assets/audio` retain the original MP3 payloads.
-Android streams the trimmed FLAC versions under `app/src/main/assets/music`.
-The intro and menu share a single stream so the screen transition does
-not wait on another decoder. The main menu starts after the first 79,196
-samples at the original 11,025 Hz rate.
-After changing a music source, use the local SWF and FFmpeg to restore the
-sample boundaries and verify the decoded audio.
+The Android build uses NDK 28.2.13676358 and CMake 3.22.1 to build the
+bundled minimp3 decoder. The shared MP3 files in `core/assets/audio`
+contain the original SWF payloads. Android decodes the requested track
+and applies the Flash seek offset and sample count. It joins the 79,196
+intro samples at 11,025 Hz to the menu at 22,050 Hz before playing either.
+The old FLAC files are local references and stay out of the app.
+
+After changing a music source or WAV export, regenerate the Android bank
+and test probes with the local SWF and FFmpeg. The bank maps identical
+assets to one packaged file. Each sound cue retains its own playback controls.
 
 ```powershell
 python tools/prepare_android_music.py --ffmpeg $ffmpeg
@@ -46,6 +49,8 @@ separate debug-signed runner with the Java compatibility classes JUnit needs.
 .\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest :app:bundleRelease -PlocalReleaseTests
 # Generate raidenx-local-test.apk from that bundle before running the checks.
 python tools/verify_local_release.py --serial $serial --mobile
+python tools/verify_local_release.py --serial $serial --audio --evidence "$env:TEMP/raidenx-audio"
+python tools/prepare_android_music.py --ffmpeg $ffmpeg --check --decoded-dir "$env:TEMP/raidenx-audio"
 python tools/verify_local_release.py --serial $serial --campaign-touch --seed 1
 python tools/profile_android_battle.py --serial $serial --local-release --output $profileDir
 ```

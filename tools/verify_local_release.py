@@ -6,6 +6,7 @@ afterwards, then leave the local release APK installed.
 """
 
 import argparse
+import json
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -51,6 +52,13 @@ ARTWORK_CASES = (
     "firesCheckpointLaserAndNuclearMissilesAndUsesTheBlueBomb",
     "firesCheckpointPlasmaAndHomingMissilesAndUsesThePurpleBomb",
     "navigatesAuthoredMenuSelectionsByKeyboardAndTouch",
+)
+AUDIO_CASES = (
+    "preloadsEffectsAndLoopsAtOriginalMusicBoundaries",
+    "everyAndroidStreamCanReachItsLoopOrCompletion",
+    "mutedStageMusicAdvancesAndOnlyPausesWithTheGame",
+    "audioInterruptionPausesRunAndDoesNotAutoResumeOnGain",
+    "bootsInPortraitAndAcceptsMovementFireBombAndCancellationTogether",
 )
 MOBILE_CASES = (
     "transparentControlsFadeOnlyNearTheJet",
@@ -114,14 +122,16 @@ def install(adb, apk, *, test=False):
     print(f"Installed {apk.name} SHA-256 {digest}", flush=True)
 
 
-def verify(adb, evidence, campaign, seed, mobile=False, artwork=False):
+def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=False):
     for apk in (DEBUG, TEST, RELEASE):
         if not apk.is_file():
             raise FileNotFoundError(apk)
     runner = build_local_runner(adb)
     install(adb, DEBUG)
     install(adb, runner, test=True)
-    if artwork:
+    if audio:
+        captures = ["main-menu-portrait.png", "controls-idle.png"]
+    elif artwork:
         captures = [
             "title-animation-portrait.png", "startup-portrait.png", "startup-credits-portrait.png",
             "main-menu-portrait.png", "main-menu-portrait-later.png", "settings-menu-portrait.png",
@@ -158,10 +168,16 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False):
                 writer = run_case(adb, CHECKPOINT_TEST, {"keepLifecycleSlot": "true"}, {"checkpointWriterPid": PID})
                 force_stop(adb)
             install(adb, RELEASE)
+            if audio or mobile:
+                run_case(adb, f"{PACKAGE}.FlashMusicTest#decoderPreservesFlashSampleWindowsAndMenuJoin",
+                         {"exportPcm": "true"} if audio and evidence else {}, {})
             if mobile:
                 reader = run_case(adb, CHECKPOINT_TEST, writer, {"checkpointReaderPid": PID})
                 print("Loaded the debug save after APK replacement.", writer, reader, flush=True)
                 for case in MOBILE_CASES:
+                    run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
+            elif audio:
+                for case in AUDIO_CASES:
                     run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
             elif artwork:
                 run_case(adb, f"{PACKAGE}.TextureEncodingTest#decodedPixelsMatchTheSourcePngs", {}, {})
@@ -179,6 +195,15 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False):
     try:
         if evidence:
             save_evidence(adb, evidence, captures)
+            if audio:
+                index = OUTPUTS.parents[1] / "src/androidTest/assets/audio-probes.json"
+                for name, reference in json.loads(index.read_bytes()).items():
+                    path = f"cache/{name}.pcm"
+                    data = run(adb, "exec-out", "run-as", PACKAGE, "cat", path).stdout
+                    if len(data) != 2 * reference["samples"]:
+                        raise ValueError(f"Missing or truncated decoded audio for {name}")
+                    (evidence / (name + ".pcm")).write_bytes(data)
+                    run(adb, "shell", "run-as", PACKAGE, "rm", path)
     finally:
         install(adb, RELEASE)
 
@@ -191,9 +216,11 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--campaign-touch", action="store_true")
     mode.add_argument("--artwork", action="store_true", help="Test the lightweight package, menu, bosses and ending")
+    mode.add_argument("--audio", action="store_true", help="Test playback and export decoded PCM with --evidence")
     mode.add_argument("--mobile", action="store_true", help="Test interruptions, input and same-key APK replacement")
     parser.add_argument("--seed", type=int)
     args = parser.parse_args()
     if args.seed is not None and (not args.campaign_touch or not -(2**63) <= args.seed < 2**63):
         parser.error("--seed requires --campaign-touch and a signed 64-bit integer")
-    verify([args.adb, "-s", args.serial], args.evidence, args.campaign_touch, args.seed, args.mobile, args.artwork)
+    verify([args.adb, "-s", args.serial], args.evidence, args.campaign_touch, args.seed, args.mobile,
+           args.artwork, args.audio)

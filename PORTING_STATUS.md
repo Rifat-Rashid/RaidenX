@@ -24,7 +24,7 @@ Gameplay uses the SWF's 15-unit device font and two-unit black shadow. Game Over
 
 ## Audio and release checks
 
-Android preloads 69 effects and plays 17 music tracks from 16 FLAC streams with Flash's seek offsets and sample lengths applied. A single stream carries the intro into the menu. The Pixel 8 recording no longer contains the earlier 200 ms gap at that transition. The laser, plasma, boss volleys and ending award have regression tests for their original cues. See the [local measurements and recordings](reverse_engineering/android/audio-release-fix/README.md).
+Android preloads 56 distinct WAV samples for 69 independent effect names. The 17 music names resolve to 16 original MP3 payloads. Flash's seek offsets and sample lengths are stored in [the audio index](app/src/main/assets/audio-bank.json). The [native decoder](app/src/main/cpp/music.c) reads the original bytes, and [FlashMusic](app/src/main/java/com/genius/raidenx/FlashMusic.java) joins the intro and menu into one stream. A temporary uncompressed audio file is unlinked as soon as it is opened. Its storage is reclaimed when the player releases it. The previous [audio audit](reverse_engineering/android/audio-release-fix/README.md) documents the original transition gap.
 
 The Android 6 emulator ran an Easy touch campaign through all eight stages, the ending and Mission 2. Normal and Hard completed the same route in the portable simulation. The Android 6 upgrade test loaded a checkpoint saved under version code 1 in a locally signed version code 2 build. Physical ARM performance, headphone routing and a Play-delivered upgrade still need verification. Production signing remains separate.
 
@@ -40,22 +40,25 @@ The native port includes all eight stages, the ending and next mission, the orig
 
 The lightweight build passed 201 portable tests and one Android JVM test. The tests cover 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
 
-### Lightweight Android artwork
+### Lightweight Android build
 
-All 16 checks in `verify_local_release.py --artwork` passed on the Pixel 8 emulator. They cover decoded texture pixels, the menu and launch, boss scenes from each of the eight stages, all three bombs and the ending through entry into the next mission. These are targeted scene tests. The full continuous playthrough linked above used an earlier build.
+For P1, all 16 checks in `verify_local_release.py --artwork` passed on the Pixel 8 emulator. They cover decoded texture pixels, the menu and launch, boss scenes from each of the eight stages, all three bombs and the ending through entry into the next mission. These are targeted scene tests. The full continuous playthrough linked above used an earlier build.
 
-The universal test APK fell from 188,768,351 to 62,731,596 bytes after the cinematic changes and to 40,458,500 bytes after gameplay artwork and package cleanup. The final bundle is 39,320,833 bytes. The universal APK includes four CPU architectures. Production signing remains with the developer.
+For P2, all six release audio checks passed on the Pixel 8 emulator. The 16 playback streams matched all 10,488,617 reference samples in length, with a maximum difference of one 16-bit amplitude unit. Tests covered 69 effect names, music loop and completion behavior, volume, focus loss, pause and the menu-to-game transition. The [recorded handoff](reverse_engineering/android/lightweight-audio/transition.wav) had zero 20 ms windows below -60 dBFS within the three-second excerpt. The recorder's timestamps were irregular, so a physical phone is still needed to assess latency and sync.
+
+The universal test APK fell from 188,768,351 bytes to 62,731,596 after P0, 40,458,500 after P1 and 24,686,943 after P2. The final bundle is 23,733,159 bytes. The universal APK includes four CPU architectures. Production signing remains with the developer.
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **Menu** keeps the original title screen. The four-option menu and confirmation now draw the original author credit at the bottom left, inside the Android gesture insets. The website button and its hit target have been removed from these screens.
 * **P1** shares one page for explosions, shell parts and debris in Stages 2, 3, 4, 5 and 8. The Stage 2 and 3 bosses reuse smoke particles. The red bomb reuses four glow layers. Android omits 206 individual projectile images that are already in the projectile atlas. Nineteen textures use lossless WebP. The Pixel test compares their decoded RGBA bytes with hashes of the source images.
-* The APK retains all eight stages, the same gameplay code and the same audio and music payloads. Reference sheets remain in the repository for regression tests and export. Android excludes those sheets at build time.
+* **P2** replaces the packaged FLAC copies with original music plus sample timing data, and shares identical WAV files across effects. Music and effects now occupy 3,485,186 bytes in the APK. The four builds of the minimp3 decoder add 136,512 bytes. Android builds use NDK 28.2.13676358 and CMake 3.22.1.
+* The APK retains all eight stages and the gameplay code. Reference sheets and previous FLAC exports remain available for comparison and stay outside the Android package.
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 44,178,561 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 39,320,833 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 40,458,500 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 28,407,918 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 23,733,159 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 24,686,943 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
@@ -76,9 +79,9 @@ python tools/verify_android_package.py "$release/raidenx-local-test.apk" "$relea
 
 After installing the debug APK and its instrumentation APK, run the live Stage 1 save round trip with `python tools/verify_android_checkpoint_lifecycle.py --adb D:/AndroidSDK/platform-tools/adb.exe --serial emulator-5556 --natural --evidence reverse_engineering/android/checkpoint-lifecycle`. To play to mission 2 and capture each Results screen, use `--campaign` for Android keys or `--campaign-touch` for the on-screen controls, with a new evidence directory.
 
-The bundle and both APKs contain LibGDX native libraries for `arm64-v8a`, `armeabi-v7a`, `x86_64`, and `x86`. The ELF and ZIP alignment checks pass at 16 KiB. Runtime checks cover 4 KiB and 16 KiB x86_64 emulator kernels. [16 KiB runtime record](reverse_engineering/android/16k-runtime/README.md)
+The bundle and both APKs contain LibGDX and minimp3 native libraries for `arm64-v8a`, `armeabi-v7a`, `x86_64`, and `x86`. The ELF and ZIP alignment checks pass at 16 KiB. Earlier LibGDX runtime checks covered 4 KiB and 16 KiB x86_64 emulator kernels. [16 KiB runtime record](reverse_engineering/android/16k-runtime/README.md)
 
-The Pixel 8 emulator ran at 1080 × 2400. In a short menu sample the previous APK submitted 21 frames in 1.934 seconds and the lightweight APK submitted 24 frames in 2.052 seconds. These are render submissions during an instrumented menu test. The measurements do not establish the frame rate on a physical phone.
+The Pixel 8 emulator ran at 1080 × 2400. In a short menu sample the previous APK submitted 21 frames in 1.934 seconds and the P1 APK submitted 24 frames in 2.052 seconds. These are render submissions during an instrumented menu test. The measurements do not establish the frame rate on a physical phone.
 
 The battle profiler measures the render loop and the frames presented during the same interval. In the latest [back-to-back test](reverse_engineering/android/audio-release-fix/README.md), the earlier build presented 22.32 FPS and the candidate presented 22.42 FPS on a busy host. Both maintained 60 simulation ticks per second. Physical-device frame rate is unverified.
 
@@ -152,6 +155,7 @@ python tools/prepare_boss_layers.py --ffdec $ffdec
 python tools/prepare_lightweight_smoke.py --ffdec $ffdec
 python tools/prepare_lightweight_red_bomb.py --ffdec-jar $ffdec
 python tools/prepare_android_art.py
+python tools/prepare_android_music.py --ffmpeg $ffmpeg
 python tools/test_boss_layers.py
 ```
 
@@ -160,6 +164,8 @@ For the release artwork checks, first build the bundle-derived local APK describ
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest -PlocalReleaseTests
 python tools/verify_local_release.py --adb $adb --serial emulator-5556 --artwork --evidence "$env:TEMP/raidenx-artwork"
+python tools/verify_local_release.py --adb $adb --serial emulator-5556 --audio --evidence "$env:TEMP/raidenx-audio"
+python tools/prepare_android_music.py --ffmpeg $ffmpeg --check --decoded-dir "$env:TEMP/raidenx-audio"
 ```
 
 The extraction script invokes the following FFDec operations.

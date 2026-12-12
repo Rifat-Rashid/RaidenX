@@ -1,0 +1,122 @@
+{
+  "tracks": {
+    "boss-2": {
+      "symbol": 1051,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 483538
+    },
+    "ending": {
+      "symbol": 1071,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 531693
+    },
+    "menu": {
+      "symbol": 1057,
+      "rate": 22050,
+      "seek": 1633,
+      "samples": 1556339
+    },
+    "stage-1-boss-loop": {
+      "symbol": 1051,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 483538
+    },
+    "stage-1-boss": {
+      "symbol": 1049,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 204900
+    },
+    "stage-1": {
+      "symbol": 1053,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 981774
+    },
+    "stage-2-intro": {
+      "symbol": 1059,
+      "rate": 11025,
+      "seek": 1669,
+      "samples": 147871
+    },
+    "stage-2-loop": {
+      "symbol": 1061,
+      "rate": 11025,
+      "seek": 1669,
+      "samples": 814205
+    },
+    "stage-3": {
+      "symbol": 1063,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 1035316
+    },
+    "stage-4-intro": {
+      "symbol": 1064,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 72755
+    },
+    "stage-4-loop": {
+      "symbol": 1066,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 874397
+    },
+    "stage-5-takeoff": {
+      "symbol": 1072,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 546469
+    },
+    "stage-5": {
+      "symbol": 1068,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 961902
+    },
+    "stage-6": {
+      "symbol": 1069,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 844148
+    },
+    "stage-7": {
+      "symbol": 1070,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 758922
+    },
+    "title-idle-loop": {
+      "symbol": 83,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 32458
+    },
+    "title": {
+      "symbol": 1055,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 79196
+    }
+  },
+  "aliases": {
+    "explosion.wav": "bomb-blast.wav",
+    "stage-1-boss-loop.mp3": "boss-2.mp3",
+    "stage1-flyer-defeat.wav": "fighter-hit.wav",
+    "stage2-boss-swarm.wav": "boss1-charge.wav",
+    "stage3-boss-enemy-shot.wav": "stage2-boss-enemy-shot.wav",
+    "stage4-boss-burst.wav": "stage3-boss-defeat.wav",
+    "stage4-engine-burst.wav": "stage2-boss-defeat.wav",
+    "stage5-boss-defeat.wav": "stage2-boss-defeat.wav",
+    "stage5-boss-enemy-shot.wav": "stage2-boss-enemy-shot.wav",
+    "stage5-boss-final-transition.wav": "stage4-damage-flash.wav",
+    "stage5-boss-large-defeat.wav": "stage3-boss-defeat.wav",
+    "startup-enemy-shot.wav": "stage2-boss-enemy-shot.wav",
+    "tank-hit.wav": "stage1-tank-defeat.wav",
+    "weapon-pickup-vulcan.wav": "item.wav"
+  }
+}

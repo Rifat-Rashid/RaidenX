@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(raiden_music C)
+add_library(raiden_music SHARED music.c)
+target_compile_features(raiden_music PRIVATE c_std_11)
+target_compile_options(raiden_music PRIVATE -fvisibility=hidden -O2)
+target_link_options(raiden_music PRIVATE "-Wl,-z,max-page-size=16384")

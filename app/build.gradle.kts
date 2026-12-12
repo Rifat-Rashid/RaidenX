@@ -40,6 +40,13 @@ val extractGdxNatives = tasks.register<ExtractGdxNatives>("extractGdxNatives") {
 
 android {
     namespace = "com.genius.raidenx"
+    ndkVersion = "28.2.13676358"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
     compileSdk {
         version = release(37)
     }
@@ -97,8 +104,15 @@ android {
         .filter { it.name in basenames }.map { it.relativeTo(artRoot).invariantSeparatorsPath }.toSet()
     check(matches == replacements) { "Ambiguous or missing optimized artwork: " + (matches - replacements) + (replacements - matches) }
     androidResources.ignoreAssetsPatterns.addAll(basenames)
-    // AssetManager.openFd requires uncompressed music entries.
-    androidResources.noCompress += "flac"
+    // Use the original SWF payloads. Retain FLAC reference renders only on the workstation.
+    val audioBank = JsonSlurper().parseText(providers.fileContents(
+        layout.projectDirectory.file("src/main/assets/audio-bank.json")
+    ).asText.get()) as Map<*, *>
+    androidResources.ignoreAssetsPatterns.addAll((audioBank["aliases"] as Map<*, *>).keys.map { it.toString() })
+    androidResources.ignoreAssetsPatterns.addAll(fileTree("src/main/assets/music") {
+        include("*.flac")
+    }.files.map { it.name })
+    androidResources.noCompress += "wav"
 }
 
 androidComponents.onVariants { variant ->

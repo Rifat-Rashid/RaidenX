@@ -94,7 +94,7 @@ final class GameAssets implements Disposable {
         launchForest = texture("forest-launch");
         introDoors = texture("intro-doors");
         launcherY = parseYPositions(Gdx.files.internal("gfx/launcher-y.txt"));
-        Music cycle = musicFile("music/menu-cycle.flac");
+        Music cycle = music("menu-cycle.mp3");
         continuousMenu = cycle != null;
         titleMusic = continuousMenu ? cycle : music("title.mp3");
         titleIdleLoop = music("title-idle-loop.mp3");
@@ -482,12 +482,22 @@ final class GameAssets implements Disposable {
         return musicFile("audio/" + name);
     }
 
+    /** Android resolves duplicate sounds and the joined title/menu through its audio index. */
+    interface AudioCatalog {
+        boolean hasAudio(String name);
+    }
+
+    private static boolean hasAudio(FileHandle file) {
+        return Gdx.audio instanceof AudioCatalog
+                ? ((AudioCatalog) Gdx.audio).hasAudio(file.name()) : file.exists();
+    }
+
     private static Music musicFile(String path) {
         if (path == null) {
             return null;
         }
         FileHandle file = Gdx.files.internal(path);
-        if (!file.exists()) {
+        if (!hasAudio(file)) {
             return null;
         }
         Music music = Gdx.audio.newMusic(file);
@@ -509,7 +519,7 @@ final class GameAssets implements Disposable {
 
     private static Sound sound(String name) {
         FileHandle file = Gdx.files.internal("audio/" + name);
-        return file.exists() ? Gdx.audio.newSound(file) : null;
+        return hasAudio(file) ? Gdx.audio.newSound(file) : null;
     }
 
     StageClearArtwork stageClear() {

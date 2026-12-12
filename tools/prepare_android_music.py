@@ -1,11 +1,26 @@
-"""Build Android streams using Flash's sample windows. Check by decoding every FLAC."""
+"""Index original MP3 streams, their Flash sample windows and byte-identical audio aliases."""
 
 from argparse import ArgumentParser
 from pathlib import Path
+import json
 import struct
 import subprocess
 
-from prepare_assets import PROJECT, visual_definitions
+from prepare_assets import PROJECT, SOURCE_DIGEST, visual_definitions
+from hashlib import sha256
+
+
+def save_or_check(path, data, check):
+    if check:
+        if json.loads(path.read_bytes()) != data:
+            raise ValueError(f"Stale {path}. Run prepare_android_music.py after exporting audio.")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.stem == "audio-probes":
+            text = "{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in data.items()) + "\n}"
+        else:
+            text = json.dumps(data, indent=2)
+        path.write_text(text + "\n", encoding="utf8", newline="\n")
 
 
 def main():
@@ -13,17 +28,49 @@ def main():
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--swf", type=Path, default=PROJECT / "r.swf")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--reference-dir", type=Path, help="Write or check optional full-length FLAC references")
+    parser.add_argument("--decoded-dir", type=Path, help="Compare PCM exported by the Android audio tests")
     args = parser.parse_args()
-    source = {body[9:]: body[:9] for kind, body in visual_definitions(args.swf.read_bytes())
+    movie = args.swf.read_bytes()
+    if sha256(movie).hexdigest() != SOURCE_DIGEST:
+        parser.error("Expected the supplied RaidenX SWF")
+    source = {body[9:]: body[:9] for kind, body in visual_definitions(movie)
               if kind == 14 and body[2] >> 4 == 2}
-    output = PROJECT / "app/src/main/assets/music"
-    if not args.check:
+    output = args.reference_dir
+    if output and not args.check:
         output.mkdir(parents=True, exist_ok=True)
+    directory = PROJECT / "core/assets/audio"
+    aliases, seen, tracks, checks = {}, {}, {}, {}
+    for path in sorted(directory.iterdir()):
+        if path.suffix not in (".mp3", ".wav"):
+            continue
+        canonical = seen.setdefault((path.suffix, path.read_bytes()), path.name)
+        if canonical != path.name:
+            aliases[path.name] = canonical
 
     def decode(path):
         return subprocess.check_output([args.ffmpeg, "-v", "error", "-i", str(path), "-f", "s16le", "-"])
 
     def stream(name, rate, audio, symbol):
+        count = len(audio) // 2
+        # A compact set of independent PCM probes for the on-device decoder.
+        offsets = [0, count // 4, count // 2, 3 * count // 4, count - 96]
+        if name == "menu-cycle":
+            offsets.extend([1024, len(converted) // 2 - 48])
+        checks[name] = {"rate": rate, "samples": count, "probes": [
+            [i, *struct.unpack_from("<96h", audio, 2*i)] for i in offsets]}
+        if args.decoded_dir:
+            decoded = (args.decoded_dir / (name + ".pcm")).read_bytes()
+            if len(decoded) != len(audio):
+                raise ValueError(f"Incorrect sample count for {name}")
+            differences = (abs(a[0] - b[0]) for a, b in zip(struct.iter_unpack("<h", audio),
+                                                             struct.iter_unpack("<h", decoded)))
+            peak = max(differences)
+            print(f"{name}: {count} samples, peak 16-bit difference {peak}")
+            if peak > (12 if name == "menu-cycle" else 4):
+                raise ValueError(f"Incorrect sample window or waveform for {name}")
+        if not output:
+            return
         target = output / (name + ".flac")
         if not args.check:
             subprocess.run([args.ffmpeg, "-v", "error", "-y", "-f", "s16le", "-ar", str(rate),
@@ -36,11 +83,12 @@ def main():
         print(f"{target.name} matches sound {symbol}: {len(audio) // 2} samples at {rate} Hz")
 
     cycle = {}
-    for track in sorted((PROJECT / "core/assets/audio").glob("*.mp3")):
+    for track in sorted(directory.glob("*.mp3")):
         symbol, flags, samples, seek = struct.unpack("<HBIh", source[track.read_bytes()])
         if flags not in (0x26, 0x2a) or seek < 0:
             raise ValueError(f"Unexpected mono music header for {symbol}")
         rate = 11025 if flags == 0x26 else 22050
+        tracks[track.stem] = dict(symbol=symbol, rate=rate, seek=seek, samples=samples)
         audio = decode(track)[seek * 2:(seek + samples) * 2]
         if len(audio) != samples * 2:
             raise ValueError(f"Incomplete audio in {track}")
@@ -58,6 +106,10 @@ def main():
     if len(converted) * rate != len(intro) * menu_rate:
         raise ValueError("Menu intro duration changed during resampling")
     stream("menu-cycle", menu_rate, converted + menu, "1055 + 1057")
+    save_or_check(PROJECT / "app/src/main/assets/audio-bank.json",
+                  {"tracks": tracks, "aliases": aliases}, args.check)
+    save_or_check(PROJECT / "app/src/androidTest/assets/audio-probes.json", checks, args.check)
+    print(f"{len(tracks)} original MP3 windows, {len(checks)} playback streams and {len(aliases)} aliases")
 
 
 if __name__ == "__main__":

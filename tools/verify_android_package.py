@@ -149,30 +149,43 @@ def verify_elf(data, name):
         raise ValueError(f"No ELF LOAD segments in {name}")
 
 
+def verify_audio(archive, prefix, is_apk):
+    bank = json.loads(archive.read(prefix + "audio-bank.json"))
+    aliases = bank["aliases"]
+    source = Path(__file__).resolve().parents[1] / "core/assets/audio"
+    originals = {p.name: p for p in source.iterdir() if p.suffix in (".mp3", ".wav")}
+    names = {s[len(prefix + "audio/"):] for s in archive.namelist() if s.startswith(prefix + "audio/")}
+    if any(s.startswith(prefix) and s.endswith(".flac") for s in archive.namelist()):
+        raise ValueError("Reference FLACs were packaged")
+    if set(originals) - aliases.keys() != names or not set(aliases.values()) <= names:
+        raise ValueError("Missing or duplicate audio files")
+    music = {p.stem for p in originals.values() if p.suffix == ".mp3"}
+    if set(bank["tracks"]) != music or len(music) != 17 or len(originals) != 86:
+        raise ValueError("Expected all 17 music tracks and 69 effect names")
+    for name, path in originals.items():
+        item = archive.getinfo(prefix + "audio/" + aliases.get(name, name))
+        if path.read_bytes() != archive.read(item):
+            raise ValueError(f"Audio data differs for {name}")
+        if is_apk and name.endswith(".wav") and item.compress_type != ZIP_STORED:
+            raise ValueError(f"SoundPool requires an uncompressed asset for {name}")
+    print(f"  All {len(originals)} music and effect names resolve to {len(names)} original audio payloads")
+
+
 def verify_package(package):
-    abis = set()
+    abis = {"libgdx.so": set(), "libraiden_music.so": set()}
     is_apk = package.suffix.lower() == ".apk"
     with ZipFile(package) as archive, package.open("rb") as package_file:
         verify_desugaring(archive)
         prefix = "assets/" if is_apk else "base/assets/"
         verify_cinematics(archive, prefix)
         verify_gameplay(archive, prefix)
-        tracks = {Path(name).stem for name in archive.namelist()
-                  if name.startswith(prefix + "audio/") and name.endswith(".mp3")}
-        streams = {prefix + "music/" + name + ".flac"
-                   for name in (tracks - {"title", "menu"}) | {"menu-cycle"}}
-        missing = streams.difference(archive.namelist())
-        if not {"title", "menu"} <= tracks or missing:
-            raise ValueError(f"Missing Android music streams: {sorted(missing)}")
-        print(f"  Found {len(streams)} Android streams for {len(tracks)} tracks")
+        verify_audio(archive, prefix, is_apk)
         for info in archive.infolist():
             if info.filename.lower().endswith(".swf"):
                 raise ValueError(f"Release content contains a SWF: {info.filename}")
-            if is_apk and info.filename.lower().endswith(".flac") and info.compress_type != ZIP_STORED:
-                raise ValueError(f"Compressed FLAC cannot be opened with AssetManager.openFd: {info.filename}")
             if not info.filename.endswith(".so"):
                 continue
-            abis.add(info.filename.split("/")[-2])
+            abis.setdefault(Path(info.filename).name, set()).add(info.filename.split("/")[-2])
             verify_elf(archive.read(info), info.filename)
             if is_apk:
                 if info.compress_type != ZIP_STORED:
@@ -182,8 +195,9 @@ def verify_package(package):
                 if (info.header_offset + 30 + name_length + extra_length) % PAGE_SIZE:
                     raise ValueError(f"APK native library starts off page boundary: {info.filename}")
             print(f"  {info.filename}: ELF aligned to 16 KiB")
-    if abis != ABIS:
-        raise ValueError(f"Expected ABIs {sorted(ABIS)}, found {sorted(abis)}")
+    for lib, targets in abis.items():
+        if targets != ABIS:
+            raise ValueError(f"Expected ABIs {sorted(ABIS)} for {lib}, found {sorted(targets)}")
 
 
 def main():

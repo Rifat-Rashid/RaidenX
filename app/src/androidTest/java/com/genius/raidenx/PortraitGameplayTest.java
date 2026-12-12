@@ -1347,8 +1347,18 @@ public final class PortraitGameplayTest {
             GameAudio bank = onRenderThread(activity, () -> (GameAudio) Gdx.audio);
             String[] names = activity.getAssets().list("audio");
             assertNotNull(names);
-            for (String name : names) {
-                if (!name.endsWith(".wav")) continue;
+            List<String> cues = new java.util.ArrayList<>();
+            for (String name : names) if (name.endsWith(".wav")) cues.add(name);
+            assertEquals(56, cues.size());
+            for (var alias : new FlashMusic(activity).aliases) {
+                if (!alias.name.endsWith(".wav")) continue;
+                cues.add(alias.name);
+                assertNotSame(bank.newSound(Gdx.files.internal("audio/" + alias.name)),
+                        bank.newSound(Gdx.files.internal("audio/" + alias.asString())));
+            }
+            assertEquals(69, cues.size());
+            for (String name : cues) {
+                assertTrue(bank.hasAudio(name));
                 onRenderThread(activity, () -> {
                     Sound effect = bank.newSound(Gdx.files.internal("audio/" + name));
                     long id = effect.play(0f);
@@ -1402,18 +1412,19 @@ public final class PortraitGameplayTest {
         AndroidLauncher activity = launch();
         try {
             waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.TITLE);
-            String[] streams = activity.getAssets().list("music");
-            assertNotNull(streams);
-            assertEquals(16, streams.length);
-            for (String name : streams) {
-                boolean loop = !name.endsWith("-intro.flac") && !name.equals("stage-1-boss.flac")
-                        && !name.equals("ending.flac") && !name.equals("stage-5-takeoff.flac");
+            var streams = FlashMusicTest.probes();
+            assertEquals(16, streams.size);
+            for (var stream : streams) {
+                String name = stream.name;
+                boolean loop = !name.endsWith("-intro") && !name.equals("stage-1-boss")
+                        && !name.equals("ending") && !name.equals("stage-5-takeoff");
                 CountDownLatch completed = new CountDownLatch(1);
                 AndroidMusic track = onRenderThread(activity, () ->
-                        (AndroidMusic) Gdx.audio.newMusic(Gdx.files.internal("music/" + name)));
+                        (AndroidMusic) Gdx.audio.newMusic(Gdx.files.internal("audio/" + name + ".mp3")));
                 try {
                     float end = onRenderThread(activity, () -> {
                         float seconds = track.getDuration();
+                        assertEquals(name, stream.getFloat("samples") / stream.getInt("rate"), seconds, .003f);
                         assertTrue("Missing duration for " + name, seconds > 2f);
                         track.setVolume(0);
                         track.setLooping(loop);
