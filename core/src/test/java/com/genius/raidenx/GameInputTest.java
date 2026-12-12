@@ -31,6 +31,48 @@ public final class GameInputTest {
     }
 
     @Test
+    public void reversingWhileFiringTakesEffectBeforeTheOldArrowIsReleased() {
+        GameSimulation session = game.session();
+        input.keyDown(Keys.Z);
+        input.keyDown(Keys.UP);
+        input.keyDown(Keys.RIGHT);
+        session.tick(input.sample());
+        double y = session.shipY();
+        double x = session.shipX();
+        input.keyDown(Keys.DOWN);
+        input.keyDown(Keys.UP); // Repeat of the older key.
+        session.tick(input.sample());
+        assertEquals(y + 5, session.shipY(), 0);
+        assertEquals(x + 5, session.shipX(), 0);
+        assertTrue(input.isFiring());
+        input.keyDown(Keys.LEFT);
+        input.keyUp(Keys.DOWN);
+        session.tick(input.sample());
+        assertEquals(y, session.shipY(), 0);
+        assertEquals(x, session.shipX(), 0);
+        input.keyUp(Keys.RIGHT);
+        assertTrue(input.sample().left());
+        input.clear();
+        assertFalse(input.sample().up());
+        assertFalse(input.sample().left());
+    }
+
+    @Test
+    public void sweepingSidewaysWhileFiringKeepsTheSameDownwardDeflection() {
+        int y = Math.round(layout.padY + layout.padRadius * 0.28f);
+        int right = Math.round(layout.padX + layout.padRadius * 0.93f);
+        assertTrue(input.touchDown(Math.round(layout.padX), y, 0, 0));
+        press(layout.fire, 1);
+        assertTrue(input.sample().down());
+        assertTrue(input.touchDragged(right, y, 0));
+        GameSimulation.Input diagonal = input.sample();
+        assertTrue(diagonal.down() && diagonal.right() && diagonal.fire());
+        assertTrue(input.touchDragged(right, Math.round(layout.padY), 0));
+        assertFalse(input.sample().down());
+        assertTrue(input.sample().right());
+    }
+
+    @Test
     public void heldBombRequestsOnceWhileSteeringAndFireContinue() {
         steerRight(6);
         press(layout.fire, 2);

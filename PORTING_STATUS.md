@@ -6,6 +6,10 @@
 
 Android touch controls now let the jet fly to both portrait edges. Enemies, incoming shots, player fire and pickups use the extended height for drawing and collision. The desktop version retains the original playfield. Three checks passed on the Pixel 8 emulator with the bundle-derived APK, covering touch steering and jet visibility at both edges, the Stage 1 launch, and backgrounding during play.
 
+During flight the most recently pressed arrow takes priority when opposite arrows overlap. Releasing it returns control to the arrow still held. Keyboard input takes precedence over touch on the same axis. The pad checks vertical and horizontal movement independently so a sideways drag keeps the same downward input.
+
+The Stage 1 regression checks the position of the jet on every playable tick through both bosses. The Pixel 8 test also checks the lower edge during the first fight with [overlapping arrow keys](reverse_engineering/android/boss-movement/release/boss-keyboard-bottom.png) and a [diagonal pad drag](reverse_engineering/android/boss-movement/release/boss-pad-bottom.png). A separate Easy run used Android keyboard events from launch to [Stage 1 Clear](reverse_engineering/android/boss-movement/release/natural-campaign-stage-1.png) with normal collision and damage.
+
 The transparent steering pad, Fire, Bomb and Pause controls leave the scenery visible. Gold highlights indicate held inputs. Each control fades as the plane approaches it. The touch regions are unchanged. [Idle and pressed controls on Pixel 8](reverse_engineering/android/flight-controls/preview.png)
 
 ## Local high scores
@@ -32,12 +36,12 @@ The [full-height Start screen](reverse_engineering/android/star-entry/title.mp4)
 
 The native port includes all eight stages, the ending and next mission, the original menu fly-by, and five local save slots. The portrait layout extends the scenery above and below the original 300 × 350 stage. [Menu artwork and timing](reverse_engineering/staging/menu/VISUALS.md) · [Previous builds and comparisons](reverse_engineering/PORTING_HISTORY.md)
 
-The current build passed 184 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
+The current build passed 187 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
 
 | Deliverable | Location |
 | --- | --- |
 | Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 194,000,569 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,242,909 bytes (unsigned) |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,243,030 bytes (unsigned) |
 | Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 188,358,601 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 

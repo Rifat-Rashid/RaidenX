@@ -38,6 +38,37 @@ public final class PortraitFlightTest {
         assertEquals(465, bottom.shipY(), 0);
     }
 
+    @Test public void stageOneKeepsBothEdgesThroughBothBossesAndTheirDefeats() throws Exception {
+        GameSimulation game = new GameSimulation(42);
+        game.setPortraitFlightBounds(-120, 540);
+        game.start(NORMAL);
+        var immunity = GameSimulation.class.getDeclaredField("invulnerableTicks");
+        immunity.setAccessible(true);
+        immunity.setInt(game, 12000);
+        var damage = GameSimulation.class.getDeclaredMethod("applyContactDamage", GameSimulation.Enemy.class, double.class);
+        damage.setAccessible(true);
+        for (int i = 0; i < 300 && !game.controlsEnabled(); i++) game.tick(NONE);
+        int defeats = 0;
+        boolean descending = true;
+        for (int tick = 0; tick < 10000 && game.controlsEnabled(); tick++) {
+            double before = game.shipY();
+            if (before == 525) descending = false;
+            if (before == -105) descending = true;
+            game.tick(descending ? DOWN : UP);
+            if (!game.controlsEnabled()) break;
+            double expected = descending ? Math.min(525, before + 5) : Math.max(-105, before - 5);
+            assertEquals("Stage 1 wave " + game.stageFrame() + " tick " + tick, expected, game.shipY(), 0);
+            if (game.shipY() == 525 && (game.stageFrame() == 102 || game.stageFrame() == 109)) {
+                var type = defeats == 0 ? GameSimulation.EnemyType.BOSS1A : GameSimulation.EnemyType.BOSS1B;
+                var boss = game.enemies().stream().filter(e -> e.type() == type).findFirst().orElseThrow();
+                damage.invoke(game, boss, 10000.0);
+                defeats++;
+            }
+        }
+        assertEquals(2, defeats);
+        assertEquals(GameSimulation.Phase.STAGE_CLEAR, game.phase());
+    }
+
     @Test public void enemyRoundsCrossBothOldBordersAndHitAtTheActualShipPosition() {
         for (Input direction : new Input[]{UP, DOWN}) {
             GameSimulation game = fly(direction, true);

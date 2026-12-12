@@ -381,6 +381,58 @@ public final class PortraitGameplayTest {
     }
 
     @Test
+    public void stageOneBossAllowsDownwardReversalsByKeyboardAndPad() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().stage.width > 0 && activity.hasWindowFocus());
+            var immunity = GameSimulation.class.getDeclaredField("invulnerableTicks");
+            immunity.setAccessible(true);
+            GameSimulation game = onRenderThread(activity, () -> {
+                activity.game.activate(RaidenXGame.Action.NEW_GAME);
+                GameSimulation session = activity.game.session();
+                try {
+                    immunity.setInt(session, 10000);
+                } catch (IllegalAccessException failure) {
+                    throw new AssertionError(failure);
+                }
+                for (int i = 0; i < 6000 && session.stageFrame() != 102; i++) session.tick(GameSimulation.Input.NONE);
+                assertEquals(102, session.stageFrame());
+                return session;
+            });
+            ViewportLayout layout = activity.game.viewport();
+            double bottom = layout.flightBottom() - 15;
+            long keys = SystemClock.uptimeMillis();
+            try {
+                sendHardwareKey(keys, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_Z);
+                sendHardwareKey(keys, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP);
+                waitFor(activity, () -> game.shipY() < 200);
+                sendHardwareKey(keys, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN);
+                waitFor(activity, () -> Math.abs(game.shipY() - bottom) < 0.01);
+                capture(activity, "boss-keyboard-bottom.png");
+                sendHardwareKey(keys, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN);
+                waitFor(activity, () -> game.shipY() < 250);
+            } finally {
+                sendHardwareKey(keys, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP);
+                sendHardwareKey(keys, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_Z);
+            }
+            long down = SystemClock.uptimeMillis();
+            float[][] pad = {{layout.padX, layout.padY + layout.padRadius * 0.28f}};
+            assertTrue(touch(down, MotionEvent.ACTION_DOWN, pad, 1));
+            try {
+                pad[0][0] += layout.padRadius * 0.93f;
+                assertTrue(touch(down, MotionEvent.ACTION_MOVE, pad, 1));
+                waitFor(activity, () -> Math.abs(game.shipY() - bottom) < 0.01 && game.shipX() == 285);
+                assertEquals(102, (int) onRenderThread(activity, game::stageFrame));
+                capture(activity, "boss-pad-bottom.png");
+            } finally {
+                touch(down, MotionEvent.ACTION_UP, pad, 1);
+            }
+        } finally {
+            finish(activity);
+        }
+    }
+
+    @Test
     public void fireTapBetweenSimulationTicksFiresOnceAndCancellationClearsIt() throws Exception {
         AndroidLauncher activity = launch();
         try {
@@ -3251,6 +3303,9 @@ public final class PortraitGameplayTest {
                 status.putInt("campaignStage", stage);
                 status.putString("campaignSummary", fingerprint(result));
                 instrumentation.sendStatus(0, status);
+                if (stage == 1 && "true".equals(InstrumentationRegistry.getArguments().getString("stageOneOnly"))) {
+                    return;
+                }
                 Rectangle stageArea = onRenderThread(activity, () -> new Rectangle(activity.game.viewport().stage));
                 tapLifecycleSourcePoint(activity, stageArea, 225, 258);
             }

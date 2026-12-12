@@ -68,12 +68,13 @@ final class FlightControls implements Disposable {
         direction(x - reach, y, r, 90, -dx, fade);
         direction(x, y + reach, r, 180, dy, fade);
         direction(x + reach, y, r, 270, dx, fade);
-        sprite(thumb, x + dx * r * 0.38f, y + dy * r * 0.38f, r * 0.21f, 0,
+        float travel = r * 0.38f / Math.max(1f, (float) Math.hypot(dx, dy));
+        sprite(thumb, x + dx * travel, y + dy * travel, r * 0.21f, 0,
                 AMBER, fade * (dx == 0 && dy == 0 ? 0.55f : 0.91f));
     }
 
     private void direction(float x, float y, float r, float angle, float axis, float fade) {
-        boolean active = axis > 0.34f;
+        boolean active = axis > GameInput.DEAD_ZONE;
         sprite(arrow, x, y, r, angle, active ? Color.YELLOW : IVORY, fade * (active ? 0.93f : 0.55f));
     }
 

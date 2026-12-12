@@ -40,6 +40,7 @@ MOBILE_CASES = (
     "preloadsEffectsAndLoopsAtOriginalMusicBoundaries",
     "everyAndroidStreamCanReachItsLoopOrCompletion",
     "portraitSteeringReachesBothEdgesAndRendersTheJet",
+    "stageOneBossAllowsDownwardReversalsByKeyboardAndPad",
     "audioInterruptionPausesRunAndDoesNotAutoResumeOnGain",
     "restoredRunWaitsForPlayerAndLeavesManualSavesAlone",
     "backgroundingClearsHeldFireAndKeepsTheClockPaused",
@@ -105,7 +106,8 @@ def verify(adb, evidence, campaign, seed, mobile=False):
     if mobile:
         captures = ["checkpoint-results-before-save.png", "checkpoint-after-activity-recreation.png",
                     "checkpoint-after-process-restart.png", "pause-menu-portrait.png",
-                    "flight-top.png", "flight-bottom.png", "controls-idle.png", "controls-firing.png"]
+                    "flight-top.png", "flight-bottom.png", "controls-idle.png", "controls-firing.png",
+                    "boss-keyboard-bottom.png", "boss-pad-bottom.png"]
     elif campaign:
         captures = [f"natural-campaign-stage-{n}.png" for n in CAMPAIGN_STAGES]
         captures.extend(CAMPAIGN_END_SCREENSHOTS)

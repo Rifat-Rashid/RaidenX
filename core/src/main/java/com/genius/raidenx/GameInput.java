@@ -11,6 +11,7 @@ import java.util.Set;
 
 final class GameInput extends InputAdapter {
     private static final int FREE = -1;
+    static final float DEAD_ZONE = 0.34f;
 
     private final RaidenXGame game;
     private final Set<Integer> keys = new HashSet<>();
@@ -28,6 +29,8 @@ final class GameInput extends InputAdapter {
     private RaidenXGame.Action uiAction = RaidenXGame.Action.NONE;
     private float axisX;
     private float axisY;
+    private int lastVerticalKey;
+    private int lastHorizontalKey;
     private boolean queuedFire;
     private boolean queuedBomb;
 
@@ -42,12 +45,17 @@ final class GameInput extends InputAdapter {
         boolean bombPressed = queuedBomb || keys.contains(Keys.X);
         queuedFire = false;
         queuedBomb = false;
-        return new GameSimulation.Input(
-                axisY < -0.34f || keys.contains(Keys.UP),
-                axisY > 0.34f || keys.contains(Keys.DOWN),
-                axisX < -0.34f || keys.contains(Keys.LEFT),
-                axisX > 0.34f || keys.contains(Keys.RIGHT),
+        int vertical = direction(axisY, Keys.UP, Keys.DOWN, lastVerticalKey);
+        int horizontal = direction(axisX, Keys.LEFT, Keys.RIGHT, lastHorizontalKey);
+        return new GameSimulation.Input(vertical < 0, vertical > 0, horizontal < 0, horizontal > 0,
                 firePressed, bombPressed);
+    }
+
+    private int direction(float axis, int negative, int positive, int latest) {
+        // During a reversal the new press can arrive before the previous release.
+        if (keys.contains(negative)) return latest == positive && keys.contains(positive) ? 1 : -1;
+        if (keys.contains(positive)) return 1;
+        return axis < -DEAD_ZONE ? -1 : axis > DEAD_ZONE ? 1 : 0;
     }
 
     boolean isFiring() {
@@ -137,6 +145,8 @@ final class GameInput extends InputAdapter {
             return true;
         }
         if (keys.add(keycode)) {
+            if (keycode == Keys.UP || keycode == Keys.DOWN) lastVerticalKey = keycode;
+            if (keycode == Keys.LEFT || keycode == Keys.RIGHT) lastHorizontalKey = keycode;
             boolean editingInitials = game.isEnteringSaveName();
             if (!editingInitials || keycode == initialsOpeningKey) initialsOpeningKey = FREE;
             saveNameKeys.reset();
@@ -297,11 +307,10 @@ final class GameInput extends InputAdapter {
     }
 
     private void steer(float x, float y) {
-        float dx = x - layout.padX;
-        float dy = y - layout.padY;
-        float extent = Math.max(layout.padRadius * 0.56f, (float) Math.hypot(dx, dy));
-        axisX = dx / extent;
-        axisY = dy / extent;
+        // Detect each direction independently. Only the drawn thumb has a circular travel limit.
+        float travel = layout.padRadius * 0.56f;
+        axisX = (x - layout.padX) / travel;
+        axisY = (y - layout.padY) / travel;
     }
 
     private static boolean inCircle(Rectangle bounds, float x, float y) {
