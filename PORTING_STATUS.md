@@ -6,6 +6,8 @@
 
 Android touch controls now let the jet fly to both portrait edges. Enemies, incoming shots, player fire and pickups use the extended height for drawing and collision. The desktop version retains the original playfield. Three checks passed on the Pixel 8 emulator with the bundle-derived APK, covering touch steering and jet visibility at both edges, the Stage 1 launch, and backgrounding during play.
 
+The transparent steering pad, Fire, Bomb and Pause controls leave the scenery visible. Gold highlights indicate held inputs. Each control fades as the plane approaches it. The touch regions are unchanged. [Idle and pressed controls on Pixel 8](reverse_engineering/android/flight-controls/preview.png)
+
 ## Local high scores
 
 Select **High Scores** between Load Game and Setting. Easy, Normal and Hard each keep ten results. The arrows switch boards without changing the game difficulty. The Stage column shows mission and stage, so 2-1 means Mission 2, Stage 1.
@@ -34,9 +36,9 @@ The current build passed 184 portable tests, including 4,840 SWF collision check
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 194,000,493 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,212,657 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 188,325,757 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 194,000,569 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,242,909 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 188,358,601 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell

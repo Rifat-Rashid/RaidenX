@@ -86,6 +86,72 @@ public final class PortraitGameplayTest {
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
 
     @Test
+    public void transparentControlsFadeOnlyNearTheJet() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().menu.width > 0);
+            onRenderThread(activity, () -> {
+                ViewportLayout layout = new ViewportLayout();
+                layout.resize(600, 1200, 1.5f, true, 0, 0, 0, 0);
+                GameInput input = new GameInput(activity.game, layout);
+                FrameBuffer target = new FrameBuffer(Pixmap.Format.RGBA8888, 600, 1200, false);
+                SpriteBatch batch = new SpriteBatch();
+                FlightControls controls = new FlightControls(batch, layout);
+                target.begin();
+                try {
+                    batch.getProjectionMatrix().setToOrtho2D(0, 0, 600, 1200);
+                    Rectangle pad = new Rectangle(layout.padX - layout.padRadius, layout.padY - layout.padRadius,
+                            layout.padRadius * 2, layout.padRadius * 2);
+                    Rectangle[] areas = {pad, layout.bomb, layout.fire, layout.pause};
+                    long[] baseline = new long[areas.length];
+                    for (int pass = -1; pass < areas.length; pass++) {
+                        float x = pass < 0 ? 300 : areas[pass].x + areas[pass].width / 2;
+                        float y = pass < 0 ? 600 : areas[pass].y + areas[pass].height / 2;
+                        Gdx.gl.glClearColor(0, 0, 0, 1);
+                        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+                        controls.draw(input, 1200, x, y, true);
+                        Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, 600, 1200);
+                        try {
+                            for (int i = 0; i < areas.length; i++) {
+                                Rectangle box = areas[i];
+                                long brightness = 0;
+                                int visible = 0;
+                                for (int a = (int) box.x; a < box.x + box.width; a++) {
+                                    for (int b = (int) box.y; b < box.y + box.height; b++) {
+                                        int red = pixels.getPixel(a, 1199 - b) >>> 24;
+                                        brightness += red;
+                                        if (red > 5) visible++;
+                                    }
+                                }
+                                if (pass < 0) {
+                                    assertTrue("Missing control " + i, visible > box.area() * 0.02f);
+                                    assertTrue("Control obscures scenery " + i, visible < box.area() * 0.35f);
+                                    baseline[i] = brightness;
+                                } else if (pass == i) {
+                                    assertTrue("Control must fade near the ship", brightness < baseline[i] / 3);
+                                } else if (i == 0 || i == 3) {
+                                    assertEquals("Distant control changed", baseline[i], brightness);
+                                }
+                            }
+                        } finally {
+                            pixels.dispose();
+                        }
+                    }
+                } finally {
+                    target.end();
+                    controls.dispose();
+                    batch.dispose();
+                    target.dispose();
+                }
+                return null;
+            });
+        } finally {
+            finish(activity);
+        }
+    }
+
+
+    @Test
     public void bootsInPortraitAndAcceptsMovementFireBombAndCancellationTogether() throws Exception {
         AndroidLauncher activity = launch();
         try {
@@ -120,6 +186,7 @@ public final class PortraitGameplayTest {
             waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.MENU_LAUNCH);
             captureMenu(activity, "new-game-confirmation-portrait.png");
             waitFor(activity, () -> activity.game.session().phase() == GameSimulation.Phase.PLAYING);
+            captureMenu(activity, "controls-idle.png");
             int startingBombs = onRenderThread(activity, () -> activity.game.session().bombs());
             float[][] points = onRenderThread(activity, () -> {
                 ViewportLayout layout = activity.game.viewport();
@@ -136,6 +203,7 @@ public final class PortraitGameplayTest {
             waitFor(activity, () -> activity.game.session().shipX() >= 175
                     && activity.game.session().projectiles().stream().anyMatch(
                             shot -> shot.type() == GameSimulation.ProjectileType.VULCAN));
+            capture(activity, "controls-firing.png");
             assertTrue(touch(down, MotionEvent.ACTION_POINTER_DOWN | (2 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), points, 3));
             waitFor(activity, () -> activity.game.session().bombs() == startingBombs - 1);
             double xBeforeTurn = onRenderThread(activity, () -> activity.game.session().shipX());
