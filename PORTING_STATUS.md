@@ -75,6 +75,27 @@ On the Pixel 8 emulator (Android 17, 1080 × 2400), all 108 textures passed the 
 
 The P4 build passed 17 release artwork checks and 11 additional emulator checks. Fresh JPEXS exports of the P5 and P6 files reproduced the checked-in data byte for byte.
 
+### P6 Android QA
+
+Seven Luna agents checked the bundle-derived build, the portable simulation and the original SWF resources. **66 of 67 distinct Android tests passed** across the Pixel 8 and Pixel 10 emulators on Android 17. The live touch campaign is still open. The app APK was identical across the checks. Its SHA-256 is `a003ca53069adfc243c87ada0f827d11ade967eb3860b0e707ccde6fb46de0a1`.
+
+* **Campaign** — On the Pixel 10 emulator the test pilot supplied input every simulation tick, with the renderer drawing samples every 240 ticks. It cleared eight stages on Easy, scored 1,233,920 and continued to Mission 2 with 2,233,920. The 201 portable tests passed, including Normal and Hard campaigns.
+* **Live touch** — On the Pixel 8 emulator the pilot ran out of lives in Stage 3 at 274,830 points. At 540 × 1200 with the same aspect ratio and seed, it ran out of lives in Stage 4 at 370,330. The display returned to 1080 × 2400 after the test. Both runs ended at Game Over. A full real-time touch clear on this build remains unverified.
+* **Artwork** — All 399 texture comparisons passed, including checks on the top and bottom rows of the scrolling strips. The largest scenery difference was 0.80% on the intro doors. Tiny shots and smoke rings have visible differences in edge smoothing at high zoom. All eight stages and boss fights were sampled.
+* **Saves and controls** — The Android tests covered both edges of the screen, boss movement, pause, keyboard and touch input, scoring, and an in-place APK update. A checkpoint earned in Stage 1 reloaded in a new process. The initial artwork run passed its 20 tests but lost a temporary cache folder during cleanup. The verifier now keeps backups in private persistent storage. The subsequent mobile, audio, menu and extended suites completed their restores.
+* **Audio and packaging** — All 16 music streams matched their reference lengths across 10,488,617 samples with a maximum difference of one 16-bit amplitude unit. Both release archives passed the package checks. The ten Python tests and SWF resource verification passed.
+
+The Golden Desert profile sampled about 12 seconds per build at 1080 × 2400 on the Pixel 8 emulator. Both builds advanced at approximately 60 simulation ticks per second, leaving several game ticks between visual updates. The short paired runs showed similar presentation rates. A physical ARM phone is needed to assess input latency and frame pacing under load.
+
+| Host load | P4 presented FPS | P6 presented FPS | P4 95th percentile interval | P6 95th percentile interval |
+| --- | ---: | ---: | ---: | ---: |
+| Both emulators running | 6.86 | 7.11 | 266.95 ms | 279.75 ms |
+| Pixel 8 only, reversed test order | 10.49 | 10.44 | 181.31 ms | 193.32 ms |
+
+See [Full Android QA](CONTRIBUTING.md#full-android-qa) for the replay commands.
+
+### Build outputs
+
 | Deliverable | Location |
 | --- | --- |
 | Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,866,792 bytes |
