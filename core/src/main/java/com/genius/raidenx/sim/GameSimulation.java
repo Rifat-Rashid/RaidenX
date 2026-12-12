@@ -1032,6 +1032,8 @@ public final class GameSimulation {
     private final List<Enemy> shipBlastTargets = new ArrayList<>();
     private final List<Enemy> weaponContactTargets = new ArrayList<>();
     private long contactPass;
+    private final ContactGrid contactGrid = new ContactGrid();
+    private long indexedEnemyPass = -1;
     private final List<ProjectileContact> weaponContacts = new ArrayList<>();
     private final List<StageOneTimeline.Spawn> queuedHqActors = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
@@ -2856,15 +2858,22 @@ public final class GameSimulation {
         // Each detector checks the primary slots, secondary slots, and bomb in that order.
         long contactsStart = GameplayProfile.begin();
         weaponContacts.sort(WEAPON_SLOT_ORDER);
+        indexedEnemyPass = -1;
+        contactGrid.reset(weaponContacts.size());
+        for (int i = 0; i < weaponContacts.size(); i++) {
+            ProjectileContact contact = weaponContacts.get(i);
+            contactGrid.add(i, contact.current, contact.blast ? null : contact.previous);
+        }
         weaponContactTargets.addAll(enemies);
         weaponContactTargets.sort(DAMAGE_CALLBACK_ORDER);
         for (Enemy enemy : weaponContactTargets) {
             if (enemy.removed) continue;
             if (canTakePlayerFire(enemy)) {
                 if (plasmaContact != null) applyPlasmaContact(enemy, plasmaContact, true);
-                GameplayProfile.pairs(weaponContacts.size(), weaponContacts.size());
                 ContactBounds target = enemy.detector(contactPass);
-                for (ProjectileContact contact : weaponContacts) {
+                contactGrid.select(target, null);
+                for (int i; (i = contactGrid.next()) >= 0;) {
+                    ProjectileContact contact = weaponContacts.get(i);
                     Projectile shot = contact.shot;
                     if (contact.blast) {
                         if (contact.current.overlaps(target)) applyWeaponDamage(enemy, shot, true);
@@ -4586,13 +4595,26 @@ public final class GameSimulation {
         if (contact.hitBorder) projectile.removed = true;
     }
 
+    // With a single weapon the SWF runs shot callbacks first. Index the enemies
+    // instead, leaving their original registration order intact within each shot.
     private void checkPlayerProjectileContacts(ProjectileContact contact) {
         long contactsStart = GameplayProfile.begin();
-        GameplayProfile.pairs(enemies.size(), enemies.size());
-        for (int i = 0, count = enemies.size(); i < count; i++) {
+        if (indexedEnemyPass != contactPass) {
+            indexedEnemyPass = contactPass;
+            contactGrid.reset(enemies.size());
+            for (int i = 0; i < enemies.size(); i++) {
+                Enemy enemy = enemies.get(i);
+                if (!enemy.removed && canTakePlayerFire(enemy)) contactGrid.add(i, enemy.detector(contactPass), null);
+            }
+        }
+        contactGrid.select(contact.current, contact.blast ? null : contact.previous);
+        for (int i; (i = contactGrid.next()) >= 0;) {
             Enemy enemy = enemies.get(i);
             if (enemy.removed || !canTakePlayerFire(enemy)) continue;
-            if (flightOverlaps(contact, enemy, enemy.detector(contactPass))) {
+            ContactBounds target = enemy.detector(contactPass);
+            if (contact.blast) {
+                if (contact.current.overlaps(target)) applyWeaponDamage(enemy, contact.shot);
+            } else if (flightOverlaps(contact, enemy, target)) {
                 hitFlightProjectile(enemy, contact.shot, false);
             }
         }
@@ -4721,17 +4743,9 @@ public final class GameSimulation {
         contact.blast = true;
         if (deferContacts) {
             weaponContacts.add(contact);
-            return;
+        } else {
+            checkPlayerProjectileContacts(contact);
         }
-        long contactsStart = GameplayProfile.begin();
-        GameplayProfile.pairs(enemies.size(), enemies.size());
-        for (int i = 0; i < enemies.size(); i++) {
-            Enemy enemy = enemies.get(i);
-            if (!enemy.removed && canTakePlayerFire(enemy) && contact.current.overlaps(enemy.detector(contactPass))) {
-                applyWeaponDamage(enemy, projectile);
-            }
-        }
-        GameplayProfile.end(GameplayProfile.Phase.CONTACTS, contactsStart);
     }
 
     private boolean projectileCanHit(Projectile projectile) {
