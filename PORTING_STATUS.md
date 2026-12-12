@@ -46,19 +46,36 @@ For P1, all 16 checks in `verify_local_release.py --artwork` passed on the Pixel
 
 For P2, all six release audio checks passed on the Pixel 8 emulator. The 16 playback streams matched all 10,488,617 reference samples in length, with a maximum difference of one 16-bit amplitude unit. Tests covered 69 effect names, music loop and completion behavior, volume, focus loss, pause and the menu-to-game transition. The [recorded handoff](reverse_engineering/android/lightweight-audio/transition.wav) had zero 20 ms windows below -60 dBFS within the three-second excerpt. The recorder's timestamps were irregular, so a physical phone is still needed to assess latency and sync.
 
-The universal test APK fell from 188,768,351 bytes to 62,731,596 after P0, 40,458,500 after P1 and 24,686,943 after P2. The final bundle is 23,733,159 bytes. The universal APK includes four CPU architectures. Production signing remains with the developer.
+The universal APK on `lightweight-core-modern` is **17.23 MB**, down **7.45 MB (30.2%)** from P2. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
+
+| Build | Universal test APK |
+| --- | ---: |
+| Original Android port | 188,768,351 bytes |
+| P0 | 62,731,596 bytes |
+| P1 | 40,458,500 bytes |
+| P2 | 24,686,943 bytes |
+| P3 and P4 | 17,232,146 bytes |
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **Menu** keeps the original title screen. The four-option menu and confirmation now draw the original author credit at the bottom left, inside the Android gesture insets. The website button and its hit target have been removed from these screens.
 * **P1** shares one page for explosions, shell parts and debris in Stages 2, 3, 4, 5 and 8. The Stage 2 and 3 bosses reuse smoke particles. The red bomb reuses four glow layers. Android omits 206 individual projectile images that are already in the projectile atlas. Nineteen textures use lossless WebP. The Pixel test compares their decoded RGBA bytes with hashes of the source images.
 * **P2** replaces the packaged FLAC copies with original music plus sample timing data, and shares identical WAV files across effects. Music and effects now occupy 3,485,186 bytes in the APK. The four builds of the minimp3 decoder add 136,512 bytes. Android builds use NDK 28.2.13676358 and CMake 3.22.1.
-* The APK retains all eight stages and the gameplay code. Reference sheets and previous FLAC exports remain available for comparison and stay outside the Android package.
+* **P3** stores the original Flash paths, fills, masks and placements in one shared file. Android draws each requested texture at load time and libGDX reuses it for animation. The intro prepares the largest menu page on a background thread. The app can recreate the textures when the graphics context changes.
+* **P4** uses those drawings for START, the intro, menu fly-by and controls, pause and save menus, Stage 5 takeoff, Game Over, retry and the ending. The original scene timing, layer positions and portrait framing still drive the animations. The Game Over background extends the aircraft artwork into both portrait margins.
+
+The 108 original textures occupied 8,098,272 bytes in the P2 APK. Their replacement occupies 658,049 bytes in the new APK. It combines 2,025 shared paths with solid colors, gradients, original bitmap fills and small images for device-font text that JPEXS omits from vector exports. Original desktop textures remain available for comparison. The game does not load the SWF or parse SVG files on Android.
+
+The new textures use the same dimensions as the originals. The download shrinks while GPU texture memory remains similar. The intro can temporarily hold one extra menu page in memory. Fine edges and gradient shading can differ slightly between JPEXS and Android. Loading time, memory pressure and visual fidelity still need a physical phone check.
+
+On the Pixel 8 emulator (Android 17, 1080 × 2400), all 108 textures passed the release comparison against the desktop PNGs. The test measures differences in opacity and visible color relative to the area covered by the artwork. It measured under 3% error for 106 textures. The largest differences were on the small START homing effect (9.85%) and the second page of fading ending bonus outlines (7.03%). The prefetched menu page and a fresh rendering of that page matched exactly.
+
+All 17 checks in `verify_local_release.py --artwork` passed for the bundle-derived APK. They exercise texture decoding, the title and menus, representative fights across all eight stages and the ending. A separate set of 11 emulator checks covered title effects, keyboard and touch navigation, pause, high scores, retry, Stage 5 and the ending. The shared code passed 201 tests, the Android JVM test passed and the four vector compiler tests passed. A clean JPEXS export reproduced the same artwork file byte for byte.
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 28,407,918 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 23,733,159 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 24,686,943 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 20,973,156 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 16,432,246 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 17,232,146 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
@@ -145,7 +162,7 @@ python tools/prepare_title_portrait.py
 python tools/prepare_android_icons.py
 ```
 
-To refresh the lightweight artwork after changing the source exports, use the checked-in reference sheets and the supplied SWF. The lightweight generators were verified with JPEXS 26.6.0. The last step compares lossless WebP and indexed PNG and refreshes the Android pixel tests.
+To refresh the lightweight artwork after changing the source exports, use the checked-in reference sheets and the supplied SWF. The generators were verified with JPEXS 26.6.0. The Android artwork tool compares lossless WebP and indexed PNG. The vector generator checks the cinematic page layout and builds the shared portrait file.
 
 ```powershell
 python tools/prepare_cinematics.py --ffdec $ffdec
@@ -155,6 +172,8 @@ python tools/prepare_boss_layers.py --ffdec $ffdec
 python tools/prepare_lightweight_smoke.py --ffdec $ffdec
 python tools/prepare_lightweight_red_bomb.py --ffdec-jar $ffdec
 python tools/prepare_android_art.py
+python tools/prepare_vector_art.py --ffdec $ffdec
+python tools/test_vector_art.py
 python tools/prepare_android_music.py --ffmpeg $ffmpeg
 python tools/test_boss_layers.py
 ```

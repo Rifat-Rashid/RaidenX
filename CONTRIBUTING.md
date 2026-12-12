@@ -77,3 +77,23 @@ and CSV fixtures from `reverse_engineering/reference`. Add a new fixture
 only when a test needs it, and stage its exact path with `git add -f --`
 after reviewing the contents. Keep other reference exports, signing keys,
 local settings, the source SWF, recordings and build outputs out of Git.
+
+## Portrait artwork
+
+Android uses `app/src/main/assets/gfx/portraits.rxv` for the intro, menus and
+cinematics. The desktop PNGs are the reference for size, placement and color.
+Normal builds use the checked-in file. To change it, run the generator with
+the local `r.swf` and JPEXS 26.6.0. Add `--check` to compare a fresh export
+against the checked-in file without replacing it.
+
+```powershell
+python tools/prepare_vector_art.py --ffdec $ffdec
+python tools/test_vector_art.py
+.\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest
+python tools/verify_android_package.py app/build/outputs/apk/debug/app-debug.apk
+```
+
+The Android test APK carries the original pages separately.
+`VectorArtworkTest` compares their visible
+colors and opacity to the Android output and checks that the menu can be
+recreated. The release verifier includes this test in `--artwork`.
