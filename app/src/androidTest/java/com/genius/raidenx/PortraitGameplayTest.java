@@ -381,6 +381,88 @@ public final class PortraitGameplayTest {
     }
 
     @Test
+    public void stageOneWalkersRenderFourRegisteredFeetAndIndependentTurrets() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().stage.width > 0 && activity.hasWindowFocus());
+            var damage = GameSimulation.class.getDeclaredMethod("applyContactDamage", GameSimulation.Enemy.class, double.class);
+            var immunity = GameSimulation.class.getDeclaredField("invulnerableTicks");
+            var discard = RaidenXGame.class.getDeclaredField("discardFrameElapsed");
+            damage.setAccessible(true);
+            immunity.setAccessible(true);
+            discard.setAccessible(true);
+            onRenderThread(activity, () -> {
+                RaidenXGame app = activity.game;
+                app.activate(RaidenXGame.Action.NEW_GAME);
+                GameSimulation game = app.session();
+                game.startFromCheckpoint(GameSimulation.Difficulty.NORMAL, 1, 0, 3, 15);
+                try {
+                    immunity.setInt(game, 10000);
+                    for (int variant = 0; variant < 2; variant++) {
+                        int wave = variant == 0 ? 102 : 108;
+                        for (int i = 0; i < 6000 && game.stageFrame() != wave; i++) game.tick(GameSimulation.Input.NONE);
+                        assertEquals(wave, game.stageFrame());
+                        GameSimulation.EnemyType type = variant == 0
+                                ? GameSimulation.EnemyType.BOSS1A : GameSimulation.EnemyType.BOSS1B;
+                        GameSimulation.Enemy boss = game.enemies().stream().filter(e -> e.type() == type)
+                                .findFirst().orElseThrow();
+                        // SWF frame, turret angle, hull X and hull Y from the live clip trace.
+                        double[][] samples = variant == 0
+                                ? new double[][] {{161, 0, 149.95, 104.95}, {285, 75, 149.9, 73.05}}
+                                : new double[][] {{82, 66, 149.9, 67.1}, {112, 156, 149.95, 104.95}};
+                        for (double[] sample : samples) {
+                            int target = (int) sample[0];
+                            for (int i = 0; i < 200 && boss.positionFrame() < target; i++) game.tick(GameSimulation.Input.NONE);
+                            discard.setBoolean(app, true);
+                            app.render();
+                            assertEquals(target, boss.positionFrame());
+                            assertEquals(sample[1], boss.rotation(), .001);
+                            assertEquals(sample[2], boss.x(), .001);
+                            assertEquals(sample[3], boss.y(), .001);
+                            checkWalkerFeet(activity, variant, target);
+                        }
+                        if (variant == 0) damage.invoke(game, boss, 10000.0);
+                    }
+                } catch (ReflectiveOperationException failure) {
+                    throw new AssertionError(failure);
+                }
+                return null;
+            });
+        } finally {
+            finish(activity);
+        }
+    }
+
+    private void checkWalkerFeet(AndroidLauncher activity, int variant, int target) {
+        ViewportLayout view = activity.game.viewport();
+        Pixmap frame = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(),
+                Gdx.graphics.getBackBufferHeight());
+        try {
+            File file = new File(activity.getCacheDir(), "walker-" + (variant + 1) + "-" + target + ".png");
+            PixmapIO.writePNG(Gdx.files.absolute(file.getAbsolutePath()), frame, -1, true);
+            int color = variant == 0 ? 0x202010 : 0x161c09;
+            int r = Math.round(18 * view.scale);
+            float[][] feet = {{48.95f, 56.66f}, {251.37f, 29.11f}, {211.81f, 223.03f}, {76.19f, 179.97f}};
+            if (target == 285) feet = new float[][] {{50.78f, -15.06f}, {230.63f, 15.83f}, {214.28f, 159.41f}, {75.99f, 184.7f}};
+            if (target == 82) feet = new float[][] {{51.88f, -28.26f}, {226.66f, 13.49f}, {214.69f, 147.16f}, {76.15f, 185.19f}};
+            for (float[] foot : feet) {
+                int x = Math.round(view.stage.x + foot[0] * view.scale);
+                int y = Math.round(frame.getHeight() - view.stage.y - foot[1] * view.scale);
+                if (y - r < 0 || y + r >= frame.getHeight()) continue;
+                int pixels = 0;
+                for (int row = y - r; row <= y + r; row++) {
+                    for (int col = x - r; col <= x + r; col++) {
+                        if (frame.getPixel(col, row) >>> 8 == color) pixels++;
+                    }
+                }
+                assertTrue("Missing foot at " + x + ", " + y, pixels > 10 * view.scale * view.scale);
+            }
+        } finally {
+            frame.dispose();
+        }
+    }
+
+    @Test
     public void stageOneBossAllowsDownwardReversalsByKeyboardAndPad() throws Exception {
         AndroidLauncher activity = launch();
         try {

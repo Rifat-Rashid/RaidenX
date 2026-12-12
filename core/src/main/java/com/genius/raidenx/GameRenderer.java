@@ -50,6 +50,8 @@ final class GameRenderer implements Disposable {
     private final Affine2 stageFrameTransform = new Affine2();
     private final Matrix4 stageShakeTransform = new Matrix4();
     private BasaltCityDefeat basaltDefeat;
+    private GameSimulation.EventPosition walkerDefeat;
+    private int walkerDefeatAge;
     private RockyHarbourDefeat rockyDefeat;
     private final List<WeaponImpact> impacts = new ArrayList<>();
     private int displayedBombTypes;
@@ -596,6 +598,11 @@ final class GameRenderer implements Disposable {
             if (defeat.wreckVisible()) drawRegisteredFrame(effects.wreck(defeat), defeat.x, defeat.wreckY);
             drawRegisteredFrame(effects.burst(defeat), defeat.x, defeat.y);
         }
+        if (walkerDefeat != null) {
+            drawStageOneBoss(walkerDefeat.symbolId(), walkerDefeat.actorFrame(), walkerDefeat.x(),
+                    walkerDefeat.y() + (walkerDefeatAge + 1) * 0.8, (float) walkerDefeat.turretRotation(),
+                    walkerDefeat.actorAge() + walkerDefeatAge, false, -1, walkerDefeatAge);
+        }
         if (basaltDefeat != null) drawBasaltDefeat(basaltDefeat);
         for (FactoryBossDefeat defeat : factoryDefeats) drawFactoryDefeat(defeat);
         for (FactoryFuel fuel : factoryFuel) drawRegisteredFrame(assets.factoryBoss().fuel(fuel.age), fuel.x, fuel.y);
@@ -635,6 +642,11 @@ final class GameRenderer implements Disposable {
                 }
                 if (enemy.type() == GameSimulation.EnemyType.BOSS3) {
                     drawRockyBoss(enemy);
+                    continue;
+                }
+                if (enemy.type() == GameSimulation.EnemyType.BOSS1A || enemy.type() == GameSimulation.EnemyType.BOSS1B) {
+                    drawStageOneBoss(enemy.type().symbolId(), enemy.positionFrame(), enemy.x(), enemy.y(),
+                            (float) enemy.rotation(), enemy.age(), enemy.walkerHitFlash(), enemy.walkerDamageAge(), -1);
                     continue;
                 }
                 if (enemy.type() == GameSimulation.EnemyType.TANK) {
@@ -1000,6 +1012,74 @@ final class GameRenderer implements Disposable {
         int frame = defeat.frame();
         drawRockyFlyerHull(art, art.hull(frame), defeat.x(), defeat.y(), defeat.rotation());
         drawScaledStageFrame(art.burst(frame), defeat.x(), defeat.y() * art.stageScaleY, 0, art.stageScaleY, 1);
+    }
+
+    private void drawStageOneBoss(int symbol, int frame, double x, double unscaledY, float rotation,
+                                  int age, boolean hit, int damageAge, int defeatAge) {
+        StageOneBossArtwork art = assets.stageOneBoss();
+        int variant = symbol == GameSimulation.EnemyType.BOSS1A.symbolId() ? 0 : 1;
+        StageOneBossArtwork.Pose pose = art.pose(variant, frame);
+        double y = unscaledY * art.scaleY;
+        float bodyScale = art.scaleY * pose.bodyScaleY;
+        float opacity = art.legOpacity(defeatAge);
+        if (opacity > 0) {
+            batch.setColor(1, 1, 1, opacity);
+            for (int i = 0; i < 4; i++) {
+                drawWalkerLimb(art.atlas.frame("shaft", 0), pose.shafts[i], x, y, art.scaleY);
+                drawWalkerLimb(art.atlas.frame("foot", variant), pose.feet[i], x, y, art.scaleY);
+            }
+            batch.setColor(Color.WHITE);
+        }
+        int index = variant * 4 + (damageAge >= 0 || defeatAge >= 0 ? 2 : 0) + (hit ? 1 : 0);
+        if (defeatAge < StageOneBossArtwork.BASE_REMOVED) {
+            drawScaledStageFrame(art.atlas.frame("base", index), x, y, 0, bodyScale, 1);
+        }
+        double gunX = x + art.turret.x;
+        double gunY = y + art.turret.y * bodyScale;
+        if (defeatAge < StageOneBossArtwork.GUN_REMOVED) {
+            drawScaledStageFrame(art.atlas.frame("turret", index * 2 + art.light(age)),
+                    gunX, gunY, rotation, bodyScale, 1);
+        }
+        if (damageAge >= 0) {
+            drawWalkerSmoke(art.atlas.frame("smoke", 0), art.damageSmoke[damageAge % art.damageSmoke.length],
+                    x + art.damage.x, y + art.damage.y * bodyScale, bodyScale);
+        }
+        if (defeatAge >= 0) {
+            drawWalkerFlash(art, art.gunBlast, gunX, gunY, bodyScale, rotation, defeatAge);
+            int smoke = defeatAge - StageOneBossArtwork.WRECK_SMOKE;
+            if (smoke >= 0 && defeatAge < StageOneBossArtwork.BASE_REMOVED) {
+                drawWalkerSmoke(art.atlas.frame("smoke", 1), art.wreckSmoke[smoke % art.wreckSmoke.length],
+                        x + art.wreck.x, y + art.wreck.y * bodyScale, bodyScale);
+            }
+            int fade = defeatAge - StageOneBossArtwork.FADE_START;
+            drawWalkerFlash(art, art.baseBlast, x, y, bodyScale, 0, fade);
+            drawWalkerFlash(art, art.core, x, y, bodyScale, 0, fade);
+        }
+    }
+
+    private void drawWalkerLimb(RegisteredAtlasFrame frame, Affine2 local, double x, double y, float scaleY) {
+        Affine2 transform = stageTransform(x, y, 0, scaleY).mul(local)
+                .translate(-frame.pivotX, frame.pivotY - frame.height);
+        batch.draw(frame.region, frame.width, frame.height, transform);
+    }
+
+    private void drawWalkerSmoke(RegisteredAtlasFrame frame, float[] row, double x, double y, float scaleY) {
+        for (int i = 0; i < row.length; i += 4) {
+            drawScaledStageFrame(frame, x + row[i], y + row[i + 1] * scaleY,
+                    0, scaleY, row[i + 2], row[i + 3]);
+        }
+    }
+
+    private void drawWalkerFlash(StageOneBossArtwork art, RegisteredAtlas.FlashTrack track,
+                                 double x, double y, float scaleY, float rotation, int age) {
+        float[] pose = track.pose(age);
+        if (pose == null || pose[2] <= 0) return;
+        RegisteredAtlasFrame frame = art.atlas.frame(track.group, 0);
+        Affine2 transform = stageTransform(x, y, rotation, scaleY).scale(pose[0], pose[1])
+                .translate(-frame.pivotX, frame.pivotY - frame.height);
+        batch.setColor(1, 1, 1, pose[2]);
+        batch.draw(frame.region, frame.width, frame.height, transform);
+        batch.setColor(Color.WHITE);
     }
 
     private void drawStageOneTank(GameSimulation.Enemy enemy) {
@@ -1628,6 +1708,7 @@ final class GameRenderer implements Disposable {
         advanceFactoryEffects(game.scrolling(), volume);
         spaceBossDebris.removeIf(ShipDestruction.Debris::moveOutsideStage);
         hqDebris.removeIf(HqDebris::advance);
+        if (walkerDefeat != null && ++walkerDefeatAge >= StageOneBossArtwork.END) walkerDefeat = null;
         if (basaltDefeat != null && basaltDefeat.advance()) basaltDefeat = null;
         advanceRockyDefeat(game);
         if (game.stageNumber() == 4) {
@@ -1773,6 +1854,12 @@ final class GameRenderer implements Disposable {
                     break;
                 case ENEMY_DESTROYED:
                     int symbol = position.symbolId();
+                    if (symbol == GameSimulation.EnemyType.BOSS1A.symbolId() || symbol == GameSimulation.EnemyType.BOSS1B.symbolId()) {
+                        walkerDefeat = position;
+                        walkerDefeatAge = 0;
+                        play(assets.explosionSound, volume);
+                        break;
+                    }
                     if (StageOneFlyerArtwork.matches(symbol) || symbol == GameSimulation.EnemyType.FLY3.symbolId()
                             || symbol == GameSimulation.EnemyType.ASTEROID.symbolId()) {
                         play(assets.stageOneFlyer().defeatCue, volume);
@@ -1870,6 +1957,7 @@ final class GameRenderer implements Disposable {
         advanceDesertDefeats(game.scrolling(), volume);
         advanceFactoryEffects(game.scrolling(), volume);
         hqDebris.removeIf(HqDebris::advance);
+        if (walkerDefeat != null && ++walkerDefeatAge >= StageOneBossArtwork.END) walkerDefeat = null;
         if (basaltDefeat != null && basaltDefeat.advance()) basaltDefeat = null;
         advanceRockyDefeat(game);
         for (GameSimulation.EventPosition position : game.eventPositions()) {
@@ -1969,6 +2057,7 @@ final class GameRenderer implements Disposable {
         spaceBossDebris.clear();
         hqDebris.clear();
         basaltDefeat = null;
+        walkerDefeat = null;
         rockyDefeat = null;
         if (!keepShipDestructions) shipDestructions.clear();
         impacts.clear();

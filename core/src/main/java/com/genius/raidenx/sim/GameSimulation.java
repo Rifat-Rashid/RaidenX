@@ -428,6 +428,8 @@ public final class GameSimulation {
         private int satelliteDetectorTick;
         private int satelliteSmokeAge = -1;
         private int tankHitTicks;
+        private int walkerHitTicks;
+        private int walkerDamageAge = -1;
         private boolean tankMuzzleFlash;
         private boolean tankMuzzlePending;
         private int damageCallbackTick;
@@ -488,6 +490,9 @@ public final class GameSimulation {
         public double y() { return y; }
         public int age() { return age; }
         public int frame() { return frame; }
+        public int positionFrame() { return positionFrame; }
+        public boolean walkerHitFlash() { return walkerHitTicks > 0 && walkerHitTicks <= 2; }
+        public int walkerDamageAge() { return walkerDamageAge; }
         public int asteroidPose() { return age % 11; }
         public boolean asteroidContactFlash() { return asteroidHitTicks > 0; }
         public int asteroidDefeatFrame() { return asteroidDefeatFrame; }
@@ -822,6 +827,7 @@ public final class GameSimulation {
         private final int level;
         private final int symbolId;
         private final int actorAge;
+        private final int actorFrame;
         private final int actorDamageAge;
 
         private EventPosition(Event event, double x, double y) {
@@ -838,11 +844,12 @@ public final class GameSimulation {
 
         private EventPosition(Event event, double x, double y, PickupType pickup, boolean bonus, int level, int symbolId,
                               double attachmentY, double turretRotation) {
-            this(event, x, y, pickup, bonus, level, symbolId, x, attachmentY, turretRotation, 0, -1);
+            this(event, x, y, pickup, bonus, level, symbolId, x, attachmentY, turretRotation, 0, -1, 0);
         }
 
         private EventPosition(Event event, double x, double y, PickupType pickup, boolean bonus, int level, int symbolId,
-                              double attachmentX, double attachmentY, double turretRotation, int actorAge, int actorDamageAge) {
+                              double attachmentX, double attachmentY, double turretRotation, int actorAge, int actorDamageAge,
+                              int actorFrame) {
             this.event = event;
             this.x = x;
             this.y = y;
@@ -854,6 +861,7 @@ public final class GameSimulation {
             this.level = level;
             this.symbolId = symbolId;
             this.actorAge = actorAge;
+            this.actorFrame = actorFrame;
             this.actorDamageAge = actorDamageAge;
         }
 
@@ -869,6 +877,7 @@ public final class GameSimulation {
         public int level() { return level; }
         public int symbolId() { return symbolId; }
         public int actorAge() { return actorAge; }
+        public int actorFrame() { return actorFrame; }
         public int actorDamageAge() { return actorDamageAge; }
     }
 
@@ -2903,6 +2912,10 @@ public final class GameSimulation {
                 enemy.desertDamageAge++;
             }
             if (type.satellite() && enemy.hp <= difficulty.scale * 87.5) enemy.satelliteSmokeAge++;
+            if (type == EnemyType.BOSS1A || type == EnemyType.BOSS1B) {
+                if (enemy.walkerHitTicks > 0) enemy.walkerHitTicks--;
+                if (enemy.hp <= difficulty.scale * 1250) enemy.walkerDamageAge++;
+            }
             if (type.lastFrame > 0 && enemy.frame >= type.lastFrame) {
                 enemy.removed = true;
                 continue;
@@ -4278,10 +4291,12 @@ public final class GameSimulation {
     private void updateBossAim(Enemy enemy, int aimStart, int aimEnd, int returnStart, int returnEnd) {
         int frame = enemy.frame;
         if (frame == aimStart) {
-            double bearing = aimedRotation(enemy.x, enemy.y);
+            // The outer clip supplies xp, while yp follows the animated hull.
+            double bearing = aimedRotation(enemy.originX, enemy.y);
             enemy.turn = (bearing < 0 ? bearing + 360 : bearing) / 60;
         }
-        if (frame >= aimStart && frame < aimEnd) enemy.rotation += enemy.turn;
+        // Flash reads _rotation back in [-180, 180] when calculating the return turn.
+        if (frame >= aimStart && frame < aimEnd) enemy.rotation = flashRotation(enemy.rotation + enemy.turn);
         if (frame == aimEnd) enemy.turn = enemy.rotation / 60;
         if (frame >= returnStart && frame <= returnEnd) enemy.rotation -= enemy.turn;
     }
@@ -4841,6 +4856,8 @@ public final class GameSimulation {
     private void subtractEnemyHealth(Enemy enemy, double amount) {
         enemy.hp -= amount;
         if (enemy.type == EnemyType.TANK && amount > 0 && enemy.tankHitTicks == 0) enemy.tankHitTicks = 3;
+        if ((enemy.type == EnemyType.BOSS1A || enemy.type == EnemyType.BOSS1B)
+                && amount > 0 && enemy.walkerHitTicks == 0) enemy.walkerHitTicks = 3;
         if (enemy.basalt != null && amount > 0 && enemy.basalt.hitTicks == 0) enemy.basalt.hitTicks = 2;
         if (enemy.factory != null && amount > 0 && enemy.factory.hitTicks == 0) enemy.factory.hitTicks = 2;
         if (enemy.asteroid != null && amount > 0 && enemy.asteroid.hitTicks == 0) enemy.asteroid.hitTicks = 2;
@@ -4903,11 +4920,12 @@ public final class GameSimulation {
                 : enemy.asteroid != null ? enemy.asteroid.cachedY
                 : enemy.factory != null ? enemy.factory.cachedY : enemy.basalt != null ? enemy.basalt.cachedY
                 : enemy.rocky == null ? enemy.y : enemy.rocky.cachedY;
-        double turretRotation = enemy.type == EnemyType.FLY3 ? enemy.rotation()
+        double turretRotation = enemy.type == EnemyType.FLY3 || enemy.type == EnemyType.BOSS1A
+                || enemy.type == EnemyType.BOSS1B ? enemy.rotation()
                 : enemy.rocky == null ? 0 : enemy.rocky.turretRotation;
         eventPositions.add(new EventPosition(Event.ENEMY_DESTROYED, enemy.x, enemy.y, null, false, 0,
                 enemy.type.symbolId, attachmentX, attachmentY, turretRotation, enemy.age,
-                enemy.factory == null ? enemy.basaltDamageAge() : enemy.factoryDamageAge()));
+                enemy.factory == null ? enemy.basaltDamageAge() : enemy.factoryDamageAge(), enemy.positionFrame));
         switch (enemy.type) {
             case CONTAINER:
                 spawnWeaponPickup(PickupType.NUCLEAR, enemy.x, enemy.y, Math.floorMod(enemy.age - 1, 240));

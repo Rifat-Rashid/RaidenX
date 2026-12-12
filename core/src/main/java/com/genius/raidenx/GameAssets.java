@@ -64,6 +64,7 @@ final class GameAssets implements Disposable {
     private FairyArtwork fairyArtwork;
     private SatelliteArtwork satelliteArtwork;
     private StageOneTankArtwork stageOneTank;
+    private StageOneBossArtwork stageOneBossArt;
     private StageOneFlyerArtwork stageOneFlyer;
     private RockyFlyerArtwork rockyFlyer;
     private StageFourEffectsArtwork stageFourEffects;
@@ -155,6 +156,11 @@ final class GameAssets implements Disposable {
     StageOneTankArtwork stageOneTank() {
         if (stageOneTank == null) stageOneTank = new StageOneTankArtwork();
         return stageOneTank;
+    }
+
+    StageOneBossArtwork stageOneBoss() {
+        if (stageOneBossArt == null) stageOneBossArt = new StageOneBossArtwork();
+        return stageOneBossArt;
     }
 
     StageOneFlyerArtwork stageOneFlyer() {
@@ -524,6 +530,7 @@ final class GameAssets implements Disposable {
         if (fairyArtwork != null) fairyArtwork.dispose();
         if (satelliteArtwork != null) satelliteArtwork.dispose();
         if (stageOneTank != null) stageOneTank.dispose();
+        if (stageOneBossArt != null) stageOneBossArt.dispose();
         if (stageOneFlyer != null) stageOneFlyer.dispose();
         if (rockyFlyer != null) rockyFlyer.dispose();
         if (stageFourEffects != null) stageFourEffects.dispose();

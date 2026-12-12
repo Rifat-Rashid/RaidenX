@@ -4,6 +4,8 @@
 
 ## Playable build
 
+Stage 1 uses both walker timelines from the supplied SWF. JPEXS exports 501 frames from sprite 142 and 629 from sprite 319. The four legs follow the outer display list, each foot cancels its parent's rotation, and only the turret turns to aim. The renderer applies the source stage transform before the existing portrait scale. The tests check the original leg matrices, the turret's signed return angle and four Pixel 8 poses, including two with a foot above the Flash stage. The wreck fade starts at tick 178, based on the original sound callback observed at ticks 177–178 in Ruffle.
+
 Android touch controls now let the jet fly to both portrait edges. Enemies, incoming shots, player fire and pickups use the extended height for drawing and collision. The desktop version retains the original playfield. Three checks passed on the Pixel 8 emulator with the bundle-derived APK, covering touch steering and jet visibility at both edges, the Stage 1 launch, and backgrounding during play.
 
 During flight the most recently pressed arrow takes priority when opposite arrows overlap. Releasing it returns control to the arrow still held. Keyboard input takes precedence over touch on the same axis. The pad checks vertical and horizontal movement independently so a sideways drag keeps the same downward input.
@@ -36,13 +38,13 @@ The [full-height Start screen](reverse_engineering/android/star-entry/title.mp4)
 
 The native port includes all eight stages, the ending and next mission, the original menu fly-by, and five local save slots. The portrait layout extends the scenery above and below the original 300 × 350 stage. [Menu artwork and timing](reverse_engineering/staging/menu/VISUALS.md) · [Previous builds and comparisons](reverse_engineering/PORTING_HISTORY.md)
 
-The current build passed 187 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
+The current build passed 191 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 194,000,569 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,243,030 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 188,358,601 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 194,000,719 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 178,645,065 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 188,768,351 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
@@ -111,6 +113,7 @@ python tools/prepare_assets.py --ffdec $ffdec --ffmpeg $ffmpeg
 python tools/prepare_weapon_assets.py --ffdec $ffdec --ffmpeg $ffmpeg
 python tools/prepare_projectile_atlas.py
 python tools/prepare_stage1_tank.py --ffdec $ffdec --ffmpeg $ffmpeg
+python tools/prepare_stage1_boss.py --ffdec $ffdec
 python tools/prepare_fairy_assets.py --ffdec $ffdec
 python tools/prepare_combat_hitboxes.py
 python tools/prepare_stage3_boss.py --ffdec $ffdec --ffmpeg $ffmpeg
