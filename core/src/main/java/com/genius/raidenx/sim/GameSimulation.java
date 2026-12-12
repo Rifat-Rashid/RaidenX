@@ -1603,7 +1603,9 @@ public final class GameSimulation {
         updateProjectiles(combined);
         finishNuclearPoll();
         finishVulcanTick();
+        long shipStart = GameplayProfile.begin();
         checkShipCollision();
+        GameplayProfile.end(GameplayProfile.Phase.CONTACTS, shipStart);
         resolveLethalContacts();
         updatePickups();
         removeExpiredActors();
@@ -2784,6 +2786,7 @@ public final class GameSimulation {
             if (shot.type != ProjectileType.ENEMY && !shot.removed) updatePlayerProjectile(shot, true);
         }
         // Each detector checks the primary slots, secondary slots, and bomb in that order.
+        long contactsStart = GameplayProfile.begin();
         weaponContacts.sort(WEAPON_SLOT_ORDER);
         weaponContactTargets.addAll(enemies);
         weaponContactTargets.sort(DAMAGE_CALLBACK_ORDER);
@@ -2791,6 +2794,7 @@ public final class GameSimulation {
             if (enemy.removed) continue;
             if (canTakePlayerFire(enemy)) {
                 if (plasmaContact != null) applyPlasmaContact(enemy, plasmaContact, true);
+                GameplayProfile.pairs(weaponContacts.size(), weaponContacts.size());
                 for (ProjectileContact contact : weaponContacts) {
                     Projectile shot = contact.shot;
                     if (contact.blast) {
@@ -2805,6 +2809,7 @@ public final class GameSimulation {
         }
         weaponContactTargets.clear();
         weaponContacts.clear();
+        GameplayProfile.end(GameplayProfile.Phase.CONTACTS, contactsStart);
     }
 
     private boolean shipBlastActive() {
@@ -4510,7 +4515,9 @@ public final class GameSimulation {
 
     private void checkPlayerProjectileContacts(Projectile projectile, double previousX, double previousY,
                                                double previousRotation, boolean hitBorder) {
+        long contactsStart = GameplayProfile.begin();
         Bounds shotBounds = flightBounds(projectile);
+        GameplayProfile.pairs(enemies.size(), enemies.size());
         for (int i = 0, count = enemies.size(); i < count; i++) {
             Enemy enemy = enemies.get(i);
             if (enemy.removed || !canTakePlayerFire(enemy)) continue;
@@ -4518,6 +4525,7 @@ public final class GameSimulation {
                 hitFlightProjectile(enemy, projectile, false);
             }
         }
+        GameplayProfile.end(GameplayProfile.Phase.CONTACTS, contactsStart);
     }
 
     private static boolean flightOverlaps(Projectile projectile, Bounds shotBounds, double previousX, double previousY,
@@ -4648,12 +4656,15 @@ public final class GameSimulation {
                     projectile.rotation, false, true));
             return;
         }
+        long contactsStart = GameplayProfile.begin();
+        GameplayProfile.pairs(enemies.size(), enemies.size());
         for (int i = 0; i < enemies.size(); i++) {
             Enemy enemy = enemies.get(i);
             if (!enemy.removed && canTakePlayerFire(enemy) && weaponOverlaps(bounds, projectile.x, projectile.y, 0, enemy)) {
                 applyWeaponDamage(enemy, projectile);
             }
         }
+        GameplayProfile.end(GameplayProfile.Phase.CONTACTS, contactsStart);
     }
 
     private boolean projectileCanHit(Projectile projectile) {

@@ -27,6 +27,7 @@ public final class AndroidCampaignPilotTest {
         int score = 0;
         boolean upgraded = false;
         boolean enteredExtension = false;
+        long replay = 0;
         for (int stage = 1; stage <= 8; stage++) {
             String label = difficulty + " stage " + stage;
             assertTrue(label, waitWithoutInput(game, game::controlsEnabled, 5_000));
@@ -37,6 +38,7 @@ public final class AndroidCampaignPilotTest {
             for (int i = 0; i < 25_000 && game.phase() == GameSimulation.Phase.PLAYING; i++) {
                 applied = pilot.input(game, applied, 1);
                 game.tick(applied);
+                replay = replayHash(replay, game);
                 if (game.shipY() > GameSimulation.HEIGHT && game.controlsEnabled()) enteredExtension = true;
                 if (game.weaponSnapshot().primaryLevel() > 1 && game.weaponSnapshot().secondaryLevel() > 0) {
                     upgraded = true;
@@ -49,6 +51,8 @@ public final class AndroidCampaignPilotTest {
             assertTrue(label, game.advanceStage());
         }
         assertTrue(enteredExtension);
+        // Reference from the portrait build before the contact and object reuse changes.
+        assertEquals(difficulty == GameSimulation.Difficulty.NORMAL ? 1775052939304030171L : 2255598702316853673L, replay);
         assertTrue(upgraded);
         assertEquals(GameSimulation.Phase.ENDING, game.phase());
         assertTrue(waitWithoutInput(game, game::endingContinueAvailable, 20_000));
@@ -56,6 +60,25 @@ public final class AndroidCampaignPilotTest {
         assertEquals(2, game.missionNumber());
         assertEquals(1, game.stageNumber());
         assertEquals(score + 1_000_000, game.score());
+    }
+
+    private static long replayHash(long hash, GameSimulation game) {
+        hash = 31 * hash + game.score();
+        for (GameSimulation.Event event : game.events()) hash = 31 * hash + event.ordinal();
+        for (GameSimulation.Enemy enemy : game.enemies()) {
+            hash = 31 * hash + enemy.id();
+            hash = 31 * hash + enemy.frame();
+            hash = 31 * hash + Math.round(enemy.x() * 20);
+            hash = 31 * hash + Math.round(enemy.y() * 20);
+        }
+        for (GameSimulation.Projectile shot : game.projectiles()) {
+            hash = 31 * hash + shot.id();
+            hash = 31 * hash + shot.symbolId();
+            hash = 31 * hash + shot.impactTick();
+            hash = 31 * hash + Math.round(shot.x() * 20);
+            hash = 31 * hash + Math.round(shot.y() * 20);
+        }
+        return hash;
     }
 
     @Test

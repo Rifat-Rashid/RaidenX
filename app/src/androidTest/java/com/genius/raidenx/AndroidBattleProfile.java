@@ -12,6 +12,7 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.genius.raidenx.sim.GameSimulation;
+import com.genius.raidenx.sim.GameplayProfile;
 import com.genius.raidenx.sim.WeaponInventory;
 import java.util.ArrayList;
 import java.util.List;
@@ -96,6 +97,7 @@ public final class AndroidBattleProfile {
         private long renderCpu;
         private long renderWall;
         private boolean reported;
+        private GameplayProfile profile;
 
         Sample(ApplicationListener delegate, GameSimulation game, SpriteBatch batch, CountDownLatch done) {
             this.delegate = delegate;
@@ -123,6 +125,7 @@ public final class AndroidBattleProfile {
                     startCpu = Debug.threadCpuTimeNanos();
                     startDraws = batch.totalRenderCalls;
                     startTick = game.stageTick();
+                    profile = GameplayProfile.start();
                 } else {
                     frameTimes.add(now - lastFrame);
                     renderWall += now - entered;
@@ -134,6 +137,7 @@ public final class AndroidBattleProfile {
             }
             lastFrame = now;
             if (start != 0 && now - start >= 12 * SECOND) {
+                GameplayProfile.stop();
                 report(now);
                 Gdx.input.getInputProcessor().keyUp(Keys.Z);
                 reported = true;
@@ -149,7 +153,7 @@ public final class AndroidBattleProfile {
                     "Golden Desert GLES %d at %dx%d, %.2fs, %d frames, %.2f FPS, p50 %.2f ms, p95 %.2f ms, "
                             + "GL thread %.2f CPU ms/frame, game render %.2f wall and %.2f CPU ms/frame, "
                             + "%.2f draws/frame, %.2f simulation ticks/s, "
-                            + "%.2f mean and %d peak projectiles, sample_ns=%d..%d",
+                            + "%.2f mean and %d peak projectiles, sample_ns=%d..%d, %s",
                     Gdx.gl30 == null ? 2 : 3, Gdx.graphics.getWidth(), Gdx.graphics.getHeight(),
                     elapsed, frames, frames / elapsed,
                     frameTimes.get(frames / 2) / 1e6, frameTimes.get((int) Math.ceil(frames * .95) - 1) / 1e6,
@@ -157,7 +161,7 @@ public final class AndroidBattleProfile {
                     renderWall / 1e6 / frames, renderCpu / 1e6 / frames,
                     (batch.totalRenderCalls - startDraws) / (double) frames,
                     (game.stageTick() - startTick) / elapsed, projectiles / (double) frames, peakProjectiles,
-                    start, now));
+                    start, now, profile.report(frames)));
         }
     }
 }

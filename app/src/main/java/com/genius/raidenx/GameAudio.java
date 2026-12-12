@@ -13,6 +13,7 @@ import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import com.badlogic.gdx.backends.android.DefaultAndroidAudio;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.JsonValue;
+import com.genius.raidenx.sim.GameplayProfile;
 import java.io.FileDescriptor;
 import java.io.IOException;
 import java.util.ArrayDeque;
@@ -181,6 +182,15 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
         Effect(Sample source) { this.source = source; }
 
         private long start(float volume, float pitch, float pan, boolean loop) {
+            long start = GameplayProfile.begin();
+            try {
+                return playSample(volume, pitch, pan, loop);
+            } finally {
+                GameplayProfile.end(GameplayProfile.Phase.AUDIO, start);
+            }
+        }
+
+        private long playSample(float volume, float pitch, float pan, boolean loop) {
             // Only the render thread may wait. The main thread delivers load callbacks.
             if (source.sample == 0) {
                 source.prioritize();

@@ -8,6 +8,7 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.math.Rectangle;
 import com.genius.raidenx.sim.GameSimulation;
+import com.genius.raidenx.sim.GameplayProfile;
 import java.util.function.Consumer;
 
 public final class RaidenXGame extends ApplicationAdapter {
@@ -172,9 +173,11 @@ public final class RaidenXGame extends ApplicationAdapter {
             StartupArtwork startup = assets.startup();
             if (startup.showsStarfield(startupFrame)) sponsorStars.showTick(startup.starfieldTick(startupElapsed));
         }
+        long drawStart = GameplayProfile.begin();
         renderer.draw(screen, simulation, input, selection, checkpointLabels,
                 menuSourceFrame(), menuNavigation, startupFrame, titleAnimation, pauseNavigation, saveNavigation,
                 gameOverTick, menuLaunch, pauseOpening);
+        GameplayProfile.end(GameplayProfile.Phase.DRAW, drawStart);
         discardFrameElapsed = false;
     }
 
@@ -252,7 +255,9 @@ public final class RaidenXGame extends ApplicationAdapter {
     private void step(float elapsed) {
         for (int ticks = simulationClock.advance(elapsed); ticks > 0 && advancesSimulation(); ticks--) {
             int previousStage = simulation.stageNumber();
+            long tickStart = GameplayProfile.begin();
             simulation.tick(input.sample());
+            GameplayProfile.end(GameplayProfile.Phase.SIMULATION, tickStart);
             if (screen == Screen.LOST) {
                 renderer.acceptGameOverEvents(simulation, gain());
                 advanceGameOver();
