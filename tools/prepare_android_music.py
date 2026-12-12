@@ -1,13 +1,47 @@
-"""Index original MP3 streams, their Flash sample windows and byte-identical audio aliases."""
+"""Pack original SWF MP3s and match Flash sample windows to desktop music and effects."""
 
 from argparse import ArgumentParser
 from pathlib import Path
 import json
 import struct
 import subprocess
+import wave
 
 from prepare_assets import PROJECT, SOURCE_DIGEST, visual_definitions
 from hashlib import sha256
+
+
+def wav_samples(path):
+    with wave.open(str(path)) as clip:
+        return clip.getparams()[:3], clip.readframes(clip.getnframes())
+
+
+def pack_effects(source, seen, ffmpeg):
+    # Use only original MP3s whose complete Flash playback window matches a WAV.
+    # The others include Nellymoser and Flash ADPCM effects, which stay as WAVs.
+    effects = {}
+    payload = bytearray()
+    for mp3, header in source.items():
+        if (".mp3", mp3) in seen:
+            continue
+        symbol, flags, count, seek = struct.unpack("<HBIh", header)
+        if flags not in (0x26, 0x2a) or seek < 0:
+            raise ValueError(f"Unexpected effect format for sound {symbol}")
+        rate = 11025 if flags == 0x26 else 22050
+        pcm = subprocess.check_output([ffmpeg, "-v", "error", "-f", "mp3", "-i", "pipe:0",
+                                       "-f", "s16le", "-"], input=mp3)
+        window = pcm[2*seek:2*(seek+count)]
+        name = seen.get((".wav", ((1, 2, rate), window)))
+        if not name:
+            continue
+        if len(window) != 2*count or name in effects:
+            raise ValueError(f"Ambiguous or truncated MP3 for {name}")
+        effects[name] = dict(symbol=symbol, rate=rate, seek=seek, samples=count,
+                             offset=len(payload), length=len(mp3))
+        payload.extend(mp3)
+    if len(effects) != 21:
+        raise ValueError(f"Expected 21 matching Flash effect clips, found {len(effects)}")
+    return effects, payload
 
 
 def save_or_check(path, data, check):
@@ -44,7 +78,9 @@ def main():
     for path in sorted(directory.iterdir()):
         if path.suffix not in (".mp3", ".wav"):
             continue
-        canonical = seen.setdefault((path.suffix, path.read_bytes()), path.name)
+        # Different WAV headers can describe exactly the same playback samples.
+        audio = wav_samples(path) if path.suffix == ".wav" else path.read_bytes()
+        canonical = seen.setdefault((path.suffix, audio), path.name)
         if canonical != path.name:
             aliases[path.name] = canonical
 
@@ -106,8 +142,16 @@ def main():
     if len(converted) * rate != len(intro) * menu_rate:
         raise ValueError("Menu intro duration changed during resampling")
     stream("menu-cycle", menu_rate, converted + menu, "1055 + 1057")
+    effects, payload = pack_effects(source, seen, args.ffmpeg)
+    bank = PROJECT / "app/src/main/assets/effects.bin"
+    if args.check:
+        if bank.read_bytes() != payload:
+            raise ValueError("Stale MP3 effects bank")
+    else:
+        bank.write_bytes(payload)
+    print(f"{len(effects)} original effects in {len(payload):,} bytes")
     save_or_check(PROJECT / "app/src/main/assets/audio-bank.json",
-                  {"tracks": tracks, "aliases": aliases}, args.check)
+                  {"tracks": tracks, "aliases": aliases, "effects": effects}, args.check)
     save_or_check(PROJECT / "app/src/androidTest/assets/audio-probes.json", checks, args.check)
     print(f"{len(tracks)} original MP3 windows, {len(checks)} playback streams and {len(aliases)} aliases")
 

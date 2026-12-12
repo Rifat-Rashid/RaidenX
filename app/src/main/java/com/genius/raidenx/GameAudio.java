@@ -13,6 +13,7 @@ import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import com.badlogic.gdx.backends.android.DefaultAndroidAudio;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.JsonValue;
+import java.io.FileDescriptor;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
@@ -22,7 +23,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Keep one SoundPool sample per WAV across stages and give each cue independent playback controls. */
+/** Keep one SoundPool sample per unique effect and give each cue independent playback controls. */
 final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCatalog {
     private static final String TAG = "RaidenXAudio";
     private final SoundPool pool;
@@ -68,11 +69,12 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
         } catch (IOException e) {
             throw new IllegalStateException("Cannot list game audio", e);
         }
+        for (JsonValue effect : music.effects) samples.computeIfAbsent(effect.name, Sample::new);
         for (Sample sample : samples.values()) effects.put(sample.name, new Effect(sample));
         for (JsonValue alias : music.aliases) {
             if (!alias.name.endsWith(".wav")) continue;
             Sample source = samples.get(alias.asString());
-            if (source == null) throw new IllegalStateException("Missing WAV for " + alias.name);
+            if (source == null) throw new IllegalStateException("Missing effect for " + alias.name);
             effects.put(alias.name, new Effect(source));
         }
         pending.addAll(samples.values());
@@ -87,18 +89,31 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
                 effect = pending.poll();
             }
             if (effect == null || disposed) return;
-            try (AssetFileDescriptor fd = assets.openFd("audio/" + effect.name)) {
-                synchronized (loading) {
-                    if (disposed) return;
-                    int id = pool.load(fd, 1);
-                    if (id == 0) throw new IOException("load rejected");
-                    loading.put(id, effect);
+            try {
+                if (music.effects.has(effect.name)) {
+                    music.openEffect(effect.name, wave -> {
+                        load(effect, wave.getFD(), 0, wave.length());
+                        return null;
+                    });
+                } else {
+                    try (AssetFileDescriptor fd = assets.openFd("audio/" + effect.name)) {
+                        load(effect, fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                    }
                 }
             } catch (IOException e) {
                 slots.release();
                 effect.error(e.toString());
                 effect.ready.countDown();
             }
+        }
+    }
+
+    private void load(Sample effect, FileDescriptor file, long offset, long length) throws IOException {
+        synchronized (loading) {
+            if (disposed) return;
+            int id = pool.load(file, offset, length, 1);
+            if (id == 0) throw new IOException("load rejected");
+            loading.put(id, effect);
         }
     }
 

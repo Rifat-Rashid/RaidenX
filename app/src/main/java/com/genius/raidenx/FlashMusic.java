@@ -15,6 +15,7 @@ import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
+import java.util.Arrays;
 
 /** Original SWF MP3 bytes plus the sample windows that Flash kept outside the MP3 stream. */
 final class FlashMusic {
@@ -26,10 +27,16 @@ final class FlashMusic {
         Music open(FileDescriptor descriptor);
     }
 
+    interface WaveReader<T> {
+        T read(RandomAccessFile wave) throws IOException;
+    }
+
     private final File cache;
     private final AssetManager assets;
     private final JsonValue tracks;
     final JsonValue aliases;
+    final JsonValue effects;
+    private byte[] effectData;
 
     FlashMusic(Context context) {
         cache = context.getCacheDir();
@@ -38,6 +45,7 @@ final class FlashMusic {
             JsonValue bank = new JsonReader().parse(input);
             tracks = bank.require("tracks");
             aliases = bank.require("aliases");
+            effects = bank.require("effects");
         } catch (IOException e) {
             throw new GdxRuntimeException("Missing Android audio index", e);
         }
@@ -95,27 +103,47 @@ final class FlashMusic {
 
     Music open(String name, PlayerFactory factory) {
         try {
-            short[] samples = decode(name);
-            int rate = rate(name);
-            // The Android music backend retains a descriptor. Unlink immediately so the
-            // temporary PCM lasts only as long as the player, even on process death.
-            File temp = File.createTempFile("rx-audio-", ".wav", cache);
-            try (RandomAccessFile file = new RandomAccessFile(temp, "rw")) {
-                if (!temp.delete()) throw new IOException("Could not unlink temporary music");
-                writeWave(file.getChannel(), rate, samples);
-                file.seek(0);
-                return factory.open(file.getFD());
-            } finally {
-                if (temp.exists()) temp.delete();
-            }
+            return withWave(rate(name), decode(name), wave -> factory.open(wave.getFD()));
         } catch (IOException e) {
             throw new GdxRuntimeException("Cannot prepare music " + name, e);
         }
     }
 
+    // Called on the sound preload worker. SoundPool keeps the decoded sample across stages.
+    <T> T openEffect(String name, WaveReader<T> reader) throws IOException {
+        if (effectData == null) {
+            try (InputStream input = assets.open("effects.bin")) {
+                effectData = StreamUtils.copyStreamToByteArray(input);
+            }
+        }
+        JsonValue spec = effects.require(name);
+        int offset = spec.getInt("offset"), length = spec.getInt("length");
+        if (offset < 0 || length <= 0 || offset > effectData.length - length)
+            throw new IOException("Invalid MP3 range for " + name);
+        int rate = spec.getInt("rate");
+        short[] samples = decodeWindow(Arrays.copyOfRange(effectData, offset, offset + length),
+                rate, spec.getInt("seek"), spec.getInt("samples"));
+        if (samples == null) throw new IOException("Invalid SWF MP3 window for " + name);
+        return withWave(rate, samples, reader);
+    }
+
+    // The Android player and SoundPool duplicate the descriptor. Remove the directory
+    // entry immediately so interrupted loads never leave behind a decoded file.
+    private <T> T withWave(int rate, short[] samples, WaveReader<T> reader) throws IOException {
+        File temp = File.createTempFile("rx-audio-", ".wav", cache);
+        try (RandomAccessFile file = new RandomAccessFile(temp, "rw")) {
+            if (!temp.delete()) throw new IOException("Could not unlink temporary audio");
+            writeWave(file.getChannel(), rate, samples);
+            file.seek(0);
+            return reader.read(file);
+        } finally {
+            if (temp.exists()) temp.delete();
+        }
+    }
+
     private static void writeWave(FileChannel output, int rate, short[] samples) throws IOException {
         int bytes = samples.length * 2;
-        ByteBuffer block = ByteBuffer.allocate(65536).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer block = ByteBuffer.allocate(Math.min(65536, 44 + bytes)).order(ByteOrder.LITTLE_ENDIAN);
         block.putInt(0x46464952).putInt(36 + bytes).putInt(0x45564157); // RIFF, WAVE
         block.putInt(0x20746d66).putInt(16).putShort((short) 1).putShort((short) 1); // fmt, PCM, mono
         block.putInt(rate).putInt(rate * 2).putShort((short) 2).putShort((short) 16);

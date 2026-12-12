@@ -110,13 +110,184 @@
     "stage2-boss-swarm.wav": "boss1-charge.wav",
     "stage3-boss-enemy-shot.wav": "stage2-boss-enemy-shot.wav",
     "stage4-boss-burst.wav": "stage3-boss-defeat.wav",
+    "stage4-damage-flash.wav": "satellite-destruction.wav",
     "stage4-engine-burst.wav": "stage2-boss-defeat.wav",
     "stage5-boss-defeat.wav": "stage2-boss-defeat.wav",
     "stage5-boss-enemy-shot.wav": "stage2-boss-enemy-shot.wav",
-    "stage5-boss-final-transition.wav": "stage4-damage-flash.wav",
+    "stage5-boss-final-transition.wav": "satellite-destruction.wav",
     "stage5-boss-large-defeat.wav": "stage3-boss-defeat.wav",
     "startup-enemy-shot.wav": "stage2-boss-enemy-shot.wav",
     "tank-hit.wav": "stage1-tank-defeat.wav",
     "weapon-pickup-vulcan.wav": "item.wav"
+  },
+  "effects": {
+    "satellite-flash.wav": {
+      "symbol": 21,
+      "rate": 11025,
+      "seek": 1669,
+      "samples": 14394,
+      "offset": 0,
+      "length": 3120
+    },
+    "satellite-destruction.wav": {
+      "symbol": 108,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 16128,
+      "offset": 3120,
+      "length": 3432
+    },
+    "stage2-boss-defeat.wav": {
+      "symbol": 130,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 33154,
+      "offset": 6552,
+      "length": 6448
+    },
+    "stage3-boss-defeat.wav": {
+      "symbol": 137,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 42293,
+      "offset": 13000,
+      "length": 8112
+    },
+    "boss1-charge.wav": {
+      "symbol": 139,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 13523,
+      "offset": 21112,
+      "length": 2912
+    },
+    "stage3-boss-opening-volley.wav": {
+      "symbol": 141,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 11025,
+      "offset": 24024,
+      "length": 2496
+    },
+    "stage1-tank-defeat.wav": {
+      "symbol": 147,
+      "rate": 11025,
+      "seek": 1669,
+      "samples": 11715,
+      "offset": 26520,
+      "length": 2600
+    },
+    "weapon-pickup-bomb.wav": {
+      "symbol": 276,
+      "rate": 22050,
+      "seek": 1671,
+      "samples": 17685,
+      "offset": 29120,
+      "length": 3640
+    },
+    "stage-clear-reveal.wav": {
+      "symbol": 334,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 94805,
+      "offset": 32760,
+      "length": 17576
+    },
+    "stage-clear-save-complete.wav": {
+      "symbol": 539,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 2893,
+      "offset": 50336,
+      "length": 1040
+    },
+    "stage2-boss-burst.wav": {
+      "symbol": 597,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 12942,
+      "offset": 51376,
+      "length": 2808
+    },
+    "stage5-boss-takeoff.wav": {
+      "symbol": 789,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 26567,
+      "offset": 54184,
+      "length": 5304
+    },
+    "stage5-boss-air-launch.wav": {
+      "symbol": 796,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 13246,
+      "offset": 59488,
+      "length": 2704
+    },
+    "stage6-boss-engage.wav": {
+      "symbol": 886,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 12924,
+      "offset": 62192,
+      "length": 2808
+    },
+    "stage2-boss-enemy-shot.wav": {
+      "symbol": 1058,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 1569,
+      "offset": 65000,
+      "length": 1040
+    },
+    "menu-load-error.wav": {
+      "symbol": 1256,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 6656,
+      "offset": 66040,
+      "length": 832
+    },
+    "menu-launch.wav": {
+      "symbol": 1292,
+      "rate": 22050,
+      "seek": 1633,
+      "samples": 40069,
+      "offset": 66872,
+      "length": 7696
+    },
+    "bomb-blast.wav": {
+      "symbol": 1350,
+      "rate": 11025,
+      "seek": 1669,
+      "samples": 22050,
+      "offset": 74568,
+      "length": 4472
+    },
+    "bomb-blue-blast.wav": {
+      "symbol": 1357,
+      "rate": 11025,
+      "seek": 1661,
+      "samples": 20786,
+      "offset": 79040,
+      "length": 4264
+    },
+    "plasma-hit.wav": {
+      "symbol": 1461,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 732,
+      "offset": 83304,
+      "length": 624
+    },
+    "ship-death.wav": {
+      "symbol": 1516,
+      "rate": 11025,
+      "seek": 1633,
+      "samples": 24090,
+      "offset": 83928,
+      "length": 5980
+    }
   }
 }

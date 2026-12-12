@@ -31,14 +31,25 @@ intro samples at 11,025 Hz to the menu at 22,050 Hz before playing either.
 The old FLAC files are local references and stay out of the app.
 
 After changing a music source or WAV export, regenerate the Android bank
-and test probes with the local SWF and FFmpeg. The bank maps identical
-assets to one packaged file. Each sound cue retains its own playback controls.
+and test probes with the local SWF and FFmpeg. The generator keeps an effect
+in `effects.bin` only if the original SWF MP3, trimmed to its Flash sample
+window, reproduces the desktop WAV's PCM exactly in FFmpeg. It shares clips
+with matching format and samples even when the WAV headers differ. Each
+cue retains independent playback controls.
 
 ```powershell
 python tools/prepare_android_music.py --ffmpeg $ffmpeg
 python tools/prepare_android_music.py --ffmpeg $ffmpeg --check
 python tools/test_audio_effects.py -v
 ```
+
+The release verifier's `--audio` run compares every converted effect against
+the original WAVs, including shared cues. It checks sample rate, length and
+every 16-bit sample, allowing one unit of decoder rounding. With
+`--evidence` it saves the actual SoundPool inputs as `effect-*.wav`, the
+per-cue measurements in `effect-comparison.json` and the decoded music as
+`*.pcm`. To compare all music samples as well, run
+`python tools/prepare_android_music.py --ffmpeg $ffmpeg --check --decoded-dir $evidence`.
 
 To test an optimized build, build the debug app, the instrumentation APK
 and the release bundle together. Generate the universal test APK using

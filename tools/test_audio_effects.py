@@ -1,10 +1,13 @@
 """Check packaged effect timing without FFDec, a device or the source movie."""
 
+from io import BytesIO
 import json
 from pathlib import Path
 import struct
 import unittest
 import wave
+
+from verify_local_release import compare_effect
 
 
 ASSETS = Path(__file__).resolve().parents[1] / "core" / "assets"
@@ -32,6 +35,45 @@ WINDOWS = {
 
 
 class AudioEffectsTest(unittest.TestCase):
+    def test_android_mp3_windows_cover_original_cues(self):
+        folder = ASSETS.parents[1] / "app/src/main/assets"
+        bank = json.loads((folder / "audio-bank.json").read_bytes())
+        aliases = bank["aliases"]
+        effects = bank["effects"]
+        self.assertEqual(21, len(effects))
+        self.assertEqual(33, sum(aliases.get(p.name, p.name) in effects
+                                 for p in (ASSETS / "audio").glob("*.wav")))
+        self.assertEqual("satellite-destruction.wav", aliases["stage4-damage-flash.wav"])
+        self.assertEqual("satellite-destruction.wav", aliases["stage5-boss-final-transition.wav"])
+        self.assertNotIn("plasma-discharge.wav", effects)
+        self.assertEqual(732, effects["plasma-hit.wav"]["samples"])
+        self.assertEqual(1661, effects["stage-clear-reveal.wav"]["seek"])
+        offset = 0
+        for name, spec in sorted(effects.items(), key=lambda item: item[1]["offset"]):
+            self.assertEqual(offset, spec["offset"])
+            self.assertGreater(spec["length"], 0)
+            offset += spec["length"]
+            with wave.open(str(ASSETS / "audio" / name)) as clip:
+                self.assertEqual((1, 2, spec["rate"], spec["samples"]), clip.getparams()[:4])
+        self.assertEqual(offset, (folder / "effects.bin").stat().st_size)
+
+    def test_waveform_check_rejects_delay_gain_and_rate_changes(self):
+        def wave_bytes(samples, rate=11025):
+            out = BytesIO()
+            with wave.open(out, "wb") as clip:
+                clip.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+                clip.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+            return out.getvalue()
+
+        original = wave_bytes([0, 1200, -1500, 0])
+        result = compare_effect(original, wave_bytes([0, 1199, -1501, 0]))
+        self.assertEqual(1, result["peak_error"])
+        self.assertEqual(2, result["changed"])
+        for changed in (wave_bytes([0, 0, 1200, -1500]), wave_bytes([0, 600, -750, 0]),
+                        wave_bytes([0, 1200, -1500, 0], 22050), wave_bytes([0, 1200, -1500])):
+            with self.assertRaises(ValueError):
+                compare_effect(original, changed)
+
     def test_authored_windows_and_onsets(self):
         for name, (rate, count) in WINDOWS.items():
             with self.subTest(name=name), wave.open(str(ASSETS / "audio" / f"{name}.wav")) as clip:

@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import struct
+import wave
 from zipfile import ZIP_STORED, ZipFile
 
 
@@ -186,23 +187,48 @@ def verify_elf(data, name):
 def verify_audio(archive, prefix, is_apk):
     bank = json.loads(archive.read(prefix + "audio-bank.json"))
     aliases = bank["aliases"]
-    source = Path(__file__).resolve().parents[1] / "core/assets/audio"
+    effects = bank["effects"]
+    root = Path(__file__).resolve().parents[1]
+    source = root / "core/assets/audio"
+    android = root / "app/src/main/assets"
+    payload = archive.read(prefix + "effects.bin")
+    if bank != json.loads((android / "audio-bank.json").read_bytes()) or payload != (android / "effects.bin").read_bytes():
+        raise ValueError("Packaged Flash audio differs from the generated bank")
+    offset = 0
+    for name, spec in sorted(effects.items(), key=lambda item: item[1]["offset"]):
+        if spec["offset"] != offset or spec["length"] <= 0 or spec["seek"] < 0:
+            raise ValueError(f"Invalid MP3 window for {name}")
+        offset += spec["length"]
+        with wave.open(str(source / name)) as clip:
+            if clip.getparams()[:4] != (1, 2, spec["rate"], spec["samples"]):
+                raise ValueError(f"Incorrect effect timing for {name}")
+    if offset != len(payload) or len(effects) != 21:
+        raise ValueError("Incomplete MP3 effect bank")
     originals = {p.name: p for p in source.iterdir() if p.suffix in (".mp3", ".wav")}
     names = {s[len(prefix + "audio/"):] for s in archive.namelist() if s.startswith(prefix + "audio/")}
     if any(s.startswith(prefix) and s.endswith(".flac") for s in archive.namelist()):
         raise ValueError("Reference FLACs were packaged")
-    if set(originals) - aliases.keys() != names or not set(aliases.values()) <= names:
+    canonical = names | effects.keys()
+    if (set(originals) - aliases.keys() != canonical or not set(aliases.values()) <= canonical
+            or names & effects.keys()):
         raise ValueError("Missing or duplicate audio files")
     music = {p.stem for p in originals.values() if p.suffix == ".mp3"}
     if set(bank["tracks"]) != music or len(music) != 17 or len(originals) != 86:
         raise ValueError("Expected all 17 music tracks and 69 effect names")
     for name, path in originals.items():
-        item = archive.getinfo(prefix + "audio/" + aliases.get(name, name))
+        target = aliases.get(name, name)
+        if target in effects:
+            if target != name:
+                with wave.open(str(path)) as left, wave.open(str(source / target)) as right:
+                    if left.getparams() != right.getparams() or left.readframes(left.getnframes()) != right.readframes(right.getnframes()):
+                        raise ValueError(f"Effect alias differs for {name}")
+            continue
+        item = archive.getinfo(prefix + "audio/" + target)
         if path.read_bytes() != archive.read(item):
             raise ValueError(f"Audio data differs for {name}")
         if is_apk and name.endswith(".wav") and item.compress_type != ZIP_STORED:
             raise ValueError(f"SoundPool requires an uncompressed asset for {name}")
-    print(f"  All {len(originals)} music and effect names resolve to {len(names)} original audio payloads")
+    print(f"  All {len(originals)} audio names resolve to {len(canonical)} payloads including {len(effects)} MP3 effects")
 
 
 def verify_package(package):

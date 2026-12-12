@@ -26,6 +26,34 @@ public final class FlashMusicTest {
         }
     }
 
+    @Test public void prepareOriginalEffectsForSoundPool() throws IOException {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        FlashMusic audio = new FlashMusic(context);
+        boolean export = "true".equals(InstrumentationRegistry.getArguments().getString("exportPcm"));
+        assertEquals(21, audio.effects.size);
+        for (JsonValue effect : audio.effects) {
+            audio.openEffect(effect.name, wave -> {
+                assertEquals(effect.name, 0L, wave.getFilePointer());
+                assertEquals(effect.name, 44L + 2L * effect.getInt("samples"), wave.length());
+                wave.seek(24);
+                assertEquals(effect.name, effect.getInt("rate"), Integer.reverseBytes(wave.readInt()));
+                if (export) {
+                    // Export the entire file as received by SoundPool, including its WAV header.
+                    wave.seek(0);
+                    byte[] bytes = new byte[(int) wave.length()];
+                    wave.readFully(bytes);
+                    // The host verifier replaces the release APK before pulling these files.
+                    // Android can evict cache entries during that installation.
+                    File target = new File(context.getNoBackupFilesDir(), "effect-" + effect.name);
+                    try (FileOutputStream file = new FileOutputStream(target)) {
+                        file.write(bytes);
+                    }
+                }
+                return null;
+            });
+        }
+    }
+
     @Test public void decoderPreservesFlashSampleWindowsAndMenuJoin() throws IOException {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         FlashMusic music = new FlashMusic(context);
@@ -38,7 +66,7 @@ public final class FlashMusicTest {
             assertEquals(name, reference.getInt("rate"), music.rate(name));
             assertEquals(name, reference.getInt("samples"), samples.length);
             if (export) {
-                try (FileOutputStream file = new FileOutputStream(new File(context.getCacheDir(), name + ".pcm"))) {
+                try (FileOutputStream file = new FileOutputStream(new File(context.getNoBackupFilesDir(), name + ".pcm"))) {
                     ByteBuffer bytes = ByteBuffer.allocate(2 * samples.length).order(ByteOrder.LITTLE_ENDIAN);
                     bytes.asShortBuffer().put(samples);
                     file.write(bytes.array());

@@ -141,6 +141,7 @@ android {
         layout.projectDirectory.file("src/main/assets/audio-bank.json")
     ).asText.get()) as Map<*, *>
     androidResources.ignoreAssetsPatterns.addAll((audioBank["aliases"] as Map<*, *>).keys.map { it.toString() })
+    androidResources.ignoreAssetsPatterns.addAll((audioBank["effects"] as Map<*, *>).keys.map { it.toString() })
     androidResources.ignoreAssetsPatterns.addAll(fileTree("src/main/assets/music") {
         include("*.flac")
     }.files.map { it.name })

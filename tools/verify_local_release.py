@@ -6,12 +6,16 @@ afterwards, then leave the local release APK installed.
 """
 
 import argparse
+from io import BytesIO
 import json
+import math
 from hashlib import sha256
 import os
 from pathlib import Path
 from shutil import which
 import subprocess
+import struct
+import wave
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
@@ -151,6 +155,53 @@ def install(adb, apk, *, test=False):
     print(f"Installed {apk.name} SHA-256 {digest}", flush=True)
 
 
+def compare_effect(reference, rendered):
+    """Compare the exact mono PCM passed to SoundPool with the previously shipped WAV."""
+    def samples(data):
+        with wave.open(BytesIO(data)) as wav:
+            if wav.getnchannels() != 1 or wav.getsampwidth() != 2:
+                raise ValueError("Expected a mono 16-bit effect")
+            count = wav.getnframes()
+            return wav.getframerate(), struct.unpack(f"<{count}h", wav.readframes(count))
+
+    rate, original = samples(reference)
+    actual_rate, actual = samples(rendered)
+    if rate != actual_rate or len(original) != len(actual):
+        raise ValueError("Changed effect sample rate or duration")
+    errors = [abs(a - b) for a, b in zip(original, actual)]
+    peak = max(errors)
+    if peak > 1:
+        raise ValueError(f"Effect differs by {peak} PCM units, expected at most one rounding step")
+    return dict(rate=rate, samples=len(actual), peak_error=peak, changed=sum(errors),
+                rms_error=math.sqrt(sum(d * d for d in errors) / len(errors)))
+
+
+def verify_effects(adb, evidence):
+    root = OUTPUTS.parents[2]
+    bank = json.loads((root / "app/src/main/assets/audio-bank.json").read_bytes())
+    results = {}
+    decoded = {}
+    for name in bank["effects"]:
+        path = f"no_backup/effect-{name}"
+        decoded[name] = run(adb, "exec-out", "run-as", PACKAGE, "cat", path).stdout
+        if not decoded[name].startswith(b"RIFF"):
+            raise ValueError(f"Missing decoded effect {name}")
+        run(adb, "shell", "run-as", PACKAGE, "rm", path)
+        if evidence:
+            (evidence / ("effect-" + name)).write_bytes(decoded[name])
+    for path in sorted((root / "core/assets/audio").glob("*.wav")):
+        name = bank["aliases"].get(path.name, path.name)
+        if name in decoded:
+            try:
+                results[path.name] = compare_effect(path.read_bytes(), decoded[name])
+            except ValueError as error:
+                raise ValueError(f"{path.name}: {error}") from error
+    if evidence:
+        (evidence / "effect-comparison.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"Compared {len(decoded)} decoded effects across {len(results)} cues, "
+          f"peak 16-bit difference {max(r['peak_error'] for r in results.values())}")
+
+
 def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=False, extended=False):
     for apk in (DEBUG, TEST, RELEASE):
         if not apk.is_file():
@@ -212,6 +263,8 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
                 for case in MOBILE_CASES:
                     run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
             elif audio:
+                run_case(adb, f"{PACKAGE}.FlashMusicTest#prepareOriginalEffectsForSoundPool",
+                         {"exportPcm": "true"}, {})
                 for case in AUDIO_CASES:
                     run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
             elif artwork:
@@ -238,12 +291,16 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
             install(adb, DEBUG)
     print("Restored the original checkpoints, scores and settings.", flush=True)
     try:
+        if audio:
+            if evidence:
+                evidence.mkdir(parents=True, exist_ok=True)
+            verify_effects(adb, evidence)
         if evidence:
             save_evidence(adb, evidence, captures)
             if audio:
                 index = OUTPUTS.parents[1] / "src/androidTest/assets/audio-probes.json"
                 for name, reference in json.loads(index.read_bytes()).items():
-                    path = f"cache/{name}.pcm"
+                    path = f"no_backup/{name}.pcm"
                     data = run(adb, "exec-out", "run-as", PACKAGE, "cat", path).stdout
                     if len(data) != 2 * reference["samples"]:
                         raise ValueError(f"Missing or truncated decoded audio for {name}")

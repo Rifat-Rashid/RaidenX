@@ -24,7 +24,7 @@ Gameplay uses the SWF's 15-unit device font and two-unit black shadow. Game Over
 
 ## Audio and release checks
 
-Android preloads 56 distinct WAV samples for 69 independent effect names. The 17 music names resolve to 16 original MP3 payloads. Flash's seek offsets and sample lengths are stored in [the audio index](app/src/main/assets/audio-bank.json). The [native decoder](app/src/main/cpp/music.c) reads the original bytes, and [FlashMusic](app/src/main/java/com/genius/raidenx/FlashMusic.java) joins the intro and menu into one stream. A temporary uncompressed audio file is unlinked as soon as it is opened. Its storage is reclaimed when the player releases it. The previous [audio audit](reverse_engineering/android/audio-release-fix/README.md) documents the original transition gap.
+Android preloads 55 distinct samples for 69 independent effect names. The APK stores 34 WAVs and 21 original MP3 effects. The 17 music names resolve to 16 original MP3 payloads. Flash's seek offsets and sample lengths are stored in [the audio index](app/src/main/assets/audio-bank.json). The [native decoder](app/src/main/cpp/music.c) reads the original bytes, and [FlashMusic](app/src/main/java/com/genius/raidenx/FlashMusic.java) joins the intro and menu into one stream. A temporary uncompressed audio file is unlinked as soon as it is opened. Its storage is reclaimed when the player releases it. The previous [audio audit](reverse_engineering/android/audio-release-fix/README.md) documents the original transition gap.
 
 The Android 6 emulator ran an Easy touch campaign through all eight stages, the ending and Mission 2. Normal and Hard completed the same route in the portable simulation. The Android 6 upgrade test loaded a checkpoint saved under version code 1 in a locally signed version code 2 build. Physical ARM performance, headphone routing and a Play-delivered upgrade still need verification. Production signing remains separate.
 
@@ -46,7 +46,7 @@ For P1, all 16 checks in `verify_local_release.py --artwork` passed on the Pixel
 
 For P2, all six release audio checks passed on the Pixel 8 emulator. The 16 playback streams matched all 10,488,617 reference samples in length, with a maximum difference of one 16-bit amplitude unit. Tests covered 69 effect names, music loop and completion behavior, volume, focus loss, pause and the menu-to-game transition. The [recorded handoff](reverse_engineering/android/lightweight-audio/transition.wav) had zero 20 ms windows below -60 dBFS within the three-second excerpt. The recorder's timestamps were irregular, so a physical phone is still needed to assess latency and sync.
 
-The universal APK on `lightweight-core-modern` is **9.10 MB**, down **63.2%** from P2 and **47.2%** from P4. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
+The universal APK on `lightweight-mp3-effects` is **8.25 MB**, down **841,379 bytes (9.25%)** from P6. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
 
 | Build | Universal test APK |
 | --- | ---: |
@@ -57,6 +57,7 @@ The universal APK on `lightweight-core-modern` is **9.10 MB**, down **63.2%** fr
 | P3 and P4 | 17,232,146 bytes |
 | P5 | 11,332,251 bytes |
 | P6 | 9,095,948 bytes |
+| Original MP3 effects | 8,254,569 bytes |
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **Menu** keeps the original title screen. The four-option menu and confirmation now draw the original author credit at the bottom left, inside the Android gesture insets. The website button and its hit target have been removed from these screens.
@@ -94,13 +95,21 @@ The Golden Desert profile sampled about 12 seconds per build at 1080 × 2400 on 
 
 See [Full Android QA](CONTRIBUTING.md#full-android-qa) for the replay commands.
 
+### Original MP3 effects
+
+The Android build reuses 21 original SWF MP3s for 33 sound cues. They replace 22 packaged WAVs because two files with different headers contained the same samples. The new bank occupies 80,417 bytes inside the APK. The preload worker decodes each unique sound into its original playback window before handing it to SoundPool. The desktop WAVs remain the comparison references.
+
+The Pixel 10 emulator on Android 17 produced the same sample rates, durations and measured onsets as the P6 WAVs. Of 439,246 samples across the 21 unique clips, 437,903 matched exactly and 1,343 differed by one 16-bit unit. The maximum change in RMS level was below 0.00004 dB. This comparison covers the digital audio delivered to SoundPool. Speaker output and physical-device latency remain unmeasured.
+
+All seven release audio checks passed on the final run. The first run timed out while loading the unchanged laser WAV. That playback check passed on the next two runs. The verifier now stores its exported recordings outside the Android cache to prevent eviction during APK replacement. All 16 music streams also passed full-length comparison with the original sample windows.
+
 ### Build outputs
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,866,792 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 8,498,535 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 9,095,948 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,048,196 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,734,719 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 8,254,569 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
