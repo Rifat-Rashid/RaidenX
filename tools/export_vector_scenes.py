@@ -9,6 +9,7 @@ from prepare_assets import (PROJECT, render_source_movie, render_timeline_movie,
                             visual_definitions, visual_frame)
 from prepare_start_screen import TITLE_UI_DEPTHS, write_title_movie
 from prepare_startup_intro import original_art_without_frozen_stars, title_credit_for_ffdec
+from prepare_game_over import BACKGROUND, RETRY, active_button, ranking_placements
 from prepare_title_effects import EffectFrames, TRACKS, asteroid_poses
 from reference_stage1 import root_tags
 
@@ -138,15 +139,56 @@ def export(work, jar, inputs, source):
         write_title_movie(work / (name + '.swf'), title, display, 350)
         svg(name)
 
+    export_controls(work, jar, source, definitions)
     export_fields(work, jar, panels)
+
+
+def export_controls(work, jar, source, definitions):
+    def run(*args):
+        subprocess.run(['java', '-jar', str(jar), *map(str, args)], check=True, stdout=subprocess.DEVNULL)
+
+    def render(name, data, display, frames=1):
+        movie = work / (name + '.swf')
+        write_title_movie(movie, data, display, 350, frames)
+        run('-format', 'frame:svg', '-export', 'frame', work / name, movie)
+
+    run('-format', 'shape:svg', '-selectid', '121', '-export', 'shape', work / 'spark', source)
+    run('-format', 'sprite:svg', '-selectid', '1623', '-select', '1623:6',
+        '-export', 'sprite', work / 'announce', source)
+    render('ranking', definitions, ranking_placements(source, BACKGROUND))
+    render('retry', definitions, ranking_placements(source, RETRY))
+    highlight = [(k, active_button(b) if k == 34 and b[:2] == struct.pack('<H', 1824) else b)
+                 for k, b in definitions]
+    render('retry-on', highlight, ranking_placements(source, RETRY))
+    placements = {(f, struct.unpack_from('<H', b, 1)[0]): tagged(k, b)
+                  for f, k, b in root_tags(source)[1] if k == 26}
+    # The start sparks have their own live timeline. Select just the two button labels.
+    render('idle', definitions, placements[3, 966])
+    active = []
+    launch = []
+    for kind, body in definitions:
+        if kind == 34 and body[:2] == struct.pack('<H', 1085):
+            for symbol, depth, flags in [(1076, 2, 1), (1077, 2, 14), (1078, 3, 14)]:
+                record = struct.pack('<BHH', flags, symbol, depth)
+                if body.count(record) != 1:
+                    raise ValueError(f'Unexpected START button record {symbol}')
+                body = body.replace(record, bytes([14 if flags == 1 else 1]) + record[1:])
+        active.append((kind, body))
+        if kind == 39 and body[:2] == struct.pack('<H', 1291):
+            body = body[:4] + b''.join(tagged(k, b) for k, b in tags(body, 4)
+                                      if k != 26 or struct.unpack_from('<H', b, 3)[0] != 1290)
+        launch.append((kind, body))
+    render('over', active, placements[3, 966])
+    render('selector', launch, placements[355, 343], 11)
 
 
 def export_fields(work, jar, panels):
     # FFDec emits unresolved #text references for device-font DefineEditText fields.
     # Keep their original antialiasing as small shared bitmaps. Dynamic fields are empty.
     fields = set()
-    for folder in ('panels-ui', 'title', 'logo', 'csvg', 'postlude'):
-        for svg in (work / folder).glob('*.svg'):
+    for folder in ('panels-ui', 'title', 'logo', 'csvg', 'postlude', 'retry', 'retry-on', 'announce',
+                   'idle', 'over', 'selector', 'ranking'):
+        for svg in (work / folder).rglob('*.svg'):
             root = ET.parse(svg)
             ids = {node.get('id') for node in root.iter()}
             for node in root.iter():

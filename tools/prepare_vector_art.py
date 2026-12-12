@@ -280,6 +280,33 @@ def menus(bank, inputs):
         bank.tile(effects['path'], frame[:4], commands)
 
 
+def controls(bank):
+    for name in ('start', 'confirm'):
+        layers = json.loads((ASSETS / f'menu-{name}-layers.json').read_text())
+        path = f'gfx/menu-{name}-layers-text.png'
+        origins = {p[0]: (round(2*p[5]), round(2*p[6])) for f in layers['frames'] for p in f}
+        for index, (x, y, w, h) in enumerate(layers['text']):
+            left, top = origins[index]
+            svg = ('idle/1', 'over/1')[index] if name == 'start' else f'selector/{max(index, 1)}'
+            commands = bank.scene(svg, place(x-left, y-top, 2))
+            if name == 'confirm' and index == 0:
+                # The moving selector occupies the upper-left corner of the shared static text.
+                # Use the union of its original poses to cut out exactly that part of the base.
+                cut_x = max(origins[i][0]+r[2] for i, r in enumerate(layers['text']) if i) - left
+                cut_y = max(origins[i][1]+r[3] for i, r in enumerate(layers['text']) if i) - top
+                bank.tile(path, (x+cut_x, y, w-cut_x, cut_y), commands)
+                bank.tile(path, (x, y+cut_y, w, h-cut_y), commands)
+            else:
+                bank.tile(path, (x, y, w, h), commands)
+    bank.tile('gfx/menu-confirm-layers-fx.png', (1, 1, 540, 540), bank.scene('spark/121', place(1, 1, 4)))
+    result = json.loads((ASSETS / 'game-over-manifest.json').read_text())
+    bank.tile(result['announcement_path'], None, bank.scene('announce/DefineSprite_1623/6', place(0, 0, 2)))
+    bank.tile(result['ranking_backdrop_path'], (0, 320, 600, 700), bank.scene('ranking/1', place(0, 320, 2)), 2)
+    x, y, _, _ = result['retry']['rect']
+    for state, scene in [('idle_path', 'retry'), ('active_path', 'retry-on')]:
+        bank.tile(result['retry'][state], None, bank.scene(scene+'/1', place(-2*x, -2*y, 2)))
+
+
 def ending(bank, manifest):
     bank.tile(manifest['ground']['path'], None, bank.scene('ground/1718', place(-36, 0, 2)))
     bonus = manifest['bonus_overlay']['timeline']
@@ -312,6 +339,7 @@ def build(work, jar):
     cinematics(bank)
     startup(bank, inputs['startup-intro'])
     menus(bank, inputs)
+    controls(bank)
     ending(bank, inputs['ending'])
     print(f'{len(bank.paths)} paths, {len(bank.paints)} paints, {len(bank.textures)} textures')
     return bank.encode()

@@ -19,7 +19,7 @@ def verify_vectors(archive, prefix):
     if data != (source / 'app/src/main/assets' / name).read_bytes():
         raise ValueError('Packaged portrait data differs from the generated bank')
     magic, count = struct.unpack_from(">4sH", data)
-    if magic != b'RXV1' or count != 101:
+    if magic != b'RXV1' or count != 108:
         raise ValueError('Unexpected vector artwork bank')
     sizes = {}
     pos = 6

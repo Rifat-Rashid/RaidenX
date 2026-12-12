@@ -15,6 +15,8 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 
 /** Indexed Flash paths, paints and ordered draws. Decode only when libGDX needs a texture. */
 final class VectorArtwork {
@@ -24,6 +26,8 @@ final class VectorArtwork {
     private final Map<String, Integer> pages = new HashMap<>();
     private final int[] paths;
     private final int[] paints;
+    private static final String MENU_PAGE = "gfx/cinema-0.png";
+    private FutureTask<Bitmap> pendingMenu;
 
     VectorArtwork(byte[] data) {
         this.data = data;
@@ -61,7 +65,30 @@ final class VectorArtwork {
         return pages.containsKey(name);
     }
 
+    // Called on the GL thread at the start of the intro. Hold at most one page until upload.
+    void prepareMenu() {
+        if (pendingMenu != null) return;
+        pendingMenu = new FutureTask<>(() -> rasterize(MENU_PAGE));
+        Thread worker = new Thread(pendingMenu, "RaidenX menu art");
+        worker.setPriority(Thread.MIN_PRIORITY);
+        worker.start();
+    }
+
     Bitmap render(String name) {
+        if (pendingMenu == null || !MENU_PAGE.equals(name)) return rasterize(name);
+        try {
+            return pendingMenu.get();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Menu loading interrupted", interrupted);
+        } catch (ExecutionException error) {
+            throw new IllegalStateException("Could not prepare menu", error.getCause());
+        } finally {
+            pendingMenu = null;
+        }
+    }
+
+    private Bitmap rasterize(String name) {
         Integer offset = pages.get(name);
         if (offset == null) throw new IllegalArgumentException("Missing vector artwork " + name);
         ByteBuffer in = ByteBuffer.wrap(data);

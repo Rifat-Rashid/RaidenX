@@ -22,13 +22,13 @@ PICTURES = [("plane", 59, 1), ("asteroid", 40, 2), ("laser", 43, 1),
             ("homing", 48, 3), ("star", 27, 2)]
 
 
-def write_title_movie(path, definitions, display, height):
+def write_title_movie(path, definitions, display, height, frames=1):
     data = bytearray(rectangle(WIDTH * 20, height * 20))
-    data.extend(struct.pack("<HH", 60 * 256, 1))
+    data.extend(struct.pack("<HH", 60 * 256, frames))
     for kind, body in definitions:
         data.extend(tagged(kind, body))
     data.extend(display)
-    data.extend(tagged(1))
+    data.extend(tagged(1) * frames)
     data.extend(tagged(0))
     path.write_bytes(b"FWS\x06" + struct.pack("<I", len(data) + 8) + data)
 

@@ -27,6 +27,8 @@ public class VectorArtworkTest {
             for (int n; (n = file.read(buffer)) != -1; ) bytes.write(buffer, 0, n);
         }
         VectorArtwork artwork = new VectorArtwork(bytes.toByteArray());
+        artwork.prepareMenu();
+        artwork.prepareMenu(); // Entering the intro again must reuse any work already in progress.
         int count = 0;
         long total = 0;
         StringBuilder failures = new StringBuilder();
@@ -44,6 +46,12 @@ public class VectorArtworkTest {
                 assertEquals(path, original.getWidth(), actual.getWidth());
                 assertEquals(path, original.getHeight(), actual.getHeight());
                 assertFalse(path, actual.isPremultiplied());
+                if (file.equals("cinema-0.png")) {
+                    Bitmap restored = artwork.render(path);
+                    assertNotSame(actual, restored);
+                    assertTrue("Regenerated menu differs from prefetched artwork", actual.sameAs(restored));
+                    restored.recycle();
+                }
                 double error = visibleError(original, actual);
                 original.recycle();
                 Log.i("VectorTest", file + " error=" + error + " ms=" + elapsed);
@@ -64,7 +72,7 @@ public class VectorArtworkTest {
             }
         }
         Log.i("VectorTest", "Rendered " + count + " pages in " + total + " ms");
-        assertEquals(101, count);
+        assertEquals(108, count);
         assertEquals("", failures.toString());
     }
 

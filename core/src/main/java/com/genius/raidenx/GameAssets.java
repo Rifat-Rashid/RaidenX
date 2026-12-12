@@ -211,6 +211,7 @@ final class GameAssets implements Disposable {
     StartupArtwork startup() {
         if (startup == null) {
             startup = new StartupArtwork();
+            if (Gdx.app instanceof AndroidArtwork) ((AndroidArtwork) Gdx.app).prepareMenu();
         }
         return startup;
     }
@@ -453,6 +454,7 @@ final class GameAssets implements Disposable {
     }
 
     interface AndroidArtwork {
+        void prepareMenu();
         Texture loadWebp(FileHandle file);
         Texture loadVector(String path);
     }

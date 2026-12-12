@@ -26,9 +26,17 @@ public final class AndroidLauncher extends AndroidApplication implements GameAss
         return new Texture(new BitmapTextureData(file, null));
     }
 
-    @Override public Texture loadVector(String path) {
+    private VectorArtwork portraits() {
         if (portraits == null) portraits = new VectorArtwork(getFiles().internal(VectorArtwork.FILE).readBytes());
-        if (!portraits.contains(path)) return null;
+        return portraits;
+    }
+
+    @Override public void prepareMenu() {
+        portraits().prepareMenu();
+    }
+
+    @Override public Texture loadVector(String path) {
+        if (!portraits().contains(path)) return null;
         return new Texture(new BitmapTextureData(getFiles().internal(path), portraits));
     }
 
