@@ -148,6 +148,7 @@ public final class RaidenXGame extends ApplicationAdapter {
         layout.resize(width, height, Gdx.graphics.getDensity(), touch,
                 Gdx.graphics.getSafeInsetLeft(), Gdx.graphics.getSafeInsetTop(),
                 Gdx.graphics.getSafeInsetRight(), Gdx.graphics.getSafeInsetBottom());
+        if (touch && layout.scale > 0) simulation.setPortraitFlightBounds(layout.flightTop(), layout.flightBottom());
         updateSaveViewport();
         renderer.resize(width, height);
     }

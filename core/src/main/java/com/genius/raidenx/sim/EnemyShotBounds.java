@@ -12,13 +12,15 @@ final class EnemyShotBounds {
     private static final Bounds LARGE = new Bounds(-5, -5, 5, 5);
     private static final Bounds SPINNING = new Bounds(-4.95, -5, 5, 5);
     private static final double SPIN_SCALE_X = 0.99508667;
-    private static final Bounds TOP = new Bounds(-150, -96, 450, -32);
-    private static final Bounds BOTTOM = new Bounds(-150, 382, 450, 446);
     private static final double SIDE_HALF_WIDTH = 150 * 0.21331787;
-    private static final Bounds LEFT = new Bounds(-64 - SIDE_HALF_WIDTH, -150, -64 + SIDE_HALF_WIDTH, 500);
-    private static final Bounds RIGHT = new Bounds(364 - SIDE_HALF_WIDTH, -150, 364 + SIDE_HALF_WIDTH, 500);
+    private final Bounds upper, lower, west, east;
 
-    private EnemyShotBounds() { }
+    EnemyShotBounds(double top, double bottom) {
+        upper = new Bounds(-150, top - 96, 450, top - 32);
+        lower = new Bounds(-150, bottom + 32, 450, bottom + 96);
+        west = new Bounds(-64 - SIDE_HALF_WIDTH, top - 150, -64 + SIDE_HALF_WIDTH, bottom + 150);
+        east = new Bounds(364 - SIDE_HALF_WIDTH, top - 150, 364 + SIDE_HALF_WIDTH, bottom + 150);
+    }
 
     static boolean spins(int symbol) { return symbol == 230 || symbol == 589; }
 
@@ -36,15 +38,15 @@ final class EnemyShotBounds {
         return shape.rotated(heading);
     }
 
-    static boolean hitsBorder(Bounds shot, double x, double y) {
+    boolean hitsBorder(Bounds shot, double x, double y) {
         double cx = x + shot.centerX();
         double cy = y + shot.centerY();
         long left = Math.round((cx - shot.halfWidth()) * 20);
         long right = Math.round((cx + shot.halfWidth()) * 20);
         long top = Math.round((cy - shot.halfHeight()) * 20);
         long bottom = Math.round((cy + shot.halfHeight()) * 20);
-        return touches(TOP, left, right, top, bottom) || touches(RIGHT, left, right, top, bottom)
-                || touches(BOTTOM, left, right, top, bottom) || touches(LEFT, left, right, top, bottom);
+        return touches(upper, left, right, top, bottom) || touches(east, left, right, top, bottom)
+                || touches(lower, left, right, top, bottom) || touches(west, left, right, top, bottom);
     }
 
     private static boolean touches(Bounds border, long left, long right, long top, long bottom) {

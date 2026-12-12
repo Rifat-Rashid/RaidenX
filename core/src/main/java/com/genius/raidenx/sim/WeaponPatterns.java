@@ -608,7 +608,9 @@ public final class WeaponPatterns {
         public double turnDegrees() { return turnDegrees; }
         public boolean canSteer(int frame) { return frame >= firstSteeringFrame && frame <= 63; }
         public boolean canRetarget(int frame) { return canSteer(frame) && frame <= lastRetargetFrame; }
-        public boolean outside(double x, double y) { return x < minX || x > maxX || y < minY || y > 350; }
+        boolean outside(double x, double y, double top, double bottom) {
+            return x < minX || x > maxX || y < top + minY || y > bottom;
+        }
         public double visualScaleX() { return visualScaleX; }
         public double visualScaleY() { return visualScaleY; }
         public double visualOffsetX() { return visualOffsetX; }

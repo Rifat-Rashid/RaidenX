@@ -238,6 +238,79 @@ public final class PortraitGameplayTest {
     }
 
     @Test
+    public void portraitSteeringReachesBothEdgesAndRendersTheJet() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().stage.width > 0 && activity.hasWindowFocus());
+            var immunity = GameSimulation.class.getDeclaredField("invulnerableTicks");
+            immunity.setAccessible(true);
+            float[][] pad = onRenderThread(activity, () -> {
+                activity.game.activate(RaidenXGame.Action.NEW_GAME);
+                GameSimulation game = activity.game.session();
+                for (int i = 0; i < 217; i++) game.tick(GameSimulation.Input.NONE);
+                // This visual check needs both edges in one run. JVM tests exercise lethal collisions.
+                try {
+                    immunity.setInt(game, 1500);
+                } catch (IllegalAccessException failure) {
+                    throw new AssertionError(failure);
+                }
+                ViewportLayout layout = activity.game.viewport();
+                return new float[][] {{layout.padX, layout.padY - layout.padRadius * 0.75f}};
+            });
+            long down = SystemClock.uptimeMillis();
+            assertTrue(touch(down, MotionEvent.ACTION_DOWN, pad, 1));
+            try {
+                for (boolean top : new boolean[]{true, false}) {
+                    if (!top) {
+                        pad[0][1] = onRenderThread(activity, () -> {
+                            ViewportLayout layout = activity.game.viewport();
+                            return layout.padY + layout.padRadius * 0.75f;
+                        });
+                        assertTrue(touch(down, MotionEvent.ACTION_MOVE, pad, 1));
+                    }
+                    waitFor(activity, () -> {
+                        ViewportLayout layout = activity.game.viewport();
+                        double limit = top ? layout.flightTop() + 15 : layout.flightBottom() - 15;
+                        return Math.abs(activity.game.session().shipY() - limit) < 0.01;
+                    });
+                    int[] center = onRenderThread(activity, () -> {
+                        ViewportLayout layout = activity.game.viewport();
+                        GameSimulation game = activity.game.session();
+                        return new int[]{Math.round(layout.stage.x + (float) game.shipX() * layout.scale),
+                                Math.round(layout.stage.y + (float) game.shipY() * layout.scale),
+                                Math.round(layout.scale * 10)};
+                    });
+                    SystemClock.sleep(120);
+                    Bitmap frame = instrumentation.getUiAutomation().takeScreenshot();
+                    assertNotNull(frame);
+                    try {
+                        int red = 0;
+                        for (int x = center[0] - center[2]; x <= center[0] + center[2]; x++) {
+                            for (int y = center[1] - center[2]; y <= center[1] + center[2]; y++) {
+                                int pixel = frame.getPixel(x, y);
+                                int r = android.graphics.Color.red(pixel);
+                                if (r > 110 && r > 2 * android.graphics.Color.green(pixel)
+                                        && r > 2 * android.graphics.Color.blue(pixel)) red++;
+                            }
+                        }
+                        assertTrue("Jet missing at " + (top ? "top" : "bottom"), red > center[2]);
+                        try (FileOutputStream out = new FileOutputStream(new File(activity.getCacheDir(),
+                                top ? "flight-top.png" : "flight-bottom.png"))) {
+                            frame.compress(Bitmap.CompressFormat.PNG, 100, out);
+                        }
+                    } finally {
+                        frame.recycle();
+                    }
+                }
+            } finally {
+                touch(down, MotionEvent.ACTION_UP, pad, 1);
+            }
+        } finally {
+            finish(activity);
+        }
+    }
+
+    @Test
     public void fireTapBetweenSimulationTicksFiresOnceAndCancellationClearsIt() throws Exception {
         AndroidLauncher activity = launch();
         try {

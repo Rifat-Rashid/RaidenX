@@ -14,6 +14,7 @@ final class ViewportLayout {
     final Rectangle bomb = new Rectangle();
     private final Rectangle playArea = new Rectangle();
     private int safeTop;
+    private int displayHeight;
     private int gestureLeft, gestureRight, gestureBottom;
 
     boolean setGestureInsets(int left, int right, int bottom) {
@@ -36,6 +37,7 @@ final class ViewportLayout {
         float safeWidth = Math.max(1, width - left - right);
         float safeHeight = Math.max(1, height - top - bottom);
         safeTop = top;
+        displayHeight = height;
         unit = touch ? Math.max(1, density) : Math.max(0.65f, Math.min(width, height) / 450f);
         fit(menu, left, top, safeWidth, safeHeight);
         if (!touch) {
@@ -65,6 +67,10 @@ final class ViewportLayout {
         centered(fire, fireX, controlsTop + controlHeight * 0.45f, fireRadius);
         centered(bomb, fireX - safeWidth * 0.22f, controlsTop + controlHeight * 0.62f, bombRadius);
     }
+
+    // The original stage is the coordinate reference. The controls float over the extra scenery.
+    float flightTop() { return -playArea.y * WORLD_WIDTH / playArea.width; }
+    float flightBottom() { return (displayHeight - playArea.y) * WORLD_WIDTH / playArea.width; }
 
     void fitSaveStageAboveKeyboard(int height, int keyboardInset) {
         stage.set(playArea);

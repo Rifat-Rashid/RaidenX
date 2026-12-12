@@ -1060,6 +1060,11 @@ public final class GameSimulation {
     private boolean deathMissileDrop;
     private double shipX;
     private double shipY;
+    private double flightTop;
+    private double flightBottom = HEIGHT;
+    private double minShipY = 48;
+    private double maxShipY = 340;
+    private EnemyShotBounds shotBorders = new EnemyShotBounds(0, HEIGHT);
     private double scrollY;
     private double timelineClock;
     private double timelineDelay;
@@ -1118,6 +1123,24 @@ public final class GameSimulation {
     public GameSimulation(long seed) { this(new Random(seed)); }
 
     private GameSimulation(Random random) { this.random = random; }
+
+    /** Portrait play extends the world vertically without scaling authored paths or changing stage timing. */
+    public void setPortraitFlightBounds(double top, double bottom) {
+        if (!(top <= 0 && bottom >= HEIGHT) || !Double.isFinite(top) || !Double.isFinite(bottom)) {
+            throw new IllegalArgumentException("Flight bounds must include the original stage");
+        }
+        flightTop = top;
+        flightBottom = bottom;
+        // The tallest jet frame is 60 pixels high at two pixels per world unit.
+        minShipY = top + 15;
+        maxShipY = bottom - 15;
+        shotBorders = new EnemyShotBounds(top, bottom);
+        if (controlsEnabled() && respawnTicks == 0 && deathTicks == 0) clampShipY();
+    }
+
+    private void clampShipY() {
+        shipY = Math.max(minShipY, Math.min(maxShipY, shipY));
+    }
 
     public void start(Difficulty selectedDifficulty) {
         start(selectedDifficulty, false);
@@ -2233,7 +2256,7 @@ public final class GameSimulation {
         if (input.up()) shipY -= steer;
         if (input.down()) shipY += steer;
         shipX = Math.max(15, Math.min(285, shipX));
-        shipY = Math.max(48, Math.min(340, shipY));
+        clampShipY();
     }
 
     private void resetFireControllers() {
@@ -2595,7 +2618,7 @@ public final class GameSimulation {
         plasmaLocked = target != null;
         if (target == null) {
             plasmaArcs.add(new PlasmaArc(shipX, shipY - 12, shipX + jitter / 4.0 - 4, shipY - 256,
-                    shipX + plasmaAim, shipY - 400));
+                    shipX + plasmaAim, Math.min(shipY - 400, flightTop - 50)));
         } else {
             plasmaArcs.add(new PlasmaArc(shipX, shipY - 12, shipX + jitter + plasmaAim * 0.65 - pattern.firstControlShift(),
                     shipY - 256 + jitter, target.x, target.y));
@@ -2757,7 +2780,7 @@ public final class GameSimulation {
     private void applyBombContact(Enemy enemy, boolean inDamageCallback) {
         if (enemy.removed || !canTakeBomb(enemy)) return;
         Bounds bounds = enemy.weaponBounds();
-        if (bounds == null && enemy.y < -40) return;
+        if (bounds == null && enemy.y < flightTop - 40) return;
         Bomb hit = bombHit(enemy.damageX(), enemy.damageY(), bounds, enemy.collisionRadius());
         if (hit != null) {
             if (awardsHitPoints(enemy)) score += 10;
@@ -2858,7 +2881,7 @@ public final class GameSimulation {
             if (type.lastFrame > 0 && enemy.frame >= type.lastFrame) {
                 enemy.removed = true;
                 continue;
-            } else if (type.ground() && (enemy.y > 420 || type == EnemyType.CAR && enemy.x < -12)) {
+            } else if (type.ground() && (enemy.y > flightBottom + 70 || type == EnemyType.CAR && enemy.x < -12)) {
                 enemy.removed = true;
                 continue;
             }
@@ -2867,24 +2890,24 @@ public final class GameSimulation {
                 enemy.asteroidContactX = enemy.originX;
                 enemy.asteroidContactY = enemy.originY;
                 if (enemy.asteroidHitTicks > 0) enemy.asteroidHitTicks--;
-                if (enemy.originX <= -18 || enemy.originX >= 318 || enemy.originY >= 363) enemy.removed = true;
+                if (enemy.originX <= -18 || enemy.originX >= 318 || enemy.originY >= flightBottom + 13) enemy.removed = true;
                 enemy.originX = flashCoordinate(enemy.originX + enemy.horizontalSpeed);
                 enemy.originY = flashCoordinate(enemy.originY + enemy.diveSpeed);
             } else if (type == EnemyType.CRYSTAL) {
-                if (enemy.originX <= -18 || enemy.originX >= 318 || enemy.originY >= 363) enemy.removed = true;
+                if (enemy.originX <= -18 || enemy.originX >= 318 || enemy.originY >= flightBottom + 13) enemy.removed = true;
                 enemy.originX = flashCoordinate(enemy.originX + enemy.horizontalSpeed);
                 enemy.originY = flashCoordinate(enemy.originY + enemy.diveSpeed);
             } else if (type.meteor()) {
                 enemy.originX = roundedPosition(enemy.originX + enemy.horizontalSpeed);
                 enemy.originY = roundedPosition(enemy.originY + enemy.diveSpeed);
-                if (enemy.originX <= -18 || enemy.originX >= 318 || enemy.originY >= 363) enemy.removed = true;
+                if (enemy.originX <= -18 || enemy.originX >= 318 || enemy.originY >= flightBottom + 13) enemy.removed = true;
             } else if (type == EnemyType.COPTER) {
                 enemy.originX -= 0.5;
                 enemy.originY += 1;
-                if (enemy.originY >= 385) enemy.removed = true;
+                if (enemy.originY >= flightBottom + 35) enemy.removed = true;
             } else if (type == EnemyType.GLIDER) {
                 enemy.originY = roundedPosition(enemy.originY + enemy.diveSpeed);
-                if (enemy.originY >= 367) enemy.removed = true;
+                if (enemy.originY >= flightBottom + 17) enemy.removed = true;
             } else if (type == EnemyType.CAR) {
                 enemy.originX -= 6;
             } else if (type == EnemyType.FPLANE2) {
@@ -2897,27 +2920,27 @@ public final class GameSimulation {
                 updateDesertBossApproach(enemy);
             } else if (type == EnemyType.LIFT) {
                 enemy.originY = roundedPosition(enemy.originY - 33 / 20.0);
-                if (enemy.originY <= -18) enemy.removed = true;
+                if (enemy.originY <= flightTop - 18) enemy.removed = true;
             } else if (type == EnemyType.LIFT2) {
                 enemy.originY = roundedPosition(enemy.originY + StageOneTimeline.SCROLL_INCREMENT);
-                if (enemy.originY >= 366) enemy.removed = true;
+                if (enemy.originY >= flightBottom + 16) enemy.removed = true;
             } else if (type == EnemyType.TRACTOR2) {
                 enemy.originY = roundedPosition(enemy.originY + 7 / 6.0
                         + (scrolling ? StageOneTimeline.SCROLL_INCREMENT : 0));
-                if (enemy.originY >= 382) enemy.removed = true;
+                if (enemy.originY >= flightBottom + 32) enemy.removed = true;
             } else if (type == EnemyType.ASTEROID_BASE) {
                 enemy.originY = roundedPosition(enemy.originY + StageOneTimeline.SCROLL_INCREMENT);
-                if (enemy.originY >= 382) enemy.removed = true;
+                if (enemy.originY >= flightBottom + 32) enemy.removed = true;
             } else if (type == EnemyType.TRACTOR) {
                 if (enemy.frame > 1 && scrolling) enemy.originY = flashCoordinate(enemy.originY + 5.0 / 6);
-                if (enemy.originY >= 382) enemy.removed = true;
+                if (enemy.originY >= flightBottom + 32) enemy.removed = true;
             } else if (type == EnemyType.TANK4) {
                 // Sprite 209 installs the scroll callback on frame 1. The detector reads
                 // the previous cache before the parent publishes its new aim origin.
                 if (enemy.frame >= 12) updateTankAim(enemy);
                 enemy.tankCachedY = enemy.y;
                 if (enemy.frame > 1 && scrolling) enemy.originY = flashCoordinate(enemy.originY + 5.0 / 6);
-                if (enemy.originY >= 364) enemy.removed = true;
+                if (enemy.originY >= flightBottom + 14) enemy.removed = true;
             } else if (scrolling && movesWithTerrain(type) && scrollY < scrollLimit()) {
                 enemy.originY += type == EnemyType.BOX3 ? scrollStep() : StageOneTimeline.SCROLL_INCREMENT;
             }
@@ -3083,7 +3106,7 @@ public final class GameSimulation {
         } else if (enemy.type == EnemyType.ETANK && enemy.frame == 11) {
             enemy.frame = 22;
         } else if (enemy.type == EnemyType.ETANK && enemy.frame == 23) {
-            if (enemy.originY >= 371) {
+            if (enemy.originY >= flightBottom + 21) {
                 enemy.removed = true;
             } else if (enemy.shootsOnEntry) {
                 enemy.shootsOnEntry = false;
@@ -3105,7 +3128,7 @@ public final class GameSimulation {
         } else if (enemy.type == EnemyType.SPACESHIP2 && enemy.frame == 136) {
             enemy.frame = 61;
         } else if (enemy.type == EnemyType.SUBMTANK && enemy.frame == 91) {
-            if (enemy.originY >= 360) enemy.removed = true;
+            if (enemy.originY >= flightBottom + 10) enemy.removed = true;
             else enemy.frame = 2;
         } else if ((enemy.type == EnemyType.CENTRY || enemy.type == EnemyType.CENTRY2)
                 && enemy.frame == 692 && ++enemy.repeatTicks < 3) {
@@ -3199,7 +3222,7 @@ public final class GameSimulation {
             }
             enemy.rotation += enemy.turn;
         }
-        if (enemy.x < -10 || enemy.x > WIDTH + 10 || enemy.y < -10 || enemy.y > HEIGHT + 10) {
+        if (enemy.x < -10 || enemy.x > WIDTH + 10 || enemy.y < flightTop - 10 || enemy.y > flightBottom + 10) {
             enemy.removed = true;
         }
     }
@@ -3226,7 +3249,7 @@ public final class GameSimulation {
         double centerY = (enemy.y + 0.15 + hull.centerY()) * FLYER_Y_SCALE;
         double halfHeight = hull.halfHeight() * FLYER_Y_SCALE;
         if (centerX - hull.halfWidth() <= -32 || centerX + hull.halfWidth() >= 332
-                || centerY - halfHeight <= -32 || centerY + halfHeight >= 382) {
+                || centerY - halfHeight <= flightTop - 32 || centerY + halfHeight >= flightBottom + 32) {
             enemy.removed = true;
             return;
         }
@@ -3249,7 +3272,7 @@ public final class GameSimulation {
         enemy.diveY -= enemy.diveSpeed * Math.cos(direction);
         enemy.x += enemy.diveX;
         enemy.y += enemy.diveY;
-        if (enemy.x < -64 || enemy.x > WIDTH + 64 || enemy.y < -64 || enemy.y > HEIGHT + 64) {
+        if (enemy.x < -64 || enemy.x > WIDTH + 64 || enemy.y < flightTop - 64 || enemy.y > flightBottom + 64) {
             enemy.removed = true;
         }
     }
@@ -3269,7 +3292,7 @@ public final class GameSimulation {
         double centerY = (y + 0.15 + hull.centerY()) * RaidenHqBoss.STAGE_Y_SCALE;
         double height = hull.halfHeight() * RaidenHqBoss.STAGE_Y_SCALE;
         if (centerX - hull.halfWidth() <= -32 || centerX + hull.halfWidth() >= 332
-                || centerY - height <= -32 || centerY + height >= 382) {
+                || centerY - height <= flightTop - 32 || centerY + height >= flightBottom + 32) {
             // The parent can fire once on frame 8 after the border callback has removed its fly child.
             fireHqFighter(enemy, enemy.originX, enemy.originY, 0);
             enemy.removed = true;
@@ -4268,7 +4291,7 @@ public final class GameSimulation {
         for (EnemyShotCast cast : enemyShotCasts) cast.age++;
     }
 
-    private void updateWrappedShotPool() {
+    private void updateWrappedShotPool(int lifetime) {
         if (enemyShotCasts.isEmpty()) return;
         // Tractor frame actions see the old count at tick 397. Boss callbacks
         // instead observe prior lane releases before admitting the next volley.
@@ -4288,7 +4311,7 @@ public final class GameSimulation {
         // Rejected lanes run their second frame before old wrappers execute their expiry callback.
         for (EnemyShotCast cast : enemyShotCasts) releaseShotLanes(cast);
         enemyShotCasts.removeIf(cast -> {
-            if (!cast.expired()) return false;
+            if (!cast.expired(lifetime)) return false;
             if (cast.inShotPool) wrappedShotCount -= cast.added;
             return true;
         });
@@ -4301,7 +4324,10 @@ public final class GameSimulation {
     }
 
     private void updateProjectiles(boolean playerFlightsAdvanced) {
-        updateWrappedShotPool();
+        // Keep the original time allowance plus travel across the extra portrait rows.
+        int lifetime = EnemyShotBounds.LIFETIME
+                + (int) Math.ceil((flightBottom - flightTop - HEIGHT) / difficulty.bulletSpeed);
+        updateWrappedShotPool(lifetime);
         for (Projectile projectile : projectiles) {
             if (projectile.removed) continue;
             if (projectile.type != ProjectileType.ENEMY) {
@@ -4311,7 +4337,7 @@ public final class GameSimulation {
             EnemyShotCast cast = projectile.enemyShotCast;
             int previousAge = projectile.age++;
             if (cast == null ? previousAge == 0 : cast.age == 0) continue;
-            if (cast != null ? cast.expired() : projectile.age > EnemyShotBounds.LIFETIME) {
+            if (cast != null ? cast.expired(lifetime) : projectile.age > lifetime) {
                 projectile.removed = true;
                 continue;
             }
@@ -4329,7 +4355,7 @@ public final class GameSimulation {
             } else if (shipCanBeHit() && bounds.overlaps(projectile.x, projectile.y, shipX, shipY, EnemyShotBounds.SHIP)) {
                 removeEnemyProjectile(projectile);
                 destroyShip();
-            } else if (EnemyShotBounds.hitsBorder(bounds, projectile.x, projectile.y)) {
+            } else if (shotBorders.hitsBorder(bounds, projectile.x, projectile.y)) {
                 removeEnemyProjectile(projectile);
             }
         }
@@ -4465,15 +4491,17 @@ public final class GameSimulation {
         return (long) (value * 20) / 20.0;
     }
 
-    private static boolean hitsWeaponBorder(Projectile projectile) {
+    private boolean hitsWeaponBorder(Projectile projectile) {
         WeaponPatterns.Bounds bounds = flightBounds(projectile);
         double x = projectile.x;
         double y = projectile.y;
         double angle = projectile.rotation;
-        return y < -80 || x < -80 || x > 380
-                || bounds.overlaps(x, y, angle, 150, WeaponPatterns.TOP_PROJECTILE_BORDER - 40, 260, 40)
-                || bounds.overlaps(x, y, angle, WeaponPatterns.LEFT_PROJECTILE_BORDER - 40, 175, 40, 260)
-                || bounds.overlaps(x, y, angle, WeaponPatterns.RIGHT_PROJECTILE_BORDER + 40, 175, 40, 260);
+        double centerY = (flightTop + flightBottom) / 2;
+        double sideHeight = (flightBottom - flightTop) / 2 + 85;
+        return y < flightTop - 80 || x < -80 || x > 380
+                || bounds.overlaps(x, y, angle, 150, flightTop + WeaponPatterns.TOP_PROJECTILE_BORDER - 40, 260, 40)
+                || bounds.overlaps(x, y, angle, WeaponPatterns.LEFT_PROJECTILE_BORDER - 40, centerY, 40, sideHeight)
+                || bounds.overlaps(x, y, angle, WeaponPatterns.RIGHT_PROJECTILE_BORDER + 40, centerY, 40, sideHeight);
     }
 
     private static WeaponPatterns.Bounds flightBounds(Projectile projectile) {
@@ -4508,14 +4536,14 @@ public final class GameSimulation {
         advanceHomingFlight(projectile, flight);
     }
 
-    private static void advanceHomingFlight(Projectile projectile, WeaponPatterns.HomingFlight flight) {
+    private void advanceHomingFlight(Projectile projectile, WeaponPatterns.HomingFlight flight) {
         double direction = Math.toRadians(projectile.rotation);
         projectile.vx = (projectile.vx + flight.thrust() * Math.sin(direction)) * flight.damping();
         projectile.vy = (projectile.vy - flight.thrust() * Math.cos(direction)) * flight.damping();
         projectile.x = flashCoordinate(projectile.x + projectile.vx);
         projectile.y = flashCoordinate(projectile.y + projectile.vy);
         // Frame 93 holds flight until the clip goes out of bounds.
-        projectile.removed = flight.outside(projectile.x, projectile.y);
+        projectile.removed = flight.outside(projectile.x, projectile.y, flightTop, flightBottom);
     }
 
     private void emitWeaponImpact(Projectile projectile) {
@@ -5137,7 +5165,7 @@ public final class GameSimulation {
         } else if (scrolling) {
             pickup.y += scrollStep();
         }
-        pickup.expired = pickup.y < -9 || pickup.y > HEIGHT + 40;
+        pickup.expired = pickup.y < flightTop - 9 || pickup.y > flightBottom + 40;
     }
 
     private static void steerPickupToCenter(Pickup pickup) {
@@ -5181,9 +5209,9 @@ public final class GameSimulation {
             pickup.x += pickup.vx;
             pickup.y += pickup.vy;
         }
-        if (pickup.y < 0 || pickup.y > HEIGHT) {
-            boolean top = pickup.y < 0;
-            pickup.y = top ? 0 : HEIGHT;
+        if (pickup.y < flightTop || pickup.y > flightBottom) {
+            boolean top = pickup.y < flightTop;
+            pickup.y = top ? flightTop : flightBottom;
             chooseBombPickupDirection(pickup);
             pickup.vy = Math.copySign(pickup.vy, top ? 1 : -1);
         } else {
@@ -5247,8 +5275,9 @@ public final class GameSimulation {
         }
     }
 
-    private static boolean outsidePickupArea(Pickup pickup, int margin) {
-        return pickup.x < -margin || pickup.x > WIDTH + margin || pickup.y < -margin || pickup.y > HEIGHT + margin;
+    private boolean outsidePickupArea(Pickup pickup, int margin) {
+        return pickup.x < -margin || pickup.x > WIDTH + margin
+                || pickup.y < flightTop - margin || pickup.y > flightBottom + margin;
     }
 
     private boolean shipCanCollect() {

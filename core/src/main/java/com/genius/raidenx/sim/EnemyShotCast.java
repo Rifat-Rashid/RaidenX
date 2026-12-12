@@ -33,7 +33,7 @@ final class EnemyShotCast {
         shotArt = standard ? 220 : symbol == SPINNING ? SPINNING : 226;
     }
 
-    boolean expired() { return age >= EnemyShotBounds.LIFETIME; }
+    boolean expired(int lifetime) { return age >= lifetime; }
 
     static final class Launch {
         final int symbol;

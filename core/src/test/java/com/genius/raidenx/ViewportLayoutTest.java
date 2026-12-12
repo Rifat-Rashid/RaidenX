@@ -33,6 +33,22 @@ public final class ViewportLayoutTest {
     }
 
     @Test
+    public void flightExtendsToBothScreenEdgesIndependentOfTheKeyboardAndControlStrip() {
+        ViewportLayout layout = new ViewportLayout();
+        for (int height : new int[]{1920, 2400, 2640}) {
+            layout.resize(1080, height, 2.625f, true, 0, 132, 0, 56);
+            float top = layout.flightTop();
+            float bottom = layout.flightBottom();
+            assertTrue(top < 0 && bottom > 350);
+            assertEquals(0, layout.stage.y + top * layout.scale, 0.001f);
+            assertEquals(height, layout.stage.y + bottom * layout.scale, 0.001f);
+            layout.fitSaveStageAboveKeyboard(height, 1050);
+            assertEquals(top, layout.flightTop(), 0);
+            assertEquals(bottom, layout.flightBottom(), 0);
+        }
+    }
+
+    @Test
     public void portraitPixel8FillsThePlayfieldWidth() {
         ViewportLayout layout = new ViewportLayout();
         layout.resize(1080, 2400, 2.625f, true, 0, 85, 0, 30);

@@ -4,6 +4,8 @@
 
 ## Playable build
 
+Android touch controls now let the jet fly to both portrait edges. Enemies, incoming shots, player fire and pickups use the extended height for drawing and collision. The desktop version retains the original playfield. Three checks passed on the Pixel 8 emulator with the bundle-derived APK, covering touch steering and jet visibility at both edges, the Stage 1 launch, and backgrounding during play.
+
 The [Stage 1 takeoff](reverse_engineering/android/full-launch/stage1.mp4) fills the portrait screen. [Launch checks and screenshots](reverse_engineering/android/full-launch/README.md) · [Mobile controls, interruptions and save recovery](reverse_engineering/android/mobile-p1/README.md)
 
 The [Pixel 8 launcher](reverse_engineering/android/blue-launcher/launcher.png) shows a new illustration based on [SWF shape 1109](reverse_engineering/staging/launcher/1109.png). Run `python tools/prepare_android_icons.py` to package the saved artwork. The blue fighter above START uses a 1.4? portrait scale and the starfield uses one continuous texture. [Icon build hashes](reverse_engineering/android/blue-launcher/package.txt)
@@ -14,12 +16,12 @@ The [full-height Start screen](reverse_engineering/android/star-entry/title.mp4)
 
 The native port includes all eight stages, the ending and next mission, the original menu fly-by, and five local save slots. The portrait layout extends the scenery above and below the original 300 × 350 stage. [Menu artwork and timing](reverse_engineering/staging/menu/VISUALS.md) · [Previous builds and comparisons](reverse_engineering/PORTING_HISTORY.md)
 
-The current build passed 166 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
+The current build passed 171 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
 
 | Deliverable | Location |
 | --- | --- |
 | Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 177,260,706 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 162,859,865 bytes (unsigned) |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 162,861,045 bytes (unsigned) |
 | Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 173,021,557 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 

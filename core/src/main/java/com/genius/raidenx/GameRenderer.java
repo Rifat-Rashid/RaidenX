@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Affine2;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
@@ -43,6 +44,7 @@ final class GameRenderer implements Disposable {
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final BitmapFont font = new BitmapFont();
+    private final Color controlTint = new Color();
     private final float capHeight = font.getCapHeight();
     private final Texture white;
     private final List<Explosion> explosions = new ArrayList<>();
@@ -144,13 +146,13 @@ final class GameRenderer implements Disposable {
                     if (screen == RaidenXGame.Screen.PAUSED) {
                         drawRunOverlay(screen, simulation, pauseMenu, saveMenu, checkpointLabels, pauseOpening);
                     } else if (touch && !simulation.endingContinueAvailable()) {
-                        drawControls(input, true, false);
+                        drawControls(input, simulation, false);
                     }
                     return;
                 }
                 drawRun(simulation, stageFilter);
                 if (touch && screen == RaidenXGame.Screen.RUN) {
-                    drawControls(input, true, simulation.phase() != GameSimulation.Phase.TAKEOFF
+                    drawControls(input, simulation, simulation.phase() != GameSimulation.Phase.TAKEOFF
                             && simulation.phase() != GameSimulation.Phase.LAUNCHING);
                 }
                 if (screen != RaidenXGame.Screen.RUN) {
@@ -553,7 +555,7 @@ final class GameRenderer implements Disposable {
         int clipX = Math.round(area.x);
         int clipY = Math.round(height - area.y - area.height);
         boolean portraitLaunch = touch && game.phase() == GameSimulation.Phase.LAUNCHING;
-        if (portraitLaunch) HdpiUtils.glScissor(0, 0, Math.round(width), Math.round(height));
+        if (touch) HdpiUtils.glScissor(clipX, 0, Math.round(area.width), Math.round(height));
         else HdpiUtils.glScissor(clipX, clipY, Math.round(area.width), Math.round(area.height));
         batch.begin();
         if (portraitLaunch) {
@@ -714,7 +716,7 @@ final class GameRenderer implements Disposable {
             }
         }
         if (game.phase() == GameSimulation.Phase.LAUNCHING || checkpointDoors && game.stageTick() <= 50) {
-            drawDoors(game.stageTick() + (checkpointDoors ? 2 : 1), portraitLaunch);
+            drawDoors(game.stageTick() + (checkpointDoors ? 2 : 1), touch);
         } else if (!takingOff) {
             drawHud(game);
         }
@@ -1475,56 +1477,63 @@ final class GameRenderer implements Disposable {
         assets.hudCounters.draw(batch, area.x, height - area.y, scale, game.bombs(), game.credits());
     }
 
-    private void drawControls(GameInput input, boolean enabled, boolean showMovement) {
+    private void drawControls(GameInput input, GameSimulation game, boolean showMovement) {
         float y = height - layout.padY;
         float radius = layout.padRadius;
+        float shipY = layout.stage.y + (float) game.shipY() * layout.scale;
+        // Keep threats visible through the controls and fade them further as the jet approaches.
+        float fade = showMovement ? MathUtils.clamp((layout.controlsTop - shipY) / (44 * layout.scale), 0, 1) : 1;
+        float pauseFade = showMovement ? MathUtils.clamp((shipY - layout.pause.y - layout.pause.height)
+                / (32 * layout.scale), 0, 1) : 1;
+        float alpha = 0.14f + 0.42f * fade;
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         if (showMovement) {
-            shapes.setColor(PANEL_EDGE);
+            shapes.setColor(controlTint.set(PANEL_EDGE).mul(1, 1, 1, alpha));
             shapes.circle(layout.padX, y, radius, 48);
-            shapes.setColor(INACTIVE_KEY);
+            shapes.setColor(controlTint.set(INACTIVE_KEY).mul(1, 1, 1, alpha));
             shapes.circle(layout.padX, y, radius * 0.94f, 48);
-            shapes.setColor(ACTIVE_KEY);
+            shapes.setColor(controlTint.set(ACTIVE_KEY).mul(1, 1, 1, alpha));
             float arm = radius * 0.48f;
             float thickness = radius * 0.12f;
             shapes.rect(layout.padX - arm, y - thickness, arm * 2, thickness * 2);
             shapes.rect(layout.padX - thickness, y - arm, thickness * 2, arm * 2);
-            shapes.setColor(PANEL_EDGE);
+            shapes.setColor(controlTint.set(PANEL_EDGE).mul(1, 1, 1, alpha));
             shapes.circle(layout.padX + input.axisX() * radius * 0.48f,
                     y - input.axisY() * radius * 0.48f, radius * 0.19f, 24);
-            roundButton(layout.bomb, enabled && input.isBombing());
-            roundButton(layout.fire, enabled && input.isFiring());
+            roundButton(layout.bomb, input.isBombing(), alpha);
+            roundButton(layout.fire, input.isFiring(), alpha);
         }
-        if (enabled) {
-            roundButton(layout.pause, false);
-        }
+        roundButton(layout.pause, false, 0.14f + 0.42f * pauseFade);
         shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
 
         batch.begin();
         if (showMovement) {
+            controlTint.set(LABEL).a = 0.32f + 0.68f * fade;
             controlLabel("BOMB", layout.bomb);
             controlLabel("FIRE", layout.fire);
         }
-        if (enabled) {
-            float u = layout.pause.width / 8;
-            rectangle(layout.pause.x + u * 2.7f, layout.pause.y + u * 2.45f, u * 0.8f, u * 3.1f, LABEL);
-            rectangle(layout.pause.x + u * 4.5f, layout.pause.y + u * 2.45f, u * 0.8f, u * 3.1f, LABEL);
-        }
+        float u = layout.pause.width / 8;
+        controlTint.set(LABEL).a = 0.32f + 0.68f * pauseFade;
+        rectangle(layout.pause.x + u * 2.7f, layout.pause.y + u * 2.45f, u * 0.8f, u * 3.1f, controlTint);
+        rectangle(layout.pause.x + u * 4.5f, layout.pause.y + u * 2.45f, u * 0.8f, u * 3.1f, controlTint);
         batch.end();
     }
 
-    private void roundButton(Rectangle button, boolean pressed) {
+    private void roundButton(Rectangle button, boolean pressed, float alpha) {
         float x = button.x + button.width / 2;
         float y = height - button.y - button.height / 2;
-        shapes.setColor(PANEL_EDGE);
+        shapes.setColor(controlTint.set(PANEL_EDGE).mul(1, 1, 1, alpha));
         shapes.circle(x, y, button.width / 2, 40);
-        shapes.setColor(pressed ? ACTIVE_KEY : INACTIVE_KEY);
+        shapes.setColor(controlTint.set(pressed ? ACTIVE_KEY : INACTIVE_KEY).mul(1, 1, 1, alpha));
         shapes.circle(x, y, button.width * 0.46f, 40);
     }
 
     private void controlLabel(String label, Rectangle button) {
         float size = Math.min(button.width * 0.15f, 12 * layout.unit);
-        text(label, button.x, button.y + (button.height - size) / 2, button.width, size, LABEL);
+        text(label, button.x, button.y + (button.height - size) / 2, button.width, size, controlTint);
     }
 
     private void drawRunOverlay(RaidenXGame.Screen screen, GameSimulation game,

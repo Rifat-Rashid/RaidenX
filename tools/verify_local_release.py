@@ -29,6 +29,7 @@ CASES = (
     "showsTheOriginalGameOverRankingAndRestartsTheIntro",
 )
 MOBILE_CASES = (
+    "portraitSteeringReachesBothEdgesAndRendersTheJet",
     "audioInterruptionPausesRunAndDoesNotAutoResumeOnGain",
     "restoredRunWaitsForPlayerAndLeavesManualSavesAlone",
     "backgroundingClearsHeldFireAndKeepsTheClockPaused",
@@ -60,7 +61,8 @@ def verify(adb, evidence, campaign, seed, mobile=False):
     install(adb, TEST)
     if mobile:
         captures = ["checkpoint-results-before-save.png", "checkpoint-after-activity-recreation.png",
-                    "checkpoint-after-process-restart.png", "pause-menu-portrait.png"]
+                    "checkpoint-after-process-restart.png", "pause-menu-portrait.png",
+                    "flight-top.png", "flight-bottom.png"]
     elif campaign:
         captures = [f"natural-campaign-stage-{n}.png" for n in CAMPAIGN_STAGES]
         captures.extend(CAMPAIGN_END_SCREENSHOTS)
