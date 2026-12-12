@@ -1,6 +1,7 @@
 package com.genius.raidenx;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -23,6 +24,19 @@ public final class AndroidLauncher extends AndroidApplication implements GameAss
     private VectorArtwork portraits;
     private VectorArtwork combat;
     private VectorArtwork terrain;
+    private final StagePreloader<Bitmap> scenery = new StagePreloader<>("RaidenX scenery", Bitmap::recycle);
+
+    private synchronized VectorArtwork terrain() {
+        if (terrain == null) terrain = new VectorArtwork(getFiles().internal(VectorArtwork.TERRAIN).readBytes());
+        return terrain;
+    }
+
+    @Override public void prepareTerrain(String path) {
+        scenery.prepare(path, () -> terrain().render(path));
+    }
+
+    @Override public void clearTerrain() { scenery.clear(); }
+    @Override public void disposeTerrain() { scenery.close(); }
 
     @Override public Texture loadWebp(FileHandle file) {
         return new Texture(new BitmapTextureData(file, null));
@@ -44,11 +58,10 @@ public final class AndroidLauncher extends AndroidApplication implements GameAss
             bank = combat;
         }
         if (!bank.contains(path)) {
-            if (terrain == null) terrain = new VectorArtwork(getFiles().internal(VectorArtwork.TERRAIN).readBytes());
-            bank = terrain;
+            bank = terrain();
         }
         if (!bank.contains(path)) return null;
-        return new BitmapTextureData(getFiles().internal(path), bank);
+        return new BitmapTextureData(getFiles().internal(path), bank, bank == terrain ? scenery : null);
     }
 
     private static final String STAGE = "raidenx.stage";

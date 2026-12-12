@@ -418,6 +418,29 @@ final class GameAssets implements Disposable {
         }
     }
 
+    void prepareStage(int number) {
+        if (number < 1 || number > 8 || (stage != null && number == stage.number)) return;
+        JsonValue data = stageEntry(number);
+        if (Gdx.app instanceof AndroidArtwork) {
+            JsonValue strips = data.require("strips_bottom_first");
+            for (int i = 0; i < Math.min(2, strips.size); i++) {
+                ((AndroidArtwork) Gdx.app).prepareTerrain(strips.get(i).getString("path"));
+            }
+        }
+        if (Gdx.audio instanceof AudioCatalog) {
+            AudioCatalog catalog = (AudioCatalog) Gdx.audio;
+            for (JsonValue track : data.require("tracks")) {
+                FileHandle file = Gdx.files.internal(track.asString());
+                if (catalog.hasAudio(file.name())) catalog.prepareMusic(file);
+            }
+        }
+    }
+
+    void clearStagePreparation() {
+        if (Gdx.app instanceof AndroidArtwork) ((AndroidArtwork) Gdx.app).clearTerrain();
+        if (Gdx.audio instanceof AudioCatalog) ((AudioCatalog) Gdx.audio).clearPreparedMusic();
+    }
+
     StageArtwork stage(int stageNumber) {
         if (stage == null || stage.number != stageNumber) {
             if (stage != null) {
@@ -456,6 +479,9 @@ final class GameAssets implements Disposable {
 
     interface AndroidArtwork {
         void prepareMenu();
+        void prepareTerrain(String path);
+        void clearTerrain();
+        void disposeTerrain();
         Texture loadWebp(FileHandle file);
         TextureData vectorData(String path);
     }
@@ -492,6 +518,8 @@ final class GameAssets implements Disposable {
     /** Android resolves duplicate sounds and the joined title/menu through its audio index. */
     interface AudioCatalog {
         boolean hasAudio(String name);
+        void prepareMusic(FileHandle file);
+        void clearPreparedMusic();
     }
 
     private static boolean hasAudio(FileHandle file) {
@@ -540,6 +568,7 @@ final class GameAssets implements Disposable {
 
     @Override
     public void dispose() {
+        if (Gdx.app instanceof AndroidArtwork) ((AndroidArtwork) Gdx.app).disposeTerrain();
         releaseCampaignEnding();
         if (animatedMenu != null) {
             animatedMenu.dispose();
@@ -629,6 +658,9 @@ final class GameAssets implements Disposable {
             int stripHeight = 0;
             for (int i = 0; i < strips.length; i++) {
                 Texture strip = imageFile(segments.get(i).getString("path"));
+                if (i + 2 < strips.length && Gdx.app instanceof AndroidArtwork) {
+                    ((AndroidArtwork) Gdx.app).prepareTerrain(segments.get(i + 2).getString("path"));
+                }
                 strips[i] = strip;
                 if (strip == null) {
                     stripsOpaque = false;
@@ -637,6 +669,11 @@ final class GameAssets implements Disposable {
                 }
             }
             opaqueStripHeight = stripsOpaque ? stripHeight : 0;
+            if (number >= 6 && Gdx.app instanceof AndroidArtwork) {
+                AndroidArtwork android = (AndroidArtwork) Gdx.app;
+                if (number > 6) android.prepareTerrain("gfx/galaxy-" + (number - 5) + ".png");
+                android.prepareTerrain("gfx/galaxy-" + (number - 4) + ".png");
+            }
             JsonValue previousSegments = previous == null ? null : previous.require("strips_bottom_first");
             transition = new Texture[previousSegments == null ? 0 : Math.min(2, previousSegments.size)];
             for (int i = 0; i < transition.length; i++) {

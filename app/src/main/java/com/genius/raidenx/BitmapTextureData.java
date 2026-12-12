@@ -14,12 +14,18 @@ import java.io.InputStream;
 final class BitmapTextureData implements TextureData {
     private final FileHandle file;
     private final VectorArtwork artwork;
+    private final StagePreloader<Bitmap> scenery;
     private Bitmap bitmap;
     private int width, height;
 
     BitmapTextureData(FileHandle file, VectorArtwork artwork) {
+        this(file, artwork, null);
+    }
+
+    BitmapTextureData(FileHandle file, VectorArtwork artwork, StagePreloader<Bitmap> scenery) {
         this.file = file;
         this.artwork = artwork;
+        this.scenery = scenery;
     }
 
     static Bitmap decode(InputStream stream) {
@@ -37,7 +43,8 @@ final class BitmapTextureData implements TextureData {
     @Override public void prepare() {
         if (isPrepared()) throw new GdxRuntimeException("Already prepared " + file);
         if (artwork != null) {
-            bitmap = artwork.render(file.path());
+            if (scenery != null) bitmap = scenery.take(file.path());
+            if (bitmap == null) bitmap = artwork.render(file.path());
         } else {
             try (InputStream stream = file.read()) {
                 bitmap = decode(stream);

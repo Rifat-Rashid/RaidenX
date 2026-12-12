@@ -127,6 +127,9 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
         return music.open(file.nameWithoutExtension(), super::newMusic);
     }
 
+    @Override public void prepareMusic(FileHandle file) { music.prepare(file.nameWithoutExtension()); }
+    @Override public void clearPreparedMusic() { music.clearPrepared(); }
+
     @Override public Sound newSound(FileHandle file) {
         Effect effect = effects.get(file.name());
         if (effect == null) throw new IllegalArgumentException("Unknown effect " + file);
@@ -145,6 +148,7 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
 
     @Override public void dispose() {
         disposed = true;
+        music.dispose();
         slots.release();
         synchronized (loading) {
             pool.setOnLoadCompleteListener(null);

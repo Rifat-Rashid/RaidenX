@@ -37,6 +37,8 @@ final class FlashMusic {
     final JsonValue aliases;
     final JsonValue effects;
     private byte[] effectData;
+    private final StagePreloader<RandomAccessFile> upcoming =
+            new StagePreloader<>("RaidenX music", FlashMusic::closeWave);
 
     FlashMusic(Context context) {
         cache = context.getCacheDir();
@@ -101,9 +103,17 @@ final class FlashMusic {
         }
     }
 
+    void prepare(String name) {
+        upcoming.prepare(name, () -> createWave(rate(name), decode(name)));
+    }
+
+    void clearPrepared() { upcoming.clear(); }
+    void dispose() { upcoming.close(); }
+
     Music open(String name, PlayerFactory factory) {
-        try {
-            return withWave(rate(name), decode(name), wave -> factory.open(wave.getFD()));
+        RandomAccessFile prepared = upcoming.take(name);
+        try (RandomAccessFile wave = prepared != null ? prepared : createWave(rate(name), decode(name))) {
+            return factory.open(wave.getFD());
         } catch (IOException e) {
             throw new GdxRuntimeException("Cannot prepare music " + name, e);
         }
@@ -130,12 +140,27 @@ final class FlashMusic {
     // The Android player and SoundPool duplicate the descriptor. Remove the directory
     // entry immediately so interrupted loads never leave behind a decoded file.
     private <T> T withWave(int rate, short[] samples, WaveReader<T> reader) throws IOException {
+        try (RandomAccessFile file = createWave(rate, samples)) {
+            return reader.read(file);
+        }
+    }
+
+    private static void closeWave(RandomAccessFile file) {
+        try { file.close(); } catch (IOException ignored) { }
+    }
+
+    private RandomAccessFile createWave(int rate, short[] samples) throws IOException {
         File temp = File.createTempFile("rx-audio-", ".wav", cache);
-        try (RandomAccessFile file = new RandomAccessFile(temp, "rw")) {
+        RandomAccessFile file = null;
+        try {
+            file = new RandomAccessFile(temp, "rw");
             if (!temp.delete()) throw new IOException("Could not unlink temporary audio");
             writeWave(file.getChannel(), rate, samples);
             file.seek(0);
-            return reader.read(file);
+            return file;
+        } catch (IOException | RuntimeException | Error failure) {
+            if (file != null) closeWave(file);
+            throw failure;
         } finally {
             if (temp.exists()) temp.delete();
         }

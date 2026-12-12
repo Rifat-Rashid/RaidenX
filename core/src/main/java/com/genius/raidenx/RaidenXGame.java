@@ -290,6 +290,7 @@ public final class RaidenXGame extends ApplicationAdapter {
                 saveNavigation.reset(true);
                 readSlotLabels();
                 changeScreen(Screen.STAGE_CLEAR);
+                assets.prepareStage(simulation.stageNumber() + 1);
                 break;
             }
         }
@@ -931,6 +932,7 @@ public final class RaidenXGame extends ApplicationAdapter {
     }
 
     private void enterMenu() {
+        assets.clearStagePreparation();
         menuNavigation.enterMainMenu();
         changeScreen(Screen.MENU);
         // Keep the intro player running across the screen change. Direct entry skips the intro.
@@ -977,6 +979,7 @@ public final class RaidenXGame extends ApplicationAdapter {
     }
 
     private void beginMenuLaunch(MenuLaunchSequence launch, Sound cue) {
+        if (simulation.phase() != GameSimulation.Phase.ENDING) assets.prepareStage(simulation.stageNumber());
         rememberStage(simulation.phase() == GameSimulation.Phase.ENDING ? 9 : simulation.stageNumber());
         menuLaunch = launch;
         changeScreen(Screen.MENU_LAUNCH);
@@ -1007,6 +1010,7 @@ public final class RaidenXGame extends ApplicationAdapter {
     }
 
     private void enterRun(boolean keepShipDestructions) {
+        assets.prepareStage(simulation.stageNumber());
         rememberStage(simulation.stageNumber());
         renderer.resetEffects(keepShipDestructions);
         // SoundPool loads asynchronously. Prepare the first results cue during stage entry.
