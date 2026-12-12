@@ -1,0 +1,4833 @@
+{
+  "source_sha256": "333887ce6efd88aed74846120f3621c0f58a37cd91cdf448b8411fb7a9456efc",
+  "graphics": {
+    "gfx/player.png": {
+      "swf_symbol": 337,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        28
+      ]
+    },
+    "gfx/player-thrust.png": {
+      "swf_symbol": 1507,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        30
+      ]
+    },
+    "gfx/vulcan.png": {
+      "swf_symbol": 1385,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        14,
+        38
+      ]
+    },
+    "gfx/enemy-shot.png": {
+      "swf_symbol": 223,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "gfx/bomb.png": {
+      "swf_symbol": 1347,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        12,
+        24
+      ]
+    },
+    "gfx/explosion.png": {
+      "swf_symbol": 20,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        48,
+        48
+      ]
+    },
+    "gfx/hud-life.png": {
+      "swf_symbol": 1226,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        16,
+        16
+      ]
+    },
+    "gfx/hud-bomb.png": {
+      "swf_symbol": 1535,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        20,
+        18
+      ]
+    },
+    "gfx/launcher.png": {
+      "swf_symbol": 889,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        300,
+        360
+      ]
+    },
+    "gfx/stage-clear-panel.png": {
+      "swf_symbol": 541,
+      "swf_frame": 228,
+      "pixels_per_unit": 2,
+      "pivot": [
+        121,
+        210
+      ]
+    },
+    "gfx/factory-interior.png": {
+      "swf_symbol": 1660,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        300,
+        350
+      ]
+    },
+    "gfx/factory-underlay.png": {
+      "swf_symbol": 1020,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        642,
+        699
+      ]
+    },
+    "gfx/galaxy.png": {
+      "swf_symbol": 1682,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        300,
+        350
+      ]
+    },
+    "gfx/galaxy-2.png": {
+      "swf_symbol": 1682,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        300,
+        350
+      ]
+    },
+    "gfx/galaxy-3.png": {
+      "swf_symbol": 1682,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        300,
+        350
+      ]
+    },
+    "gfx/galaxy-4.png": {
+      "swf_symbol": 1682,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        300,
+        350
+      ]
+    },
+    "gfx/stage-1-banner.png": {
+      "swf_symbol": 1524,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        244,
+        60
+      ]
+    },
+    "gfx/stage-2-banner.png": {
+      "swf_symbol": 1632,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        196,
+        60
+      ]
+    },
+    "gfx/stage-3-banner.png": {
+      "swf_symbol": 1643,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        262,
+        60
+      ]
+    },
+    "gfx/stage-4-banner.png": {
+      "swf_symbol": 1654,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        251,
+        60
+      ]
+    },
+    "gfx/stage-5-banner.png": {
+      "swf_symbol": 1679,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        290,
+        60
+      ]
+    },
+    "gfx/stage-6-banner.png": {
+      "swf_symbol": 1693,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        235,
+        60
+      ]
+    },
+    "gfx/stage-7-banner.png": {
+      "swf_symbol": 1703,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        291,
+        60
+      ]
+    },
+    "gfx/stage-8-banner.png": {
+      "swf_symbol": 1717,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        167,
+        60
+      ]
+    },
+    "gfx/enemies/111.png": {
+      "swf_symbol": 110,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        81,
+        71
+      ]
+    },
+    "gfx/enemies/142.png": {
+      "swf_symbol": 138,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        113,
+        118
+      ]
+    },
+    "gfx/enemies/149.png": {
+      "swf_symbol": 148,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        33,
+        34
+      ]
+    },
+    "gfx/enemies/162.png": {
+      "swf_symbol": 161,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        25,
+        31
+      ]
+    },
+    "gfx/enemies/169.png": {
+      "swf_symbol": 164,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        22,
+        33
+      ]
+    },
+    "gfx/enemies/170.png": {
+      "swf_symbol": 164,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        22,
+        33
+      ]
+    },
+    "gfx/enemies/179.png": {
+      "swf_symbol": 178,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        42,
+        40
+      ]
+    },
+    "gfx/enemies/183.png": {
+      "swf_symbol": 182,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        60,
+        58
+      ]
+    },
+    "gfx/enemies/190.png": {
+      "swf_symbol": 189,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        87,
+        111
+      ]
+    },
+    "gfx/enemies/191.png": {
+      "swf_symbol": 189,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        87,
+        111
+      ]
+    },
+    "gfx/enemies/198.png": {
+      "swf_symbol": 195,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        31,
+        42
+      ]
+    },
+    "gfx/enemies/203.png": {
+      "swf_symbol": 202,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        37,
+        35
+      ]
+    },
+    "gfx/enemies/206.png": {
+      "swf_symbol": 205,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        31,
+        42
+      ]
+    },
+    "gfx/enemies/209.png": {
+      "swf_symbol": 208,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        36,
+        35
+      ]
+    },
+    "gfx/enemies/216.png": {
+      "swf_symbol": 215,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        32,
+        46
+      ]
+    },
+    "gfx/enemies/319.png": {
+      "swf_symbol": 318,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        113,
+        118
+      ]
+    },
+    "gfx/enemies/321.png": {
+      "swf_symbol": 320,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        33,
+        34
+      ]
+    },
+    "gfx/enemies/546.png": {
+      "swf_symbol": 546,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        32,
+        33
+      ]
+    },
+    "gfx/enemies/556.png": {
+      "swf_symbol": 556,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        136,
+        73
+      ]
+    },
+    "gfx/enemies/566.png": {
+      "swf_symbol": 566,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "gfx/enemies/574.png": {
+      "swf_symbol": 574,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        87,
+        156
+      ]
+    },
+    "gfx/enemies/582.png": {
+      "swf_symbol": 582,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        54,
+        51
+      ]
+    },
+    "gfx/enemies/583.png": {
+      "swf_symbol": 583,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        54,
+        51
+      ]
+    },
+    "gfx/enemies/584.png": {
+      "swf_symbol": 584,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        87,
+        156
+      ]
+    },
+    "gfx/enemies/585.png": {
+      "swf_symbol": 585,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        37,
+        35
+      ]
+    },
+    "gfx/enemies/586.png": {
+      "swf_symbol": 586,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        32,
+        34
+      ]
+    },
+    "gfx/enemies/588.png": {
+      "swf_symbol": 588,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        29,
+        19
+      ]
+    },
+    "gfx/enemies/598.png": {
+      "swf_symbol": 598,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        244,
+        142
+      ]
+    },
+    "gfx/enemies/603.png": {
+      "swf_symbol": 603,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        8,
+        14
+      ]
+    },
+    "gfx/enemies/608.png": {
+      "swf_symbol": 608,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        130,
+        122
+      ]
+    },
+    "gfx/enemies/621.png": {
+      "swf_symbol": 621,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        24,
+        22
+      ]
+    },
+    "gfx/enemies/627.png": {
+      "swf_symbol": 627,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        50,
+        69
+      ]
+    },
+    "gfx/enemies/633.png": {
+      "swf_symbol": 633,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        123,
+        96
+      ]
+    },
+    "gfx/enemies/634.png": {
+      "swf_symbol": 634,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        34
+      ]
+    },
+    "gfx/enemies/639.png": {
+      "swf_symbol": 639,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        78,
+        35
+      ]
+    },
+    "gfx/enemies/658.png": {
+      "swf_symbol": 658,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        157,
+        349
+      ]
+    },
+    "gfx/enemies/685.png": {
+      "swf_symbol": 685,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        64,
+        77
+      ]
+    },
+    "gfx/enemies/690.png": {
+      "swf_symbol": 690,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        61,
+        67
+      ]
+    },
+    "gfx/enemies/698.png": {
+      "swf_symbol": 698,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        70,
+        67
+      ]
+    },
+    "gfx/enemies/703.png": {
+      "swf_symbol": 703,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        37,
+        52
+      ]
+    },
+    "gfx/enemies/708.png": {
+      "swf_symbol": 708,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        77,
+        273
+      ]
+    },
+    "gfx/enemies/713.png": {
+      "swf_symbol": 713,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        32,
+        69
+      ]
+    },
+    "gfx/enemies/718.png": {
+      "swf_symbol": 718,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        73,
+        35
+      ]
+    },
+    "gfx/enemies/723.png": {
+      "swf_symbol": 723,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        75,
+        35
+      ]
+    },
+    "gfx/enemies/726.png": {
+      "swf_symbol": 726,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        32,
+        70
+      ]
+    },
+    "gfx/enemies/731.png": {
+      "swf_symbol": 731,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        45,
+        35
+      ]
+    },
+    "gfx/enemies/736.png": {
+      "swf_symbol": 736,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        32,
+        79
+      ]
+    },
+    "gfx/enemies/744.png": {
+      "swf_symbol": 744,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        43,
+        81
+      ]
+    },
+    "gfx/enemies/749.png": {
+      "swf_symbol": 749,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        67,
+        94
+      ]
+    },
+    "gfx/enemies/750.png": {
+      "swf_symbol": 750,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        33,
+        34
+      ]
+    },
+    "gfx/enemies/756.png": {
+      "swf_symbol": 756,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        148,
+        83
+      ]
+    },
+    "gfx/enemies/761.png": {
+      "swf_symbol": 761,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        18,
+        18
+      ]
+    },
+    "gfx/enemies/768.png": {
+      "swf_symbol": 768,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        96,
+        69
+      ]
+    },
+    "gfx/enemies/773.png": {
+      "swf_symbol": 773,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        74,
+        55
+      ]
+    },
+    "gfx/enemies/778.png": {
+      "swf_symbol": 778,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        35,
+        42
+      ]
+    },
+    "gfx/enemies/1027.png": {
+      "swf_symbol": 1027,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        33,
+        34
+      ]
+    },
+    "gfx/shots/220.png": {
+      "swf_symbol": 220,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "gfx/shots/226.png": {
+      "swf_symbol": 226,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "gfx/shots/230.png": {
+      "swf_symbol": 230,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "gfx/shots/565.png": {
+      "swf_symbol": 565,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "gfx/pickups/274.png": {
+      "swf_symbol": 273,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        8,
+        17
+      ]
+    },
+    "gfx/pickups/274-rare.png": {
+      "swf_symbol": 273,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        10,
+        19
+      ]
+    },
+    "gfx/pickups/274-bonus.png": {
+      "swf_symbol": 273,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        42,
+        43
+      ]
+    },
+    "gfx/pickups/278.png": {
+      "swf_symbol": 278,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        19,
+        20
+      ]
+    },
+    "gfx/pickups/296.png": {
+      "swf_symbol": 295,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        15,
+        15
+      ]
+    },
+    "gfx/pickups/296-laser.png": {
+      "swf_symbol": 295,
+      "swf_frame": 122,
+      "pixels_per_unit": 2,
+      "pivot": [
+        15,
+        15
+      ]
+    },
+    "gfx/pickups/296-plasma.png": {
+      "swf_symbol": 295,
+      "swf_frame": 242,
+      "pixels_per_unit": 2,
+      "pivot": [
+        15,
+        15
+      ]
+    },
+    "gfx/pickups/299.png": {
+      "swf_symbol": 298,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        16,
+        16
+      ]
+    },
+    "gfx/pickups/299-alt.png": {
+      "swf_symbol": 298,
+      "swf_frame": 122,
+      "pixels_per_unit": 2,
+      "pivot": [
+        16,
+        16
+      ]
+    },
+    "gfx/pickups/305.png": {
+      "swf_symbol": 305,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        15,
+        15
+      ]
+    },
+    "gfx/pickups/307.png": {
+      "swf_symbol": 307,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        18,
+        37
+      ]
+    },
+    "gfx/pickups/835.png": {
+      "swf_symbol": 835,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        29,
+        27
+      ]
+    },
+    "gfx/pickups/868.png": {
+      "swf_symbol": 868,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        19,
+        37
+      ]
+    },
+    "gfx/pickups/874.png": {
+      "swf_symbol": 874,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        42,
+        34
+      ]
+    },
+    "gfx/pickups/972.png": {
+      "swf_symbol": 972,
+      "swf_frame": 92,
+      "pixels_per_unit": 2,
+      "pivot": [
+        298,
+        336
+      ]
+    },
+    "gfx/bomb-blast-33.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 33,
+      "pixels_per_unit": 2,
+      "pivot": [
+        100,
+        100
+      ]
+    },
+    "gfx/bomb-blast-36.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 36,
+      "pixels_per_unit": 2,
+      "pivot": [
+        229,
+        268
+      ]
+    },
+    "gfx/bomb-blast-40.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 40,
+      "pixels_per_unit": 2,
+      "pivot": [
+        256,
+        266
+      ]
+    },
+    "gfx/bomb-blast-44.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 44,
+      "pixels_per_unit": 2,
+      "pivot": [
+        272,
+        534
+      ]
+    },
+    "gfx/bomb-blast-48.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 48,
+      "pixels_per_unit": 2,
+      "pivot": [
+        262,
+        573
+      ]
+    },
+    "gfx/bomb-blast-52.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 52,
+      "pixels_per_unit": 2,
+      "pivot": [
+        263,
+        613
+      ]
+    },
+    "gfx/bomb-blast-56.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 56,
+      "pixels_per_unit": 2,
+      "pivot": [
+        266,
+        652
+      ]
+    },
+    "gfx/bomb-blast-60.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 60,
+      "pixels_per_unit": 2,
+      "pivot": [
+        268,
+        689
+      ]
+    },
+    "gfx/bomb-blast-64.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 64,
+      "pixels_per_unit": 2,
+      "pivot": [
+        271,
+        672
+      ]
+    },
+    "gfx/bomb-blast-68.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 68,
+      "pixels_per_unit": 2,
+      "pivot": [
+        273,
+        273
+      ]
+    },
+    "gfx/bomb-blast-72.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 72,
+      "pixels_per_unit": 2,
+      "pivot": [
+        276,
+        276
+      ]
+    },
+    "gfx/bomb-blast-76.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 76,
+      "pixels_per_unit": 2,
+      "pivot": [
+        278,
+        278
+      ]
+    },
+    "gfx/bomb-blast-80.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 80,
+      "pixels_per_unit": 2,
+      "pivot": [
+        281,
+        281
+      ]
+    },
+    "gfx/bomb-blast-84.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 84,
+      "pixels_per_unit": 2,
+      "pivot": [
+        269,
+        269
+      ]
+    },
+    "gfx/bomb-blast-88.png": {
+      "swf_symbol": 1355,
+      "swf_frame": 88,
+      "pixels_per_unit": 2,
+      "pivot": [
+        165,
+        165
+      ]
+    },
+    "gfx/enemies/23.png": {
+      "swf_symbol": 23,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        43,
+        42
+      ]
+    },
+    "gfx/enemies/779.png": {
+      "swf_symbol": 779,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        43,
+        42
+      ]
+    },
+    "gfx/enemies/790.png": {
+      "swf_symbol": 790,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        221,
+        232
+      ]
+    },
+    "gfx/enemies/797.png": {
+      "swf_symbol": 795,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        182,
+        140
+      ]
+    },
+    "gfx/enemies/798.png": {
+      "swf_symbol": 798,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        50,
+        69
+      ]
+    },
+    "gfx/enemies/803.png": {
+      "swf_symbol": 803,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        34
+      ]
+    },
+    "gfx/enemies/810.png": {
+      "swf_symbol": 810,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        143,
+        98
+      ]
+    },
+    "gfx/enemies/816.png": {
+      "swf_symbol": 816,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        90,
+        85
+      ]
+    },
+    "gfx/enemies/835.png": {
+      "swf_symbol": 835,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        29,
+        27
+      ]
+    },
+    "gfx/enemies/840.png": {
+      "swf_symbol": 839,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        28,
+        32
+      ]
+    },
+    "gfx/enemies/841.png": {
+      "swf_symbol": 839,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        28,
+        32
+      ]
+    },
+    "gfx/enemies/842.png": {
+      "swf_symbol": 839,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        28,
+        32
+      ]
+    },
+    "gfx/enemies/843.png": {
+      "swf_symbol": 839,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        28,
+        32
+      ]
+    },
+    "gfx/enemies/855.png": {
+      "swf_symbol": 855,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        48,
+        48
+      ]
+    },
+    "gfx/enemies/862.png": {
+      "swf_symbol": 862,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        103,
+        142
+      ]
+    },
+    "gfx/enemies/868.png": {
+      "swf_symbol": 868,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        19,
+        37
+      ]
+    },
+    "gfx/enemies/887.png": {
+      "swf_symbol": 887,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        161,
+        371
+      ]
+    },
+    "gfx/enemies/888.png": {
+      "swf_symbol": 888,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        123,
+        96
+      ]
+    },
+    "gfx/enemies/898.png": {
+      "swf_symbol": 898,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        66,
+        81
+      ]
+    },
+    "gfx/shots/222.png": {
+      "swf_symbol": 222,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "gfx/shots/224.png": {
+      "swf_symbol": 224,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "gfx/shots/650.png": {
+      "swf_symbol": 650,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        35,
+        10
+      ]
+    },
+    "gfx/enemies/905.png": {
+      "swf_symbol": 905,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        14,
+        14
+      ]
+    },
+    "gfx/enemies/916.png": {
+      "swf_symbol": 916,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        88,
+        64
+      ]
+    },
+    "gfx/enemies/924.png": {
+      "swf_symbol": 924,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        57,
+        69
+      ]
+    },
+    "gfx/enemies/930.png": {
+      "swf_symbol": 930,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        52,
+        74
+      ]
+    },
+    "gfx/enemies/936.png": {
+      "swf_symbol": 936,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        54,
+        56
+      ]
+    },
+    "gfx/enemies/941.png": {
+      "swf_symbol": 941,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        131,
+        338
+      ]
+    },
+    "gfx/enemies/947.png": {
+      "swf_symbol": 947,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        152,
+        124
+      ]
+    },
+    "gfx/enemies/949.png": {
+      "swf_symbol": 949,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        24,
+        22
+      ]
+    },
+    "gfx/enemies/960.png": {
+      "swf_symbol": 960,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        247,
+        356
+      ]
+    },
+    "gfx/enemies/965.png": {
+      "swf_symbol": 965,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        56,
+        68
+      ]
+    },
+    "gfx/enemies/966.png": {
+      "swf_symbol": 966,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        34
+      ]
+    },
+    "gfx/enemies/972.png": {
+      "swf_symbol": 972,
+      "swf_frame": 92,
+      "pixels_per_unit": 2,
+      "pivot": [
+        298,
+        336
+      ]
+    },
+    "gfx/enemies/979.png": {
+      "swf_symbol": 979,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        88,
+        64
+      ]
+    },
+    "gfx/enemies/981.png": {
+      "swf_symbol": 981,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        81,
+        71
+      ]
+    },
+    "gfx/enemies/986.png": {
+      "swf_symbol": 986,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        74,
+        130
+      ]
+    },
+    "gfx/enemies/999.png": {
+      "swf_symbol": 999,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        42,
+        68
+      ]
+    },
+    "gfx/enemies/1006.png": {
+      "swf_symbol": 1006,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "gfx/enemies/905-deployed.png": {
+      "swf_symbol": 905,
+      "swf_frame": 61,
+      "pixels_per_unit": 2,
+      "pivot": [
+        42,
+        53
+      ]
+    },
+    "gfx/stage-1-number.png": {
+      "swf_symbol": 1524,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        89,
+        60
+      ]
+    },
+    "gfx/stage-2-number.png": {
+      "swf_symbol": 1632,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        94,
+        60
+      ]
+    },
+    "gfx/stage-3-number.png": {
+      "swf_symbol": 1643,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        94,
+        60
+      ]
+    },
+    "gfx/stage-4-number.png": {
+      "swf_symbol": 1654,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        94,
+        60
+      ]
+    },
+    "gfx/stage-5-number.png": {
+      "swf_symbol": 1679,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        94,
+        60
+      ]
+    },
+    "gfx/stage-6-number.png": {
+      "swf_symbol": 1693,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        300,
+        508
+      ]
+    },
+    "gfx/stage-7-number.png": {
+      "swf_symbol": 1703,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        94,
+        60
+      ]
+    },
+    "gfx/stage-8-number.png": {
+      "swf_symbol": 1717,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        94,
+        60
+      ]
+    },
+    "gfx/weapons/vulcan-wide.png": {
+      "swf_symbol": 1388,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        29,
+        28
+      ]
+    },
+    "gfx/weapons/vulcan-narrow.png": {
+      "swf_symbol": 1392,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        21,
+        28
+      ]
+    },
+    "gfx/weapons/laser-1.png": {
+      "swf_symbol": 1373,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        3,
+        87
+      ]
+    },
+    "gfx/weapons/laser-2.png": {
+      "swf_symbol": 1375,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        15,
+        77
+      ]
+    },
+    "gfx/weapons/laser-3.png": {
+      "swf_symbol": 1377,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        20,
+        87
+      ]
+    },
+    "gfx/weapons/laser-4.png": {
+      "swf_symbol": 1379,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        28,
+        88
+      ]
+    },
+    "gfx/weapons/laser-5.png": {
+      "swf_symbol": 1382,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        27,
+        96
+      ]
+    },
+    "gfx/weapons/laser-impact-1.png": {
+      "swf_symbol": 819,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "gfx/weapons/laser-impact-2.png": {
+      "swf_symbol": 819,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "gfx/weapons/laser-impact-3.png": {
+      "swf_symbol": 819,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        18,
+        37
+      ]
+    },
+    "gfx/weapons/laser-impact-4.png": {
+      "swf_symbol": 819,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        13,
+        37
+      ]
+    },
+    "gfx/weapons/laser-impact-5.png": {
+      "swf_symbol": 819,
+      "swf_frame": 5,
+      "pixels_per_unit": 2,
+      "pivot": [
+        7,
+        37
+      ]
+    },
+    "gfx/weapons/plasma-impact-2.png": {
+      "swf_symbol": 1372,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        155,
+        166
+      ]
+    },
+    "gfx/weapons/plasma-impact-3.png": {
+      "swf_symbol": 1372,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        205,
+        175
+      ]
+    },
+    "gfx/weapons/plasma-impact-4.png": {
+      "swf_symbol": 1372,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        187,
+        162
+      ]
+    },
+    "gfx/weapons/plasma-impact-5.png": {
+      "swf_symbol": 1372,
+      "swf_frame": 5,
+      "pixels_per_unit": 2,
+      "pivot": [
+        159,
+        139
+      ]
+    },
+    "gfx/weapons/plasma-impact-6.png": {
+      "swf_symbol": 1372,
+      "swf_frame": 6,
+      "pixels_per_unit": 2,
+      "pivot": [
+        177,
+        186
+      ]
+    },
+    "gfx/weapons/plasma-impact-7.png": {
+      "swf_symbol": 1372,
+      "swf_frame": 7,
+      "pixels_per_unit": 2,
+      "pivot": [
+        228,
+        176
+      ]
+    },
+    "gfx/weapons/plasma-impact-8.png": {
+      "swf_symbol": 1372,
+      "swf_frame": 8,
+      "pixels_per_unit": 2,
+      "pivot": [
+        192,
+        168
+      ]
+    },
+    "gfx/weapons/nuclear.png": {
+      "swf_symbol": 1396,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        8,
+        25
+      ]
+    },
+    "gfx/weapons/nuclear-max-a.png": {
+      "swf_symbol": 1419,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        18,
+        32
+      ]
+    },
+    "gfx/weapons/nuclear-max-b.png": {
+      "swf_symbol": 1420,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        18,
+        32
+      ]
+    },
+    "gfx/weapons/homing.png": {
+      "swf_symbol": 45,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        16,
+        20
+      ]
+    },
+    "gfx/weapons/bomb-blue-rays.png": {
+      "swf_symbol": 1173,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        1,
+        720
+      ]
+    },
+    "gfx/weapons/bomb-blue-blast.png": {
+      "swf_symbol": 1177,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        327,
+        661
+      ]
+    },
+    "gfx/weapons/bomb-purple-column.png": {
+      "swf_symbol": 1359,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        68,
+        551
+      ]
+    },
+    "gfx/weapons/nuclear-1-impact-2.png": {
+      "swf_symbol": 1402,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        36,
+        40
+      ]
+    },
+    "gfx/weapons/nuclear-1-impact-3.png": {
+      "swf_symbol": 1402,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "gfx/weapons/nuclear-1-impact-4.png": {
+      "swf_symbol": 1402,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        41,
+        44
+      ]
+    },
+    "gfx/weapons/nuclear-1-impact-5.png": {
+      "swf_symbol": 1402,
+      "swf_frame": 5,
+      "pixels_per_unit": 2,
+      "pivot": [
+        44,
+        46
+      ]
+    },
+    "gfx/weapons/nuclear-1-impact-6.png": {
+      "swf_symbol": 1402,
+      "swf_frame": 6,
+      "pixels_per_unit": 2,
+      "pivot": [
+        47,
+        49
+      ]
+    },
+    "gfx/weapons/nuclear-1-impact-7.png": {
+      "swf_symbol": 1402,
+      "swf_frame": 7,
+      "pixels_per_unit": 2,
+      "pivot": [
+        52,
+        52
+      ]
+    },
+    "gfx/weapons/nuclear-1-impact-8.png": {
+      "swf_symbol": 1402,
+      "swf_frame": 8,
+      "pixels_per_unit": 2,
+      "pivot": [
+        56,
+        56
+      ]
+    },
+    "gfx/weapons/nuclear-2-impact-2.png": {
+      "swf_symbol": 1409,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        32,
+        49
+      ]
+    },
+    "gfx/weapons/nuclear-2-impact-3.png": {
+      "swf_symbol": 1409,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        34,
+        50
+      ]
+    },
+    "gfx/weapons/nuclear-2-impact-4.png": {
+      "swf_symbol": 1409,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        35,
+        52
+      ]
+    },
+    "gfx/weapons/nuclear-2-impact-5.png": {
+      "swf_symbol": 1409,
+      "swf_frame": 5,
+      "pixels_per_unit": 2,
+      "pivot": [
+        37,
+        54
+      ]
+    },
+    "gfx/weapons/nuclear-2-impact-6.png": {
+      "swf_symbol": 1409,
+      "swf_frame": 6,
+      "pixels_per_unit": 2,
+      "pivot": [
+        39,
+        56
+      ]
+    },
+    "gfx/weapons/nuclear-2-impact-7.png": {
+      "swf_symbol": 1409,
+      "swf_frame": 7,
+      "pixels_per_unit": 2,
+      "pivot": [
+        42,
+        58
+      ]
+    },
+    "gfx/weapons/nuclear-2-impact-8.png": {
+      "swf_symbol": 1409,
+      "swf_frame": 8,
+      "pixels_per_unit": 2,
+      "pivot": [
+        45,
+        61
+      ]
+    },
+    "gfx/weapons/nuclear-2-impact-9.png": {
+      "swf_symbol": 1409,
+      "swf_frame": 9,
+      "pixels_per_unit": 2,
+      "pivot": [
+        48,
+        65
+      ]
+    },
+    "gfx/weapons/nuclear-3-impact-2.png": {
+      "swf_symbol": 1417,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        44,
+        49
+      ]
+    },
+    "gfx/weapons/nuclear-3-impact-3.png": {
+      "swf_symbol": 1417,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        47,
+        50
+      ]
+    },
+    "gfx/weapons/nuclear-3-impact-4.png": {
+      "swf_symbol": 1417,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        49,
+        52
+      ]
+    },
+    "gfx/weapons/nuclear-3-impact-5.png": {
+      "swf_symbol": 1417,
+      "swf_frame": 5,
+      "pixels_per_unit": 2,
+      "pivot": [
+        53,
+        54
+      ]
+    },
+    "gfx/weapons/nuclear-3-impact-6.png": {
+      "swf_symbol": 1417,
+      "swf_frame": 6,
+      "pixels_per_unit": 2,
+      "pivot": [
+        57,
+        56
+      ]
+    },
+    "gfx/weapons/nuclear-3-impact-7.png": {
+      "swf_symbol": 1417,
+      "swf_frame": 7,
+      "pixels_per_unit": 2,
+      "pivot": [
+        61,
+        58
+      ]
+    },
+    "gfx/weapons/nuclear-3-impact-8.png": {
+      "swf_symbol": 1417,
+      "swf_frame": 8,
+      "pixels_per_unit": 2,
+      "pivot": [
+        67,
+        61
+      ]
+    },
+    "gfx/weapons/nuclear-3-impact-9.png": {
+      "swf_symbol": 1417,
+      "swf_frame": 9,
+      "pixels_per_unit": 2,
+      "pivot": [
+        72,
+        65
+      ]
+    },
+    "gfx/weapons/nuclear-4-impact-2.png": {
+      "swf_symbol": 1428,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        59,
+        64
+      ]
+    },
+    "gfx/weapons/nuclear-4-impact-3.png": {
+      "swf_symbol": 1428,
+      "swf_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        62,
+        66
+      ]
+    },
+    "gfx/weapons/nuclear-4-impact-4.png": {
+      "swf_symbol": 1428,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        65,
+        69
+      ]
+    },
+    "gfx/weapons/nuclear-4-impact-5.png": {
+      "swf_symbol": 1428,
+      "swf_frame": 5,
+      "pixels_per_unit": 2,
+      "pivot": [
+        68,
+        72
+      ]
+    },
+    "gfx/weapons/nuclear-4-impact-6.png": {
+      "swf_symbol": 1428,
+      "swf_frame": 6,
+      "pixels_per_unit": 2,
+      "pivot": [
+        72,
+        75
+      ]
+    },
+    "gfx/weapons/nuclear-4-impact-7.png": {
+      "swf_symbol": 1428,
+      "swf_frame": 7,
+      "pixels_per_unit": 2,
+      "pivot": [
+        77,
+        79
+      ]
+    },
+    "gfx/weapons/nuclear-4-impact-8.png": {
+      "swf_symbol": 1428,
+      "swf_frame": 8,
+      "pixels_per_unit": 2,
+      "pivot": [
+        82,
+        83
+      ]
+    },
+    "gfx/weapons/nuclear-4-impact-9.png": {
+      "swf_symbol": 1428,
+      "swf_frame": 9,
+      "pixels_per_unit": 2,
+      "pivot": [
+        88,
+        88
+      ]
+    },
+    "gfx/enemies/907.png": {
+      "swf_symbol": 907,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        40,
+        29
+      ]
+    },
+    "gfx/enemies/973.png": {
+      "swf_symbol": 973,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        29,
+        27
+      ]
+    },
+    "gfx/enemies/991.png": {
+      "swf_symbol": 991,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        41,
+        81
+      ]
+    },
+    "gfx/enemies/994.png": {
+      "swf_symbol": 994,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        19,
+        37
+      ]
+    },
+    "gfx/enemies/1004.png": {
+      "swf_symbol": 1004,
+      "swf_frame": 10,
+      "pixels_per_unit": 2,
+      "pivot": [
+        18,
+        18
+      ]
+    },
+    "gfx/enemies/986-damaged.png": {
+      "swf_symbol": 985,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        74,
+        130
+      ]
+    },
+    "gfx/enemies/991-damaged.png": {
+      "swf_symbol": 990,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        41,
+        81
+      ]
+    },
+    "gfx/enemies/994-damaged.png": {
+      "swf_symbol": 993,
+      "swf_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        25,
+        41
+      ]
+    },
+    "gfx/shots/567.png": {
+      "swf_symbol": 567,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "gfx/shots/589.png": {
+      "swf_symbol": 589,
+      "swf_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "gfx/enemies/768-damaged.png": {
+      "swf_symbol": 765,
+      "swf_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        96,
+        69
+      ]
+    }
+  },
+  "audio": {
+    "audio/stage-1.mp3": {
+      "swf_sound": 1053,
+      "linkage": "lv1"
+    },
+    "audio/stage-2-intro.mp3": {
+      "swf_sound": 1059,
+      "linkage": "lv2a"
+    },
+    "audio/stage-2-loop.mp3": {
+      "swf_sound": 1061,
+      "linkage": "lv2b"
+    },
+    "audio/stage-3.mp3": {
+      "swf_sound": 1063,
+      "linkage": "lv3"
+    },
+    "audio/stage-4-intro.mp3": {
+      "swf_sound": 1064,
+      "linkage": "lv4a"
+    },
+    "audio/stage-4-loop.mp3": {
+      "swf_sound": 1066,
+      "linkage": "lv4b"
+    },
+    "audio/stage-5.mp3": {
+      "swf_sound": 1068,
+      "linkage": "lv5"
+    },
+    "audio/stage-6.mp3": {
+      "swf_sound": 1069,
+      "linkage": "lv6"
+    },
+    "audio/stage-7.mp3": {
+      "swf_sound": 1070,
+      "linkage": "lv7"
+    },
+    "audio/stage-1-boss.mp3": {
+      "swf_sound": 1049,
+      "linkage": "lvboss1"
+    },
+    "audio/stage-1-boss-loop.mp3": {
+      "swf_sound": 1051,
+      "linkage": "lvboss2"
+    },
+    "audio/boss-2.mp3": {
+      "swf_sound": 1051,
+      "linkage": "lvboss2"
+    },
+    "audio/ending.mp3": {
+      "swf_sound": 1071,
+      "linkage": "lv8"
+    },
+    "audio/title.mp3": {
+      "swf_sound": 1055,
+      "linkage": "intro1"
+    },
+    "audio/menu.mp3": {
+      "swf_sound": 1057,
+      "linkage": "intro2"
+    },
+    "audio/vulcan.wav": {
+      "swf_sound": 1484,
+      "linkage": null
+    },
+    "audio/projectile.wav": {
+      "swf_sound": 42,
+      "linkage": null
+    },
+    "audio/bomb.wav": {
+      "swf_sound": 1349,
+      "linkage": null
+    },
+    "audio/bomb-blast.wav": {
+      "swf_sound": 1350,
+      "linkage": null
+    },
+    "audio/explosion.wav": {
+      "swf_sound": 1350,
+      "linkage": null
+    },
+    "audio/fighter-hit.wav": {
+      "swf_sound": 167,
+      "linkage": null
+    },
+    "audio/tank-hit.wav": {
+      "swf_sound": 147,
+      "linkage": null
+    },
+    "audio/item.wav": {
+      "swf_sound": 1048,
+      "linkage": "itemget1"
+    },
+    "audio/pause.wav": {
+      "swf_sound": 1054,
+      "linkage": "pausesfx"
+    },
+    "audio/confirm.wav": {
+      "swf_sound": 1067,
+      "linkage": "back"
+    },
+    "audio/stage-5-takeoff.mp3": {
+      "swf_sound": 1072,
+      "linkage": "takeoff"
+    },
+    "audio/nuclear-impact.wav": {
+      "swf_sound": 1400,
+      "linkage": null
+    },
+    "audio/homing-impact.wav": {
+      "swf_sound": 46,
+      "linkage": null
+    },
+    "audio/plasma-hit.wav": {
+      "swf_sound": 1461,
+      "linkage": null
+    },
+    "audio/plasma-discharge.wav": {
+      "swf_sound": 1463,
+      "linkage": null
+    },
+    "audio/bomb-blue-launch.wav": {
+      "swf_sound": 1356,
+      "linkage": null
+    },
+    "audio/bomb-blue-blast.wav": {
+      "swf_sound": 1357,
+      "linkage": null
+    },
+    "audio/bomb-purple-crackle.wav": {
+      "swf_sound": 1360,
+      "linkage": null
+    }
+  },
+  "forest": {
+    "stage": 1,
+    "shape": 1342,
+    "instance": 1343,
+    "root_setup_frame": 368,
+    "initial_x": -43.95,
+    "initial_y": -4054.0,
+    "scale_y": 1.1962890625,
+    "underlay": null,
+    "banner": "gfx/stage-1-banner.png",
+    "tracks": [
+      "audio/stage-1.mp3"
+    ],
+    "strips_bottom_first": [
+      {
+        "path": "gfx/forest-0.png",
+        "width": 300,
+        "height": 1024,
+        "top": 3380
+      },
+      {
+        "path": "gfx/forest-1.png",
+        "width": 300,
+        "height": 1024,
+        "top": 2356
+      },
+      {
+        "path": "gfx/forest-2.png",
+        "width": 300,
+        "height": 1024,
+        "top": 1332
+      },
+      {
+        "path": "gfx/forest-3.png",
+        "width": 300,
+        "height": 1024,
+        "top": 308
+      },
+      {
+        "path": "gfx/forest-4.png",
+        "width": 300,
+        "height": 308,
+        "top": 0
+      }
+    ],
+    "source_base_rgb": [
+      0,
+      32,
+      0
+    ],
+    "previous_stage": null,
+    "transition_order": null,
+    "number_card": "gfx/stage-1-number.png",
+    "number_card_ticks": 16,
+    "banner_ticks": 106,
+    "card_origin": [
+      150,
+      96
+    ]
+  },
+  "city": {
+    "stage": 2,
+    "shape": 1624,
+    "instance": 1625,
+    "root_setup_frame": 371,
+    "initial_x": -24.0,
+    "initial_y": -7486.2,
+    "scale_y": 1.520233154296875,
+    "underlay": null,
+    "banner": "gfx/stage-2-banner.png",
+    "tracks": [
+      "audio/stage-2-intro.mp3",
+      "audio/stage-2-loop.mp3"
+    ],
+    "strips_bottom_first": [
+      {
+        "path": "gfx/city-0.png",
+        "width": 300,
+        "height": 1024,
+        "top": 6813
+      },
+      {
+        "path": "gfx/city-1.png",
+        "width": 300,
+        "height": 1024,
+        "top": 5789
+      },
+      {
+        "path": "gfx/city-2.png",
+        "width": 300,
+        "height": 1024,
+        "top": 4765
+      },
+      {
+        "path": "gfx/city-3.png",
+        "width": 300,
+        "height": 1024,
+        "top": 3741
+      },
+      {
+        "path": "gfx/city-4.png",
+        "width": 300,
+        "height": 1024,
+        "top": 2717
+      },
+      {
+        "path": "gfx/city-5.png",
+        "width": 300,
+        "height": 1024,
+        "top": 1693
+      },
+      {
+        "path": "gfx/city-6.png",
+        "width": 300,
+        "height": 1024,
+        "top": 669
+      },
+      {
+        "path": "gfx/city-7.png",
+        "width": 300,
+        "height": 669,
+        "top": 0
+      }
+    ],
+    "source_base_rgb": [
+      0,
+      32,
+      0
+    ],
+    "previous_stage": 1,
+    "transition_order": "above",
+    "number_card": "gfx/stage-2-number.png",
+    "number_card_ticks": 16,
+    "banner_ticks": 106,
+    "card_origin": [
+      150,
+      96
+    ]
+  },
+  "harbour": {
+    "stage": 3,
+    "shape": 1635,
+    "instance": 1636,
+    "root_setup_frame": 374,
+    "initial_x": -56.95,
+    "initial_y": -7039.05,
+    "scale_y": 1.466278076171875,
+    "underlay": "gfx/harbour-base.png",
+    "banner": "gfx/stage-3-banner.png",
+    "tracks": [
+      "audio/stage-3.mp3"
+    ],
+    "strips_bottom_first": [
+      {
+        "path": "gfx/harbour-0.png",
+        "width": 300,
+        "height": 1024,
+        "top": 6366
+      },
+      {
+        "path": "gfx/harbour-1.png",
+        "width": 300,
+        "height": 1024,
+        "top": 5342
+      },
+      {
+        "path": "gfx/harbour-2.png",
+        "width": 300,
+        "height": 1024,
+        "top": 4318
+      },
+      {
+        "path": "gfx/harbour-3.png",
+        "width": 300,
+        "height": 1024,
+        "top": 3294
+      },
+      {
+        "path": "gfx/harbour-4.png",
+        "width": 300,
+        "height": 1024,
+        "top": 2270
+      },
+      {
+        "path": "gfx/harbour-5.png",
+        "width": 300,
+        "height": 1024,
+        "top": 1246
+      },
+      {
+        "path": "gfx/harbour-6.png",
+        "width": 300,
+        "height": 1024,
+        "top": 222
+      },
+      {
+        "path": "gfx/harbour-7.png",
+        "width": 300,
+        "height": 222,
+        "top": 0
+      }
+    ],
+    "source_base_rgb": [
+      0,
+      18,
+      40
+    ],
+    "previous_stage": 2,
+    "transition_order": "below",
+    "number_card": "gfx/stage-3-number.png",
+    "number_card_ticks": 16,
+    "banner_ticks": 106,
+    "card_origin": [
+      150,
+      96
+    ]
+  },
+  "desert": {
+    "stage": 4,
+    "shape": 1646,
+    "instance": 1647,
+    "root_setup_frame": 377,
+    "initial_x": -48.0,
+    "initial_y": -5980.0,
+    "scale_y": 1.1742095947265625,
+    "underlay": null,
+    "banner": "gfx/stage-4-banner.png",
+    "tracks": [
+      "audio/stage-4-intro.mp3",
+      "audio/stage-4-loop.mp3"
+    ],
+    "strips_bottom_first": [
+      {
+        "path": "gfx/desert-0.png",
+        "width": 300,
+        "height": 1024,
+        "top": 5306
+      },
+      {
+        "path": "gfx/desert-1.png",
+        "width": 300,
+        "height": 1024,
+        "top": 4282
+      },
+      {
+        "path": "gfx/desert-2.png",
+        "width": 300,
+        "height": 1024,
+        "top": 3258
+      },
+      {
+        "path": "gfx/desert-3.png",
+        "width": 300,
+        "height": 1024,
+        "top": 2234
+      },
+      {
+        "path": "gfx/desert-4.png",
+        "width": 300,
+        "height": 1024,
+        "top": 1210
+      },
+      {
+        "path": "gfx/desert-5.png",
+        "width": 300,
+        "height": 1024,
+        "top": 186
+      },
+      {
+        "path": "gfx/desert-6.png",
+        "width": 300,
+        "height": 186,
+        "top": 0
+      }
+    ],
+    "source_base_rgb": [
+      72,
+      68,
+      48
+    ],
+    "previous_stage": null,
+    "transition_order": null,
+    "number_card": "gfx/stage-4-number.png",
+    "number_card_ticks": 16,
+    "banner_ticks": 106,
+    "card_origin": [
+      150,
+      96
+    ]
+  },
+  "factory": {
+    "stage": 5,
+    "shape": 1656,
+    "instance": 1657,
+    "root_setup_frame": 380,
+    "initial_x": -50.05,
+    "initial_y": -6015.3,
+    "scale_y": 1.391998291015625,
+    "underlay": "gfx/factory-base.png",
+    "banner": "gfx/stage-5-banner.png",
+    "tracks": [
+      "audio/stage-5.mp3"
+    ],
+    "strips_bottom_first": [
+      {
+        "path": "gfx/factory-0.png",
+        "width": 300,
+        "height": 1024,
+        "top": 5342
+      },
+      {
+        "path": "gfx/factory-1.png",
+        "width": 300,
+        "height": 1024,
+        "top": 4318
+      },
+      {
+        "path": "gfx/factory-2.png",
+        "width": 300,
+        "height": 1024,
+        "top": 3294
+      },
+      {
+        "path": "gfx/factory-3.png",
+        "width": 300,
+        "height": 1024,
+        "top": 2270
+      },
+      {
+        "path": "gfx/factory-4.png",
+        "width": 300,
+        "height": 1024,
+        "top": 1246
+      },
+      {
+        "path": "gfx/factory-5.png",
+        "width": 300,
+        "height": 1024,
+        "top": 222
+      },
+      {
+        "path": "gfx/factory-6.png",
+        "width": 300,
+        "height": 222,
+        "top": 0
+      }
+    ],
+    "source_base_rgb": [
+      72,
+      68,
+      48
+    ],
+    "previous_stage": 4,
+    "transition_order": "below",
+    "number_card": "gfx/stage-5-number.png",
+    "number_card_ticks": 16,
+    "banner_ticks": 106,
+    "card_origin": [
+      150,
+      96
+    ]
+  },
+  "asteroids": {
+    "stage": 6,
+    "shape": 1685,
+    "instance": 1686,
+    "root_setup_frame": 383,
+    "initial_x": -36.5,
+    "initial_y": -5615.4,
+    "scale_y": 1.2404937744140625,
+    "underlay": "gfx/galaxy.png",
+    "banner": "gfx/stage-6-banner.png",
+    "tracks": [
+      "audio/stage-6.mp3"
+    ],
+    "strips_bottom_first": [
+      {
+        "path": "gfx/asteroids-0.png",
+        "width": 300,
+        "height": 1024,
+        "top": 4942
+      },
+      {
+        "path": "gfx/asteroids-1.png",
+        "width": 300,
+        "height": 1024,
+        "top": 3918
+      },
+      {
+        "path": "gfx/asteroids-2.png",
+        "width": 300,
+        "height": 1024,
+        "top": 2894
+      },
+      {
+        "path": "gfx/asteroids-3.png",
+        "width": 300,
+        "height": 1024,
+        "top": 1870
+      },
+      {
+        "path": "gfx/asteroids-4.png",
+        "width": 300,
+        "height": 1024,
+        "top": 846
+      },
+      {
+        "path": "gfx/asteroids-5.png",
+        "width": 300,
+        "height": 846,
+        "top": 0
+      }
+    ],
+    "source_base_rgb": null,
+    "previous_stage": null,
+    "transition_order": null,
+    "number_card": "gfx/stage-6-number.png",
+    "number_card_ticks": 31,
+    "banner_ticks": 106,
+    "card_origin": [
+      150,
+      96
+    ]
+  },
+  "battleship": {
+    "stage": 7,
+    "shape": 1695,
+    "instance": 1696,
+    "root_setup_frame": 386,
+    "initial_x": -11.0,
+    "initial_y": -4419.3,
+    "scale_y": 1.1542816162109375,
+    "underlay": "gfx/galaxy.png",
+    "banner": "gfx/stage-7-banner.png",
+    "tracks": [
+      "audio/stage-7.mp3"
+    ],
+    "strips_bottom_first": [
+      {
+        "path": "gfx/battleship-0.png",
+        "width": 300,
+        "height": 1024,
+        "top": 3746
+      },
+      {
+        "path": "gfx/battleship-1.png",
+        "width": 300,
+        "height": 1024,
+        "top": 2722
+      },
+      {
+        "path": "gfx/battleship-2.png",
+        "width": 300,
+        "height": 1024,
+        "top": 1698
+      },
+      {
+        "path": "gfx/battleship-3.png",
+        "width": 300,
+        "height": 1024,
+        "top": 674
+      },
+      {
+        "path": "gfx/battleship-4.png",
+        "width": 300,
+        "height": 674,
+        "top": 0
+      }
+    ],
+    "source_base_rgb": null,
+    "previous_stage": null,
+    "transition_order": null,
+    "number_card": "gfx/stage-7-number.png",
+    "number_card_ticks": 16,
+    "banner_ticks": 106,
+    "card_origin": [
+      150,
+      96
+    ]
+  },
+  "hq": {
+    "stage": 8,
+    "shape": 1709,
+    "instance": 1709,
+    "root_setup_frame": 389,
+    "initial_x": 0.0,
+    "initial_y": -3430.0,
+    "scale_y": 1.4014129638671875,
+    "underlay": "gfx/galaxy.png",
+    "banner": "gfx/stage-8-banner.png",
+    "tracks": [
+      "audio/stage-2-intro.mp3",
+      "audio/stage-2-loop.mp3"
+    ],
+    "strips_bottom_first": [
+      {
+        "path": "gfx/hq-0.png",
+        "width": 300,
+        "height": 1024,
+        "top": 2756
+      },
+      {
+        "path": "gfx/hq-1.png",
+        "width": 300,
+        "height": 1024,
+        "top": 1732
+      },
+      {
+        "path": "gfx/hq-2.png",
+        "width": 300,
+        "height": 1024,
+        "top": 708
+      },
+      {
+        "path": "gfx/hq-3.png",
+        "width": 300,
+        "height": 708,
+        "top": 0
+      }
+    ],
+    "source_base_rgb": null,
+    "previous_stage": null,
+    "transition_order": null,
+    "number_card": "gfx/stage-8-number.png",
+    "number_card_ticks": 16,
+    "banner_ticks": 106,
+    "card_origin": [
+      150,
+      96
+    ]
+  },
+  "launcher": {
+    "sprite": 890,
+    "shape": 889,
+    "x_pixels": 150,
+    "y_twips_by_source_frame_1_to_135": "gfx/launcher-y.txt"
+  },
+  "intro_doors": {
+    "sprite": 1543,
+    "path": "gfx/intro-doors.png",
+    "tile_size": [
+      300,
+      350
+    ],
+    "columns": 6,
+    "source_frames": [
+      1,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52
+    ]
+  },
+  "screens": {
+    "gfx/title.png": "Ruffle title capture",
+    "gfx/menu.png": "Ruffle main menu capture"
+  },
+  "stages": [
+    {
+      "id": 1,
+      "title": "Mildew Forest",
+      "strip_prefix": "gfx/forest-",
+      "strip_count": 5,
+      "background_type": "opaque",
+      "banner": "gfx/stage-1-banner.png",
+      "number_card": "gfx/stage-1-number.png",
+      "number_card_ticks": 16,
+      "banner_ticks": 106,
+      "card_origin": [
+        150,
+        96
+      ],
+      "audio_intro": null,
+      "audio_loop": "audio/stage-1.mp3"
+    },
+    {
+      "id": 2,
+      "title": "Basalt City",
+      "strip_prefix": "gfx/city-",
+      "strip_count": 8,
+      "background_type": "opaque",
+      "banner": "gfx/stage-2-banner.png",
+      "number_card": "gfx/stage-2-number.png",
+      "number_card_ticks": 16,
+      "banner_ticks": 106,
+      "card_origin": [
+        150,
+        96
+      ],
+      "audio_intro": "audio/stage-2-intro.mp3",
+      "audio_loop": "audio/stage-2-loop.mp3"
+    },
+    {
+      "id": 3,
+      "title": "Rocky Harbour",
+      "strip_prefix": "gfx/harbour-",
+      "strip_count": 8,
+      "background_type": "opaque",
+      "banner": "gfx/stage-3-banner.png",
+      "number_card": "gfx/stage-3-number.png",
+      "number_card_ticks": 16,
+      "banner_ticks": 106,
+      "card_origin": [
+        150,
+        96
+      ],
+      "audio_intro": null,
+      "audio_loop": "audio/stage-3.mp3"
+    },
+    {
+      "id": 4,
+      "title": "Golden Desert",
+      "strip_prefix": "gfx/desert-",
+      "strip_count": 7,
+      "background_type": "opaque",
+      "banner": "gfx/stage-4-banner.png",
+      "number_card": "gfx/stage-4-number.png",
+      "number_card_ticks": 16,
+      "banner_ticks": 106,
+      "card_origin": [
+        150,
+        96
+      ],
+      "audio_intro": "audio/stage-4-intro.mp3",
+      "audio_loop": "audio/stage-4-loop.mp3"
+    },
+    {
+      "id": 5,
+      "title": "Nuclear Factory",
+      "strip_prefix": "gfx/factory-",
+      "strip_count": 7,
+      "background_type": "opaque",
+      "banner": "gfx/stage-5-banner.png",
+      "number_card": "gfx/stage-5-number.png",
+      "number_card_ticks": 16,
+      "banner_ticks": 106,
+      "card_origin": [
+        150,
+        96
+      ],
+      "audio_intro": null,
+      "audio_loop": "audio/stage-5.mp3"
+    },
+    {
+      "id": 6,
+      "title": "Asteroid Belt",
+      "strip_prefix": "gfx/asteroids-",
+      "strip_count": 6,
+      "background_type": "galaxy",
+      "banner": "gfx/stage-6-banner.png",
+      "number_card": "gfx/stage-6-number.png",
+      "number_card_ticks": 31,
+      "banner_ticks": 106,
+      "card_origin": [
+        150,
+        96
+      ],
+      "audio_intro": null,
+      "audio_loop": "audio/stage-6.mp3"
+    },
+    {
+      "id": 7,
+      "title": "Dread Battleship",
+      "strip_prefix": "gfx/battleship-",
+      "strip_count": 5,
+      "background_type": "galaxy",
+      "banner": "gfx/stage-7-banner.png",
+      "number_card": "gfx/stage-7-number.png",
+      "number_card_ticks": 16,
+      "banner_ticks": 106,
+      "card_origin": [
+        150,
+        96
+      ],
+      "audio_intro": null,
+      "audio_loop": "audio/stage-7.mp3"
+    },
+    {
+      "id": 8,
+      "title": "Raiden HQ",
+      "strip_prefix": "gfx/hq-",
+      "strip_count": 4,
+      "background_type": "galaxy",
+      "banner": "gfx/stage-8-banner.png",
+      "number_card": "gfx/stage-8-number.png",
+      "number_card_ticks": 16,
+      "banner_ticks": 106,
+      "card_origin": [
+        150,
+        96
+      ],
+      "audio_intro": "audio/stage-2-intro.mp3",
+      "audio_loop": "audio/stage-2-loop.mp3"
+    }
+  ],
+  "portrait_menu": {
+    "path": "gfx/menu-portrait.png",
+    "size": [
+      600,
+      1350
+    ],
+    "source_menu_rect": [
+      0,
+      325,
+      600,
+      700
+    ],
+    "source_shapes": [
+      1096,
+      1097
+    ]
+  },
+  "factory_boss_underlay": {
+    "path": "gfx/factory-underlay.png",
+    "root_depth": 2,
+    "origin": [
+      150,
+      175
+    ],
+    "first_visible_scroll": 5815.3,
+    "terrain_end_scroll": 6365.3,
+    "last_takeoff_frame": 384
+  },
+  "factory_takeoff": {
+    "source_sprite": 1674,
+    "source_frame_rate": 60,
+    "first_frame": 2,
+    "last_frame": 1486,
+    "sound_samples": 546469,
+    "sound_sample_rate": 11025,
+    "final_hold_ticks": 61,
+    "tile_width": 300,
+    "tile_height": 350,
+    "columns": 6,
+    "rows": 5,
+    "tiles_by_source_frame": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      236,
+      237,
+      238,
+      239,
+      240,
+      241,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280,
+      281,
+      282,
+      283,
+      284,
+      285,
+      286,
+      287,
+      288,
+      289,
+      290,
+      291,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      314,
+      315,
+      316,
+      317,
+      318,
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      355,
+      356,
+      357,
+      358,
+      359,
+      360,
+      361,
+      362,
+      363,
+      364,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      372,
+      373,
+      374,
+      375,
+      376,
+      377,
+      378,
+      379,
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386,
+      387,
+      388,
+      389,
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415,
+      416,
+      417,
+      418,
+      419,
+      420,
+      421,
+      422,
+      423,
+      424,
+      425,
+      426,
+      427,
+      428,
+      429,
+      430,
+      431,
+      432,
+      433,
+      434,
+      435,
+      436,
+      437,
+      438,
+      439,
+      440,
+      441,
+      442,
+      443,
+      444,
+      445,
+      446,
+      447,
+      448,
+      449,
+      450,
+      451,
+      452,
+      453,
+      454,
+      455,
+      456,
+      457,
+      458,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      465,
+      466,
+      467,
+      468,
+      469,
+      470,
+      471,
+      472,
+      473,
+      474,
+      475,
+      476,
+      477,
+      478,
+      479,
+      480,
+      481,
+      482,
+      483,
+      484,
+      485,
+      486,
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511,
+      512,
+      513,
+      514,
+      515,
+      516,
+      517,
+      518,
+      519,
+      520,
+      521,
+      522,
+      523,
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      531,
+      532,
+      533,
+      534,
+      535,
+      536,
+      537,
+      538,
+      539,
+      540,
+      541,
+      542,
+      543,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      557,
+      558,
+      559,
+      560,
+      561,
+      562,
+      563,
+      564,
+      565,
+      566,
+      567,
+      568,
+      569,
+      570,
+      571,
+      572,
+      573,
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      580,
+      581,
+      582,
+      583,
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590,
+      591,
+      592,
+      593,
+      594,
+      595,
+      596,
+      597,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607,
+      608,
+      609,
+      610,
+      611,
+      612,
+      613,
+      614,
+      615,
+      616,
+      617,
+      618,
+      619,
+      620,
+      621,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      633,
+      634,
+      635,
+      636,
+      637,
+      638,
+      639,
+      640,
+      641,
+      642,
+      643,
+      644,
+      645,
+      646,
+      647,
+      648,
+      649,
+      650,
+      651,
+      652,
+      653,
+      654,
+      655,
+      656,
+      657,
+      658,
+      659,
+      660,
+      661,
+      662,
+      663,
+      664,
+      665,
+      666,
+      667,
+      668,
+      669,
+      670,
+      671,
+      672,
+      673,
+      674,
+      675,
+      676,
+      677,
+      678,
+      679,
+      680,
+      681,
+      682,
+      683,
+      684,
+      685,
+      686,
+      687,
+      688,
+      689,
+      690,
+      691,
+      692,
+      693,
+      694,
+      695,
+      696,
+      697,
+      698,
+      699,
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707,
+      708,
+      709,
+      710,
+      711,
+      712,
+      713,
+      714,
+      715,
+      716,
+      717,
+      718,
+      719,
+      720,
+      721,
+      722,
+      723,
+      724,
+      725,
+      726,
+      727,
+      728,
+      729,
+      730,
+      731,
+      732,
+      733,
+      734,
+      735,
+      736,
+      737,
+      738,
+      739,
+      740,
+      741,
+      742,
+      743,
+      744,
+      745,
+      746,
+      747,
+      748,
+      749,
+      750,
+      751,
+      752,
+      753,
+      754,
+      755,
+      756,
+      757,
+      758,
+      759,
+      760,
+      761,
+      762,
+      763,
+      764,
+      765,
+      766,
+      767,
+      768,
+      769,
+      770,
+      771,
+      772,
+      773,
+      774,
+      775,
+      776,
+      777,
+      778,
+      779,
+      780,
+      781,
+      782,
+      783,
+      784,
+      785,
+      786,
+      786,
+      787,
+      788,
+      789,
+      790,
+      791,
+      792,
+      793,
+      794,
+      795,
+      796,
+      797,
+      798,
+      798,
+      799,
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807,
+      808,
+      809,
+      810,
+      810,
+      811,
+      812,
+      813,
+      814,
+      815,
+      816,
+      817,
+      818,
+      819,
+      820,
+      821,
+      822,
+      823,
+      824,
+      825,
+      826,
+      827,
+      828,
+      829,
+      830,
+      831,
+      832,
+      833,
+      834,
+      835,
+      836,
+      837,
+      838,
+      839,
+      840,
+      841,
+      842,
+      843,
+      844,
+      845,
+      846,
+      847,
+      848,
+      849,
+      850,
+      851,
+      852,
+      853,
+      854,
+      855,
+      856,
+      857,
+      858,
+      859,
+      860,
+      861,
+      861,
+      862,
+      863,
+      864,
+      865,
+      866,
+      867,
+      868,
+      869,
+      870,
+      871,
+      872,
+      873,
+      873,
+      874,
+      875,
+      876,
+      877,
+      878,
+      879,
+      880,
+      881,
+      882,
+      883,
+      884,
+      885,
+      886,
+      887,
+      888,
+      889,
+      890,
+      891,
+      892,
+      893,
+      894,
+      895,
+      896,
+      897,
+      898,
+      898,
+      899,
+      900,
+      901,
+      902,
+      903,
+      904,
+      905,
+      906,
+      907,
+      908,
+      909,
+      910,
+      910,
+      911,
+      912,
+      913,
+      914,
+      915,
+      916,
+      917,
+      918,
+      919,
+      920,
+      921,
+      922,
+      922,
+      923,
+      924,
+      925,
+      926,
+      927,
+      928,
+      929,
+      930,
+      931,
+      932,
+      933,
+      934,
+      935,
+      936,
+      937,
+      938,
+      939,
+      940,
+      941,
+      942,
+      943,
+      944,
+      945,
+      946,
+      947,
+      948,
+      949,
+      950,
+      951,
+      952,
+      953,
+      954,
+      955,
+      956,
+      957,
+      958,
+      959,
+      960,
+      961,
+      962,
+      963,
+      964,
+      965,
+      966,
+      967,
+      968,
+      969,
+      970,
+      971,
+      972,
+      973,
+      974,
+      975,
+      976,
+      977,
+      978,
+      979,
+      980,
+      981,
+      982,
+      983,
+      984,
+      985,
+      986,
+      987,
+      988,
+      989,
+      990,
+      991,
+      992,
+      993,
+      994,
+      995,
+      996,
+      997,
+      998,
+      999,
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025,
+      1026,
+      1027,
+      1028,
+      1029,
+      1030,
+      1031,
+      1032,
+      1033,
+      1034,
+      1035,
+      1036,
+      1037,
+      1038,
+      1039,
+      1040,
+      1041,
+      1042,
+      1043,
+      1044,
+      1045,
+      1046,
+      1047,
+      1048,
+      1049,
+      1050,
+      1051,
+      1052,
+      1053,
+      1054,
+      1055,
+      1056,
+      1057,
+      1058,
+      1059,
+      1060,
+      1061,
+      1062,
+      1063,
+      1064,
+      1065,
+      1066,
+      1067,
+      1068,
+      1069,
+      1070,
+      1071,
+      1072,
+      -1
+    ],
+    "atlas_paths": [
+      "gfx/factory-takeoff-00.png",
+      "gfx/factory-takeoff-01.png",
+      "gfx/factory-takeoff-02.png",
+      "gfx/factory-takeoff-03.png",
+      "gfx/factory-takeoff-04.png",
+      "gfx/factory-takeoff-05.png",
+      "gfx/factory-takeoff-06.png",
+      "gfx/factory-takeoff-07.png",
+      "gfx/factory-takeoff-08.png",
+      "gfx/factory-takeoff-09.png",
+      "gfx/factory-takeoff-10.png",
+      "gfx/factory-takeoff-11.png",
+      "gfx/factory-takeoff-12.png",
+      "gfx/factory-takeoff-13.png",
+      "gfx/factory-takeoff-14.png",
+      "gfx/factory-takeoff-15.png",
+      "gfx/factory-takeoff-16.png",
+      "gfx/factory-takeoff-17.png",
+      "gfx/factory-takeoff-18.png",
+      "gfx/factory-takeoff-19.png",
+      "gfx/factory-takeoff-20.png",
+      "gfx/factory-takeoff-21.png",
+      "gfx/factory-takeoff-22.png",
+      "gfx/factory-takeoff-23.png",
+      "gfx/factory-takeoff-24.png",
+      "gfx/factory-takeoff-25.png",
+      "gfx/factory-takeoff-26.png",
+      "gfx/factory-takeoff-27.png",
+      "gfx/factory-takeoff-28.png",
+      "gfx/factory-takeoff-29.png",
+      "gfx/factory-takeoff-30.png",
+      "gfx/factory-takeoff-31.png",
+      "gfx/factory-takeoff-32.png",
+      "gfx/factory-takeoff-33.png",
+      "gfx/factory-takeoff-34.png",
+      "gfx/factory-takeoff-35.png"
+    ],
+    "audio": "audio/stage-5-takeoff.mp3"
+  },
+  "hud_counter_font": {
+    "path": "gfx/hud-counter-font.png",
+    "pixels_per_unit": 4,
+    "tile_width": 80,
+    "tile_height": 88,
+    "columns": 8,
+    "origin_px": [
+      32,
+      8
+    ],
+    "digit_order": "0123456789",
+    "bombs": {
+      "first_tile": 0,
+      "advance_twips": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+      ],
+      "number_twips": [
+        931,
+        6079
+      ],
+      "shadow_number_twips": [
+        971,
+        6119
+      ],
+      "scale_x": 1.0,
+      "x_tile": 20,
+      "shadow_x_tile": 21,
+      "x_twips": [
+        560,
+        6080
+      ],
+      "shadow_x_twips": [
+        600,
+        6120
+      ],
+      "source_tags": [
+        1533,
+        1527,
+        1536,
+        1529
+      ]
+    },
+    "lives": {
+      "first_tile": 10,
+      "advance_twips": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+      ],
+      "number_twips": [
+        840,
+        6580
+      ],
+      "shadow_number_twips": [
+        880,
+        6620
+      ],
+      "scale_x": 1.0039825439453125,
+      "x_tile": 20,
+      "shadow_x_tile": 22,
+      "x_twips": [
+        560,
+        6579
+      ],
+      "shadow_x_twips": [
+        600,
+        6619
+      ],
+      "source_tags": [
+        1537,
+        1530,
+        1534,
+        1528
+      ]
+    },
+    "source_font": {
+      "font_id": 61,
+      "family": "_sans",
+      "use_outlines": false,
+      "digit_height_twips": 300,
+      "x_height_twips": 280,
+      "reference_renderer": "Ruffle device-font fallback",
+      "embedded_shadow_font_id": 344
+    }
+  },
+  "weapons": {
+    "vulcan": {
+      "shot": "gfx/vulcan.png",
+      "wide_shot": "gfx/weapons/vulcan-wide.png",
+      "narrow_shot": "gfx/weapons/vulcan-narrow.png",
+      "source_slots": [
+        1391,
+        1395
+      ],
+      "fire_sound": "audio/vulcan.wav"
+    },
+    "laser": {
+      "shots_by_level": [
+        "gfx/weapons/laser-1.png",
+        "gfx/weapons/laser-2.png",
+        "gfx/weapons/laser-3.png",
+        "gfx/weapons/laser-4.png",
+        "gfx/weapons/laser-5.png"
+      ],
+      "impact_frames": [
+        "gfx/weapons/laser-impact-1.png",
+        "gfx/weapons/laser-impact-2.png",
+        "gfx/weapons/laser-impact-3.png",
+        "gfx/weapons/laser-impact-4.png",
+        "gfx/weapons/laser-impact-5.png"
+      ],
+      "source_controller": 1384,
+      "source_impact": 819,
+      "impact_frame_rate": 60,
+      "impact_y_offset": -24,
+      "impact_sound": "audio/projectile.wav"
+    },
+    "plasma": {
+      "source_controller": 1473,
+      "source_levels": [
+        1465,
+        1466,
+        1467,
+        1468,
+        1469,
+        1470,
+        1471,
+        1472
+      ],
+      "arc_source_frames": [
+        2,
+        4
+      ],
+      "width_multipliers_per_level": [
+        3,
+        2,
+        1
+      ],
+      "color_by_source_frame": {
+        "2": [
+          "#f98af1",
+          "#7f3e78",
+          "#ffdfff"
+        ],
+        "4": [
+          "#fddffb",
+          "#c182bb",
+          "#ffffff"
+        ]
+      },
+      "outer_and_inner_alpha": 0.75,
+      "middle_from_level": 4,
+      "middle_alpha_untargeted": 1.0,
+      "middle_alpha_locked_on": 0.5,
+      "impact_frames": [
+        "gfx/weapons/plasma-impact-2.png",
+        "gfx/weapons/plasma-impact-3.png",
+        "gfx/weapons/plasma-impact-4.png",
+        "gfx/weapons/plasma-impact-5.png",
+        "gfx/weapons/plasma-impact-6.png",
+        "gfx/weapons/plasma-impact-7.png",
+        "gfx/weapons/plasma-impact-8.png"
+      ],
+      "impact_frame_rate": 60,
+      "impact_scale": 0.625,
+      "impact_alpha": 0.75,
+      "hit_sound": "audio/plasma-hit.wav",
+      "discharge_sound": "audio/plasma-discharge.wav"
+    },
+    "nuclear_missile": {
+      "shot": "gfx/weapons/nuclear.png",
+      "max_level_shot_frames": [
+        "gfx/weapons/nuclear-max-a.png",
+        "gfx/weapons/nuclear-max-b.png"
+      ],
+      "source_controller": 1430,
+      "source_impact_by_level": [
+        1402,
+        1409,
+        1417,
+        1428
+      ],
+      "impact_frames_by_level": [
+        [
+          "gfx/weapons/nuclear-1-impact-2.png",
+          "gfx/weapons/nuclear-1-impact-3.png",
+          "gfx/weapons/nuclear-1-impact-4.png",
+          "gfx/weapons/nuclear-1-impact-5.png",
+          "gfx/weapons/nuclear-1-impact-6.png",
+          "gfx/weapons/nuclear-1-impact-7.png",
+          "gfx/weapons/nuclear-1-impact-8.png"
+        ],
+        [
+          "gfx/weapons/nuclear-2-impact-2.png",
+          "gfx/weapons/nuclear-2-impact-3.png",
+          "gfx/weapons/nuclear-2-impact-4.png",
+          "gfx/weapons/nuclear-2-impact-5.png",
+          "gfx/weapons/nuclear-2-impact-6.png",
+          "gfx/weapons/nuclear-2-impact-7.png",
+          "gfx/weapons/nuclear-2-impact-8.png",
+          "gfx/weapons/nuclear-2-impact-9.png"
+        ],
+        [
+          "gfx/weapons/nuclear-3-impact-2.png",
+          "gfx/weapons/nuclear-3-impact-3.png",
+          "gfx/weapons/nuclear-3-impact-4.png",
+          "gfx/weapons/nuclear-3-impact-5.png",
+          "gfx/weapons/nuclear-3-impact-6.png",
+          "gfx/weapons/nuclear-3-impact-7.png",
+          "gfx/weapons/nuclear-3-impact-8.png",
+          "gfx/weapons/nuclear-3-impact-9.png"
+        ],
+        [
+          "gfx/weapons/nuclear-4-impact-2.png",
+          "gfx/weapons/nuclear-4-impact-3.png",
+          "gfx/weapons/nuclear-4-impact-4.png",
+          "gfx/weapons/nuclear-4-impact-5.png",
+          "gfx/weapons/nuclear-4-impact-6.png",
+          "gfx/weapons/nuclear-4-impact-7.png",
+          "gfx/weapons/nuclear-4-impact-8.png",
+          "gfx/weapons/nuclear-4-impact-9.png"
+        ]
+      ],
+      "impact_frame_rate": 60,
+      "impact_sound": "audio/nuclear-impact.wav"
+    },
+    "homing_missile": {
+      "shot": "gfx/weapons/homing.png",
+      "source_controller": 1436,
+      "source_steering_by_level": [
+        1432,
+        1433,
+        1434,
+        1435
+      ],
+      "impact_sound": "audio/homing-impact.wav"
+    },
+    "bombs": {
+      "red": {
+        "source_sprite": 1355,
+        "projectile": "gfx/bomb.png",
+        "launch_sound": "audio/bomb.wav",
+        "blast_sound": "audio/bomb-blast.wav"
+      },
+      "blue": {
+        "source_sprite": 1358,
+        "ray": "gfx/weapons/bomb-blue-rays.png",
+        "blast": "gfx/weapons/bomb-blue-blast.png",
+        "launch_sound": "audio/bomb-blue-launch.wav",
+        "blast_sound": "audio/bomb-blue-blast.wav",
+        "launch_source_frame": 2,
+        "blast_source_frame": 31
+      },
+      "purple": {
+        "source_sprite": 1361,
+        "column": "gfx/weapons/bomb-purple-column.png",
+        "crackle_sound": "audio/bomb-purple-crackle.wav",
+        "sound_source_frame": 74
+      }
+    }
+  },
+  "stage4_damage_smoke": {
+    "756": {
+      "pose_sprite": 754,
+      "source_frame": 4,
+      "emitters": [
+        {
+          "x": -33.05,
+          "y": 1.75,
+          "scale": 0.5
+        },
+        {
+          "x": -6.25,
+          "y": -7.85,
+          "scale": 0.25
+        },
+        {
+          "x": 36.35,
+          "y": -3.5,
+          "scale": 0.375
+        },
+        {
+          "x": 11,
+          "y": -13.4,
+          "scale": 0.5
+        }
+      ]
+    },
+    "768": {
+      "pose_sprite": 767,
+      "source_frame": 4,
+      "emitters": [
+        {
+          "x": -8.2,
+          "y": -9.85,
+          "scale": 0.5
+        },
+        {
+          "x": -24,
+          "y": -7.3,
+          "scale": 0.25
+        },
+        {
+          "x": 27.55,
+          "y": 0.45,
+          "scale": 0.375
+        }
+      ]
+    },
+    "773": {
+      "pose_sprite": 772,
+      "source_frame": 4,
+      "emitters": [
+        {
+          "x": -14,
+          "y": -9.3,
+          "scale": 0.25
+        },
+        {
+          "x": 9.55,
+          "y": -0.55,
+          "scale": 0.375
+        }
+      ]
+    }
+  }
+}

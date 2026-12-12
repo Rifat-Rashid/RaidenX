@@ -1,0 +1,102 @@
+import java.util.zip.ZipFile
+
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+abstract class ExtractGdxNatives : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val archives: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun extract() {
+        files.delete { delete(outputDirectory) }
+        for (archive in archives.files) {
+            val abi = archive.name.substringAfter("-natives-").removeSuffix(".jar")
+            val destination = outputDirectory.file("$abi/libgdx.so").get().asFile
+            ZipFile(archive).use { zip ->
+                destination.parentFile.mkdirs()
+                zip.getInputStream(zip.getEntry("libgdx.so")).use { source ->
+                    destination.outputStream().use { target -> source.copyTo(target) }
+                }
+            }
+        }
+    }
+}
+
+val gdxNatives = configurations.create("gdxNatives") { isCanBeConsumed = false }
+val extractGdxNatives = tasks.register<ExtractGdxNatives>("extractGdxNatives") {
+    archives.from(gdxNatives)
+    outputDirectory.set(layout.buildDirectory.dir("generated/gdxJni"))
+}
+
+android {
+    namespace = "com.genius.raidenx"
+    compileSdk {
+        version = release(37)
+    }
+
+    defaultConfig {
+        applicationId = "com.genius.raidenx"
+        minSdk = 23
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    sourceSets.named("main") {
+        assets.directories.add(rootProject.file("core/assets").path)
+    }
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.jniLibs?.addGeneratedSourceDirectory(extractGdxNatives, ExtractGdxNatives::outputDirectory)
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(libs.gdx.android)
+    for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")) {
+        add(gdxNatives.name, "com.badlogicgames.gdx:gdx-platform:${libs.versions.gdx.get()}:natives-$abi")
+    }
+    testImplementation(libs.junit)
+    androidTestImplementation(testFixtures(project(":core")))
+    androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.ext.junit)
+    // The optimized game does not retain every runtime required by AndroidJUnitRunner.
+    // Bundle it in the separate test APK when exercising the locally signed release.
+    if (providers.gradleProperty("localReleaseTests").isPresent) {
+        val runnerRuntime = providers.provider {
+            configurations.getByName("debugRuntimeClasspath").incoming.artifactView {
+                attributes.attribute(Attribute.of("artifactType", String::class.java), "android-classes-jar")
+                componentFilter {
+                    it is ModuleComponentIdentifier && it.group in setOf(
+                        "org.jetbrains.kotlin", "androidx.tracing", "androidx.lifecycle", "androidx.arch.core"
+                    )
+                }
+            }.files
+        }
+        androidTestImplementation(files(runnerRuntime))
+    }
+}

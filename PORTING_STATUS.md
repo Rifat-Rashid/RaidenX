@@ -1,0 +1,118 @@
+# RaidenX Android port status
+
+**Stack — Java 11 with LibGDX 1.14.2.** The SWF uses 2D display lists, authored animation and wave timelines, and AVM1 gameplay scripts. The inspection found no native dependency. The Android and desktop launchers share a portable Java simulation. [LibGDX 1.14.2 release](https://libgdx.com/news/2026/05/gdx-1-14-1)
+
+## Playable build
+
+The [Stage 1 takeoff](reverse_engineering/android/full-launch/stage1.mp4) fills the portrait screen. [Launch checks and screenshots](reverse_engineering/android/full-launch/README.md) · [Mobile controls, interruptions and save recovery](reverse_engineering/android/mobile-p1/README.md)
+
+The [Pixel 8 launcher](reverse_engineering/android/blue-launcher/launcher.png) shows a new illustration based on [SWF shape 1109](reverse_engineering/staging/launcher/1109.png). Run `python tools/prepare_android_icons.py` to package the saved artwork. The blue fighter above START uses a 1.4? portrait scale and the starfield uses one continuous texture. [Icon build hashes](reverse_engineering/android/blue-launcher/package.txt)
+
+The [current portrait fly-by](reverse_engineering/android/sharp-menu/flyby.mp4) extends the forest, water, airfield and sky across the menu and its submenus. [Frame comparison](reverse_engineering/android/sharp-menu/comparison.txt) ? [Menu build packages](reverse_engineering/android/sharp-menu/package.txt)
+
+The [full-height Start screen](reverse_engineering/android/star-entry/title.mp4) uses the sharp galaxy with moving stars and drifting asteroids. The [earlier signed build](reverse_engineering/android/star-entry/package.txt) passed [two title rendering checks](reverse_engineering/android/star-entry/tests.log) and the [Start, Settings and Back check](reverse_engineering/android/star-entry/signed-smoke.txt). The [previous release checks and screenshots](reverse_engineering/android/rocky-tank/README.md) cover seven Pixel 8 emulator tests plus a cold launch and Android Back. The AAB still needs production signing before distribution.
+
+The native port includes all eight stages, the ending and next mission, the original menu fly-by, and five local save slots. The portrait layout extends the scenery above and below the original 300 × 350 stage. [Menu artwork and timing](reverse_engineering/staging/menu/VISUALS.md) · [Previous builds and comparisons](reverse_engineering/PORTING_HISTORY.md)
+
+The current build passed 166 portable tests, including 4,840 SWF collision checks on 56 enemy symbols and four [Rocky Harbour replays](reverse_engineering/reference/stage3-tank/README.md). The [previous signed build](reverse_engineering/android/actor-edges/README.md) cleared all eight stages on Easy by touch and entered Mission 2 on the Pixel 8 emulator. Average presentation rates by stage ranged from 59.81 to 59.92 FPS. [Menu comparison](reverse_engineering/android/swf-menu-reentry/menu-comparison.png) · [Battle profile](reverse_engineering/android/battle-pacing/README.md)
+
+| Deliverable | Location |
+| --- | --- |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 177,260,706 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 162,859,865 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 173,021,557 bytes (local Android debug key) |
+| Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest :app:bundleRelease :core:test :desktop:classes
+python tools/verify_android_package.py app/build/outputs/apk/debug/app-debug.apk app/build/outputs/bundle/release/app-release.aab
+```
+
+For the bundle-derived local APK, set `$bundletool` to the Bundletool JAR. Bundletool 1.18.3 used the standard Android debug key on this machine.
+
+```powershell
+$release = 'app/build/outputs/bundle/release'
+$apkSet = Join-Path $env:TEMP 'raidenx-local-test.apks'
+java -jar $bundletool validate "--bundle=$release/app-release.aab"
+java -jar $bundletool build-apks "--bundle=$release/app-release.aab" "--output=$apkSet" --mode=universal --overwrite
+python -c "from pathlib import Path; from sys import argv; from zipfile import ZipFile; Path(argv[2]).write_bytes(ZipFile(argv[1]).read('universal.apk'))" $apkSet "$release/raidenx-local-test.apk"
+python tools/verify_android_package.py "$release/raidenx-local-test.apk" "$release/app-release.aab"
+```
+
+After installing the debug APK and its instrumentation APK, run the live Stage 1 save round trip with `python tools/verify_android_checkpoint_lifecycle.py --adb D:/AndroidSDK/platform-tools/adb.exe --serial emulator-5556 --natural --evidence reverse_engineering/android/checkpoint-lifecycle`. To play to mission 2 and capture each Results screen, use `--campaign` for Android keys or `--campaign-touch` for the on-screen controls, with a new evidence directory.
+
+The bundle and both APKs contain LibGDX native libraries for `arm64-v8a`, `armeabi-v7a`, `x86_64`, and `x86`. The ELF and ZIP alignment checks pass at 16 KiB. Runtime checks cover 4 KiB and 16 KiB x86_64 emulator kernels. [16 KiB runtime record](reverse_engineering/android/16k-runtime/README.md)
+
+The Pixel 8 emulator ran at 1080 × 2400. The battle profiler measures the render loop and the frames presented during the same interval. Physical-device frame rate is unverified.
+
+## What the SWF contains
+
+The export check matched all shape, morph, bitmap, text and sound IDs and all 5,966 ActionScript paths to P-code. Font 1574 declares zero glyphs. The other 12 fonts have TTF exports. [Vector artwork](reverse_engineering/vector) · [Export checks](reverse_engineering/export-coverage.txt)
+
+| Item | Finding |
+| --- | --- |
+| Input | [`r.swf`](r.swf), 2,885,352 bytes, SHA-256 `333887ce6efd88aed74846120f3621c0f58a37cd91cdf448b8411fb7a9456efc` |
+| Format | SWF 6, `CWS` (zlib), 4,408,214 bytes uncompressed, 300 × 350 px, 60 FPS, 398 root frames. The root timeline branches and stops on labels, so 398 frames does not describe the length of a run. [FFDec header](reverse_engineering/header.txt) |
+| Code | AVM1 `DoAction` and clip/button events. FFDec 26.4.0 exported 5,966 ActionScript files and 5,966 corresponding P-code files. The tag inventory has no AVM2 `DoABC` tags. |
+| Presentation | 700 sprite definitions, 464 static vector shapes, 23 morphs, 35 bitmaps, 13 font definitions, 523 text definitions, and 74 embedded sounds. Across all timelines there are 34,039 placement records, including 5,357 with color transforms and six with mask ranges. These totals cover the entire movie. [Tag dump](reverse_engineering/tags.txt) · [Structure XML](reverse_engineering/structure.xml) |
+| External features | FFDec exports contain eight `GetURL` opcodes for portal and credits links. The tag and opcode scans found zero asset import tags and zero `GetURL2` opcodes. The game has five local save slots via `SharedObject`. [Save initialization](reverse_engineering/actionscript/scripts/DefineSprite_1289/frame_2/DoAction.as#L3) |
+
+FFmpeg decoded all 74 audio payloads. FFDec exported 39 MP3 files and 35 FLV-wrapped audio files containing Nellymoser or ADPCM. Its extra `-1.wav` has no audio samples. The stage-one music uses embedded sound `lv1` (ID 1053) and loops on completion. [Music script](reverse_engineering/actionscript/scripts/DefineSprite_1539/frame_1/DoAction.as) · [Audio exports](reverse_engineering/resources/sounds)
+
+## Gameplay recovered from AVM1
+
+- New Game resets score, starts mission 1 with 3 bombs, 15 credits, and level-one Vulcan, and jumps to `loadframe`. The stage-one launcher enables steering, firing, and bombing together at its nested frame 219. [New Game](reverse_engineering/actionscript/scripts/DefineSprite_1613/frame_40/DoAction.as) · [Launcher](reverse_engineering/actionscript/scripts/DefineSprite_890_launcher/frame_219/DoAction.as)
+- The default controls are arrows, Z to fire, and X to bomb. Directional input is evaluated independently on each axis every active tick. Ship movement is 5 px per axis on Easy and Normal and 4 on Hard. The ship center is clamped to `x = 15…285`, `y = 48…340`. The Stage 1 script requests `+5/6` px per active tick. Ruffle advances it by 0.85 px per tick after Flash display-coordinate rounding, which the port reproduces. [Controls](reverse_engineering/actionscript/scripts/frame_35/DoAction.as#L6) · [Movement](reverse_engineering/actionscript/scripts/frame_368/PlaceObject2_1519_247/CLIPACTIONRECORD%20onClipEvent%28enterFrame%29.as) · [Scroll](reverse_engineering/actionscript/scripts/DefineSprite_1343/frame_1/DoAction.as) · [Original playback evidence](reverse_engineering/FIDELITY.md)
+- The eight embedded stages start at root frames 369, 372, 375, 378, 381, 384, 387, and 390. They are Mildew Forest, Basalt City, Rocky Harbour, Golden Desert, Nuclear Factory, Asteroid Belt, Dread Battleship, and Raiden HQ. Stage one uses nested timeline 1346 to spawn waves. The ending increments the mission counter and returns to `lev1`. [Stage 1 timeline scripts](reverse_engineering/actionscript/scripts/DefineSprite_1346) · [Mission loop](reverse_engineering/actionscript/scripts/DefineSprite_1816/frame_7/DoAction.as)
+- The homing plasma effect builds curved, layered strokes at runtime using target positions and random offsets. Preserve the targeting and random update order and draw the strokes with a small reusable 2D mesh. The sprite export captures authored art but cannot capture all live plasma shapes. [Plasma script](reverse_engineering/actionscript/scripts/DefineSprite_1472/frame_4/DoAction.as#L87)
+
+## Reference playback
+
+Ruffle Web `@ruffle-rs/ruffle` 0.7.1 in Chromium loaded the local SWF with external requests blocked. Click **Start**, wait for the sponsor intro to finish, and press **Enter** on **New Game**. The repeatable runs captured the first wave, a bomb, death and respawn, and game over. A targeted Stage 1 results probe also entered Basalt City. The ledger records which references were captured with a seek and where the Java replay first diverges. [Reference traces and device evidence](reverse_engineering/FIDELITY.md)
+
+[Title](reverse_engineering/reference/title.png) · [Main menu](reverse_engineering/reference/main-menu.png) · [Stage 1](reverse_engineering/reference/stage-start.png) · [Move and fire](reverse_engineering/reference/stage-fire.png) · [Bomb](reverse_engineering/reference/stage-bomb.png) · [First wave](reverse_engineering/reference/stage-wave.png)
+
+## Remaining fidelity work
+
+1. Extend combat comparison beyond the verified checkpoints. Current replays cover sampled detector registration ties, ship-explosion red-bomb overlap in all eight stages, and shared weapons on two satellites, including the full level-one Nuclear blast and sampled Laser/blue bomb and Plasma/purple bomb combinations. Stage 7 moving asteroids match the captured opening contact and the controlled red-bomb defeat sequence. Further enemy families, weapon combinations and collider edge cases still need source comparisons. [Shared weapon contacts](reverse_engineering/reference/stage1-mixed-contacts/README.md) · [Plasma contacts](reverse_engineering/reference/stage1-plasma-purple/README.md) · [Later-stage red-bomb replay](reverse_engineering/android/later-stage-red-bomb/README.md) · [Stage 7 asteroid replay](reverse_engineering/reference/stage7-red-asteroid/README.md)
+2. Compare title outcomes under additional initial states and contact edge cases. The combined replays cover 16,980 sampled ticks, and controlled probes cover asteroid border and defeat cases. [Title source evidence](reverse_engineering/staging/startup_intro/README.md) · [Longer replays](reverse_engineering/reference/after-start-intro/title-shared-random.md#longer-title-and-impact-replays)
+3. Verify dense battles on physical Android hardware. The only connected device is the Pixel 8 emulator. Production signing remains pending.
+
+## Reproduce the extraction
+
+Run these commands from the project root with a local [FFDec 26.4.0 JAR](https://github.com/jindrapetrik/jpexs-decompiler/wiki/Commandline-arguments) specified in `$ffdec`.
+
+```powershell
+.\tools\export-swf.ps1 -FfdecJar $ffdec
+python tools/verify_swf_exports.py
+python tools/prepare_assets.py --ffdec $ffdec --ffmpeg $ffmpeg
+python tools/prepare_weapon_assets.py --ffdec $ffdec --ffmpeg $ffmpeg
+python tools/prepare_projectile_atlas.py
+python tools/prepare_stage1_tank.py --ffdec $ffdec --ffmpeg $ffmpeg
+python tools/prepare_fairy_assets.py --ffdec $ffdec
+python tools/prepare_combat_hitboxes.py
+python tools/prepare_stage3_boss.py --ffdec $ffdec --ffmpeg $ffmpeg
+python tools/prepare_stage5_boss.py --ffdec $ffdec --ffmpeg $ffmpeg
+python tools/prepare_stage6_boss.py --ffdec $ffdec --ffmpeg $ffmpeg
+python tools/prepare_stage7_boss.py --ffdec $ffdec --ffmpeg $ffmpeg
+python tools/prepare_stage7_asteroid.py --ffdec $ffdec --bounds-java core/src/main/java/com/genius/raidenx/sim/BattleshipAsteroidBounds.java
+python tools/prepare_hud_counter_font.py --ruffle-dir $ruffleDir --chrome $chrome
+python tools/prepare_title_portrait.py
+python tools/prepare_android_icons.py
+```
+
+The extraction script invokes the following FFDec operations.
+
+```powershell
+New-Item -ItemType Directory -Force reverse_engineering | Out-Null
+java -jar $ffdec -header r.swf
+java -jar $ffdec -dumpSWF r.swf | Set-Content reverse_engineering/tags.txt
+java -jar $ffdec -export script reverse_engineering/actionscript r.swf
+java -jar $ffdec -format script:pcodehex -export script reverse_engineering/pcode r.swf
+java -jar $ffdec -swf2xml r.swf reverse_engineering/structure.xml
+java -jar $ffdec -format 'shape:svg,morphshape:svg' -export 'shape,morphshape' reverse_engineering/vector r.swf
+java -jar $ffdec -export 'image,sound,font,text,binaryData' reverse_engineering/resources r.swf
+java -jar $ffdec -selectid 1-5,1343,1346,1465,1472,1519 -format shape:svg,morphshape:svg,sprite:png -export shape,morphshape,sprite reverse_engineering/asset_samples r.swf
+```
+
+The sample exports include the [player ship frames](reverse_engineering/asset_samples/sprites/DefineSprite_1519) and [morph-shape artwork](reverse_engineering/asset_samples/morphshapes).

@@ -1,0 +1,1242 @@
+{
+  "texture": "gfx/projectile-atlas.png",
+  "enemy_fallback": "gfx/enemy-shot.png",
+  "regions": {
+    "gfx/weapons/laser-5.png": [
+      1,
+      1,
+      54,
+      192
+    ],
+    "gfx/weapons/nuclear-4-impact-9.png": [
+      57,
+      1,
+      176,
+      176
+    ],
+    "gfx/weapons/laser-4.png": [
+      235,
+      1,
+      56,
+      176
+    ],
+    "gfx/weapons/laser-3.png": [
+      293,
+      1,
+      40,
+      174
+    ],
+    "gfx/weapons/laser-1.png": [
+      335,
+      1,
+      6,
+      174
+    ],
+    "gfx/weapons/nuclear-4-impact-8.png": [
+      343,
+      1,
+      164,
+      166
+    ],
+    "gfx/weapons/nuclear-4-impact-7.png": [
+      509,
+      1,
+      154,
+      158
+    ],
+    "gfx/weapons/laser-2.png": [
+      665,
+      1,
+      30,
+      154
+    ],
+    "gfx/weapons/nuclear-4-impact-6.png": [
+      697,
+      1,
+      144,
+      150
+    ],
+    "gfx/weapons/nuclear-4-impact-5.png": [
+      843,
+      1,
+      136,
+      144
+    ],
+    "gfx/weapons/nuclear-4-impact-4.png": [
+      1,
+      195,
+      130,
+      138
+    ],
+    "gfx/weapons/nuclear-4-impact-3.png": [
+      133,
+      195,
+      124,
+      132
+    ],
+    "gfx/weapons/nuclear-3-impact-9.png": [
+      259,
+      195,
+      144,
+      130
+    ],
+    "gfx/weapons/nuclear-2-impact-9.png": [
+      405,
+      195,
+      96,
+      130
+    ],
+    "gfx/weapons/nuclear-4-impact-2.png": [
+      503,
+      195,
+      118,
+      128
+    ],
+    "gfx/weapons/nuclear-3-impact-8.png": [
+      623,
+      195,
+      134,
+      122
+    ],
+    "gfx/weapons/nuclear-2-impact-8.png": [
+      759,
+      195,
+      90,
+      122
+    ],
+    "gfx/weapons/nuclear-3-impact-7.png": [
+      851,
+      195,
+      122,
+      116
+    ],
+    "gfx/weapons/nuclear-2-impact-7.png": [
+      1,
+      335,
+      84,
+      116
+    ],
+    "gfx/weapons/nuclear-3-impact-6.png": [
+      87,
+      335,
+      114,
+      112
+    ],
+    "gfx/weapons/nuclear-1-impact-8.png": [
+      203,
+      335,
+      112,
+      112
+    ],
+    "gfx/weapons/nuclear-2-impact-6.png": [
+      317,
+      335,
+      78,
+      112
+    ],
+    "gfx/weapons/nuclear-3-impact-5.png": [
+      397,
+      335,
+      106,
+      108
+    ],
+    "gfx/weapons/nuclear-2-impact-5.png": [
+      505,
+      335,
+      74,
+      108
+    ],
+    "gfx/weapons/nuclear-1-impact-7.png": [
+      581,
+      335,
+      104,
+      104
+    ],
+    "gfx/weapons/nuclear-3-impact-4.png": [
+      687,
+      335,
+      98,
+      104
+    ],
+    "gfx/weapons/nuclear-2-impact-4.png": [
+      787,
+      335,
+      70,
+      104
+    ],
+    "gfx/weapons/nuclear-3-impact-3.png": [
+      859,
+      335,
+      94,
+      100
+    ],
+    "gfx/weapons/nuclear-2-impact-3.png": [
+      955,
+      335,
+      68,
+      100
+    ],
+    "gfx/weapons/nuclear-1-impact-6.png": [
+      1,
+      453,
+      94,
+      98
+    ],
+    "gfx/weapons/nuclear-3-impact-2.png": [
+      97,
+      453,
+      88,
+      98
+    ],
+    "gfx/weapons/nuclear-2-impact-2.png": [
+      187,
+      453,
+      64,
+      98
+    ],
+    "gfx/weapons/nuclear-1-impact-5.png": [
+      253,
+      453,
+      88,
+      92
+    ],
+    "gfx/weapons/nuclear-flight-2-32.png": [
+      343,
+      453,
+      92,
+      90
+    ],
+    "gfx/weapons/nuclear-flight-2-31.png": [
+      437,
+      453,
+      84,
+      88
+    ],
+    "gfx/weapons/nuclear-1-impact-4.png": [
+      523,
+      453,
+      82,
+      88
+    ],
+    "gfx/weapons/nuclear-flight-2-30.png": [
+      607,
+      453,
+      78,
+      86
+    ],
+    "gfx/weapons/nuclear-1-impact-3.png": [
+      687,
+      453,
+      76,
+      84
+    ],
+    "gfx/weapons/nuclear-flight-2-29.png": [
+      765,
+      453,
+      70,
+      84
+    ],
+    "gfx/weapons/ship-shadow.png": [
+      837,
+      453,
+      104,
+      82
+    ],
+    "gfx/weapons/nuclear-flight-2-28.png": [
+      943,
+      453,
+      64,
+      82
+    ],
+    "gfx/weapons/nuclear-1-impact-2.png": [
+      1,
+      553,
+      72,
+      80
+    ],
+    "gfx/weapons/nuclear-flight-2-27.png": [
+      75,
+      553,
+      58,
+      78
+    ],
+    "gfx/weapons/nuclear-flight-2-26.png": [
+      135,
+      553,
+      52,
+      76
+    ],
+    "gfx/vulcan.png": [
+      189,
+      553,
+      28,
+      76
+    ],
+    "gfx/weapons/nuclear-flight-2-25.png": [
+      219,
+      553,
+      46,
+      74
+    ],
+    "gfx/weapons/laser-impact-1.png": [
+      267,
+      553,
+      42,
+      74
+    ],
+    "gfx/weapons/laser-impact-2.png": [
+      311,
+      553,
+      42,
+      74
+    ],
+    "gfx/weapons/vulcan-impact-1.png": [
+      355,
+      553,
+      42,
+      74
+    ],
+    "gfx/weapons/vulcan-impact-2.png": [
+      399,
+      553,
+      42,
+      74
+    ],
+    "gfx/weapons/laser-impact-3.png": [
+      443,
+      553,
+      36,
+      74
+    ],
+    "gfx/weapons/vulcan-impact-3.png": [
+      481,
+      553,
+      36,
+      74
+    ],
+    "gfx/weapons/laser-impact-4.png": [
+      519,
+      553,
+      26,
+      74
+    ],
+    "gfx/weapons/vulcan-impact-4.png": [
+      547,
+      553,
+      26,
+      74
+    ],
+    "gfx/weapons/laser-impact-5.png": [
+      575,
+      553,
+      14,
+      74
+    ],
+    "gfx/weapons/vulcan-impact-5.png": [
+      591,
+      553,
+      14,
+      74
+    ],
+    "gfx/weapons/nuclear-flight-4-31.png": [
+      607,
+      553,
+      136,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-32.png": [
+      745,
+      553,
+      136,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-33.png": [
+      883,
+      553,
+      136,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-29.png": [
+      1,
+      635,
+      134,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-30.png": [
+      137,
+      635,
+      134,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-27.png": [
+      273,
+      635,
+      132,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-28.png": [
+      407,
+      635,
+      132,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-25.png": [
+      541,
+      635,
+      130,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-26.png": [
+      673,
+      635,
+      130,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-23.png": [
+      805,
+      635,
+      128,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-24.png": [
+      1,
+      709,
+      128,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-22.png": [
+      131,
+      709,
+      126,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-20.png": [
+      259,
+      709,
+      124,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-21.png": [
+      385,
+      709,
+      124,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-19.png": [
+      511,
+      709,
+      122,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-18.png": [
+      635,
+      709,
+      120,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-17.png": [
+      757,
+      709,
+      118,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-15.png": [
+      877,
+      709,
+      116,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-16.png": [
+      1,
+      783,
+      116,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-14.png": [
+      119,
+      783,
+      114,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-13.png": [
+      235,
+      783,
+      112,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-12.png": [
+      349,
+      783,
+      110,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-1.png": [
+      461,
+      783,
+      108,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-11.png": [
+      571,
+      783,
+      108,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-10.png": [
+      681,
+      783,
+      106,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-2.png": [
+      789,
+      783,
+      106,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-3.png": [
+      897,
+      783,
+      104,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-9.png": [
+      1,
+      857,
+      104,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-4.png": [
+      107,
+      857,
+      102,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-8.png": [
+      211,
+      857,
+      102,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-7.png": [
+      315,
+      857,
+      100,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-5.png": [
+      417,
+      857,
+      98,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-4-6.png": [
+      517,
+      857,
+      98,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-2-24.png": [
+      617,
+      857,
+      42,
+      72
+    ],
+    "gfx/weapons/nuclear-flight-3-32.png": [
+      661,
+      857,
+      100,
+      70
+    ],
+    "gfx/weapons/nuclear-flight-3-30.png": [
+      763,
+      857,
+      98,
+      70
+    ],
+    "gfx/weapons/nuclear-flight-3-31.png": [
+      863,
+      857,
+      98,
+      70
+    ],
+    "gfx/weapons/nuclear-flight-2-23.png": [
+      963,
+      857,
+      36,
+      70
+    ],
+    "gfx/weapons/nuclear-flight-2-22.png": [
+      1,
+      931,
+      30,
+      70
+    ],
+    "gfx/weapons/nuclear-flight-3-28.png": [
+      33,
+      931,
+      96,
+      68
+    ],
+    "gfx/weapons/nuclear-flight-3-29.png": [
+      131,
+      931,
+      96,
+      68
+    ],
+    "gfx/weapons/nuclear-flight-2-21.png": [
+      229,
+      931,
+      26,
+      68
+    ],
+    "gfx/weapons/nuclear-flight-3-27.png": [
+      257,
+      931,
+      96,
+      66
+    ],
+    "gfx/weapons/nuclear-flight-3-26.png": [
+      355,
+      931,
+      94,
+      66
+    ],
+    "gfx/weapons/nuclear-flight-3-25.png": [
+      451,
+      931,
+      92,
+      66
+    ],
+    "gfx/weapons/nuclear-flight-2-20.png": [
+      545,
+      931,
+      22,
+      66
+    ],
+    "gfx/weapons/nuclear-flight-3-24.png": [
+      569,
+      931,
+      92,
+      64
+    ],
+    "gfx/weapons/nuclear-flight-3-22.png": [
+      663,
+      931,
+      90,
+      64
+    ],
+    "gfx/weapons/nuclear-flight-3-23.png": [
+      755,
+      931,
+      90,
+      64
+    ],
+    "gfx/weapons/nuclear-max-a.png": [
+      847,
+      931,
+      36,
+      64
+    ],
+    "gfx/weapons/nuclear-max-b.png": [
+      885,
+      931,
+      36,
+      64
+    ],
+    "gfx/weapons/nuclear-flight-2-19.png": [
+      923,
+      931,
+      18,
+      64
+    ],
+    "gfx/weapons/nuclear-flight-3-21.png": [
+      1,
+      1003,
+      88,
+      62
+    ],
+    "gfx/weapons/nuclear-flight-3-19.png": [
+      91,
+      1003,
+      86,
+      62
+    ],
+    "gfx/weapons/nuclear-flight-3-20.png": [
+      179,
+      1003,
+      86,
+      62
+    ],
+    "gfx/weapons/nuclear-flight-2-17.png": [
+      267,
+      1003,
+      22,
+      62
+    ],
+    "gfx/weapons/nuclear-flight-2-18.png": [
+      291,
+      1003,
+      18,
+      62
+    ],
+    "gfx/weapons/nuclear-flight-3-18.png": [
+      311,
+      1003,
+      84,
+      60
+    ],
+    "gfx/weapons/nuclear-flight-3-17.png": [
+      397,
+      1003,
+      82,
+      60
+    ],
+    "gfx/weapons/nuclear-flight-3-16.png": [
+      481,
+      1003,
+      80,
+      60
+    ],
+    "gfx/weapons/ship-laser-thrust.png": [
+      563,
+      1003,
+      46,
+      60
+    ],
+    "gfx/weapons/ship-plasma-thrust.png": [
+      611,
+      1003,
+      46,
+      60
+    ],
+    "gfx/weapons/ship-vulcan-thrust.png": [
+      659,
+      1003,
+      46,
+      60
+    ],
+    "gfx/weapons/nuclear-flight-2-16.png": [
+      707,
+      1003,
+      26,
+      60
+    ],
+    "gfx/weapons/nuclear-flight-3-15.png": [
+      735,
+      1003,
+      80,
+      58
+    ],
+    "gfx/weapons/nuclear-flight-3-14.png": [
+      817,
+      1003,
+      78,
+      58
+    ],
+    "gfx/weapons/nuclear-flight-3-13.png": [
+      897,
+      1003,
+      76,
+      58
+    ],
+    "gfx/weapons/nuclear-flight-2-14.png": [
+      975,
+      1003,
+      32,
+      58
+    ],
+    "gfx/weapons/nuclear-flight-2-15.png": [
+      1,
+      1067,
+      28,
+      58
+    ],
+    "gfx/weapons/nuclear-flight-3-12.png": [
+      31,
+      1067,
+      74,
+      56
+    ],
+    "gfx/weapons/nuclear-flight-3-11.png": [
+      107,
+      1067,
+      72,
+      56
+    ],
+    "gfx/weapons/nuclear-flight-3-10.png": [
+      181,
+      1067,
+      70,
+      56
+    ],
+    "gfx/weapons/vulcan-wide.png": [
+      253,
+      1067,
+      58,
+      56
+    ],
+    "gfx/weapons/ship-laser.png": [
+      313,
+      1067,
+      46,
+      56
+    ],
+    "gfx/weapons/ship-plasma.png": [
+      361,
+      1067,
+      46,
+      56
+    ],
+    "gfx/weapons/ship-vulcan.png": [
+      409,
+      1067,
+      46,
+      56
+    ],
+    "gfx/weapons/vulcan-narrow.png": [
+      457,
+      1067,
+      42,
+      56
+    ],
+    "gfx/weapons/nuclear-flight-2-12.png": [
+      501,
+      1067,
+      38,
+      56
+    ],
+    "gfx/weapons/nuclear-flight-2-13.png": [
+      541,
+      1067,
+      34,
+      56
+    ],
+    "gfx/weapons/nuclear-flight-3-9.png": [
+      577,
+      1067,
+      68,
+      54
+    ],
+    "gfx/weapons/nuclear-flight-3-8.png": [
+      647,
+      1067,
+      66,
+      54
+    ],
+    "gfx/weapons/nuclear-flight-3-7.png": [
+      715,
+      1067,
+      64,
+      54
+    ],
+    "gfx/weapons/nuclear-flight-3-6.png": [
+      781,
+      1067,
+      62,
+      54
+    ],
+    "gfx/weapons/nuclear-flight-2-9.png": [
+      845,
+      1067,
+      44,
+      54
+    ],
+    "gfx/weapons/nuclear-flight-2-10.png": [
+      891,
+      1067,
+      42,
+      54
+    ],
+    "gfx/weapons/nuclear-flight-2-11.png": [
+      935,
+      1067,
+      40,
+      54
+    ],
+    "gfx/weapons/nuclear-flight-3-2.png": [
+      1,
+      1127,
+      64,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-3-3.png": [
+      67,
+      1127,
+      62,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-3-4.png": [
+      131,
+      1127,
+      60,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-3-5.png": [
+      193,
+      1127,
+      60,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-2-4.png": [
+      255,
+      1127,
+      50,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-2-5.png": [
+      307,
+      1127,
+      50,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-2-6.png": [
+      359,
+      1127,
+      48,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-2-7.png": [
+      409,
+      1127,
+      48,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-2-8.png": [
+      459,
+      1127,
+      46,
+      52
+    ],
+    "gfx/weapons/nuclear-flight-3-1.png": [
+      507,
+      1127,
+      68,
+      50
+    ],
+    "gfx/weapons/nuclear-flight-2-1.png": [
+      577,
+      1127,
+      52,
+      50
+    ],
+    "gfx/weapons/nuclear-flight-2-2.png": [
+      631,
+      1127,
+      52,
+      50
+    ],
+    "gfx/weapons/nuclear-flight-2-3.png": [
+      685,
+      1127,
+      52,
+      50
+    ],
+    "gfx/weapons/nuclear.png": [
+      739,
+      1127,
+      16,
+      50
+    ],
+    "gfx/weapons/homing-impact-7.png": [
+      757,
+      1127,
+      48,
+      48
+    ],
+    "gfx/weapons/nuclear-flight-1-32.png": [
+      807,
+      1127,
+      112,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-31.png": [
+      1,
+      1181,
+      108,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-30.png": [
+      111,
+      1181,
+      106,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-29.png": [
+      219,
+      1181,
+      102,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-28.png": [
+      323,
+      1181,
+      100,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-27.png": [
+      425,
+      1181,
+      98,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-26.png": [
+      525,
+      1181,
+      94,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-25.png": [
+      621,
+      1181,
+      92,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-24.png": [
+      715,
+      1181,
+      88,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-23.png": [
+      805,
+      1181,
+      86,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-22.png": [
+      893,
+      1181,
+      84,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-21.png": [
+      1,
+      1225,
+      80,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-20.png": [
+      83,
+      1225,
+      78,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-19.png": [
+      163,
+      1225,
+      74,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-18.png": [
+      239,
+      1225,
+      72,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-17.png": [
+      313,
+      1225,
+      68,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-16.png": [
+      383,
+      1225,
+      66,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-15.png": [
+      451,
+      1225,
+      64,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-14.png": [
+      517,
+      1225,
+      60,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-13.png": [
+      579,
+      1225,
+      58,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-12.png": [
+      639,
+      1225,
+      54,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-11.png": [
+      695,
+      1225,
+      52,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-10.png": [
+      749,
+      1225,
+      50,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-9.png": [
+      801,
+      1225,
+      46,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-8.png": [
+      849,
+      1225,
+      44,
+      42
+    ],
+    "gfx/weapons/homing-impact-6.png": [
+      895,
+      1225,
+      42,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-7.png": [
+      939,
+      1225,
+      40,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-6.png": [
+      981,
+      1225,
+      38,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-5.png": [
+      1,
+      1269,
+      34,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-4.png": [
+      37,
+      1269,
+      32,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-3.png": [
+      71,
+      1269,
+      30,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-2.png": [
+      103,
+      1269,
+      26,
+      42
+    ],
+    "gfx/weapons/nuclear-flight-1-1.png": [
+      131,
+      1269,
+      24,
+      42
+    ],
+    "gfx/weapons/homing.png": [
+      157,
+      1269,
+      32,
+      40
+    ],
+    "gfx/weapons/homing-impact-5.png": [
+      191,
+      1269,
+      38,
+      38
+    ],
+    "gfx/weapons/homing-impact-4.png": [
+      231,
+      1269,
+      34,
+      34
+    ],
+    "gfx/weapons/homing-impact-3.png": [
+      267,
+      1269,
+      30,
+      30
+    ],
+    "gfx/weapons/homing-impact-2.png": [
+      299,
+      1269,
+      26,
+      26
+    ],
+    "gfx/weapons/homing-impact-1.png": [
+      327,
+      1269,
+      24,
+      24
+    ],
+    "gfx/shots/650.png": [
+      353,
+      1269,
+      70,
+      20
+    ],
+    "gfx/shots/226.png": [
+      425,
+      1269,
+      20,
+      20
+    ],
+    "gfx/shots/230.png": [
+      447,
+      1269,
+      20,
+      20
+    ],
+    "gfx/shots/565.png": [
+      469,
+      1269,
+      20,
+      20
+    ],
+    "gfx/shots/567.png": [
+      491,
+      1269,
+      20,
+      20
+    ],
+    "gfx/shots/589.png": [
+      513,
+      1269,
+      20,
+      20
+    ],
+    "gfx/enemy-shot.png": [
+      535,
+      1269,
+      16,
+      16
+    ],
+    "gfx/shots/220.png": [
+      553,
+      1269,
+      16,
+      16
+    ],
+    "gfx/shots/222.png": [
+      571,
+      1269,
+      16,
+      16
+    ],
+    "gfx/shots/224.png": [
+      589,
+      1269,
+      16,
+      16
+    ]
+  }
+}

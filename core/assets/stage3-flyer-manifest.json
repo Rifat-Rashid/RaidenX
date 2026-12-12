@@ -1,0 +1,85 @@
+{
+  "source_sha256": "333887ce6efd88aed74846120f3621c0f58a37cd91cdf448b8411fb7a9456efc",
+  "source_symbol": 634,
+  "health_symbol": 168,
+  "pixels_per_unit": 2,
+  "stage_scale_y": 0.9953155517578125,
+  "defeat_first_frame": 2,
+  "defeat_audio_symbol": 167,
+  "defeat_audio": "audio/stage1-flyer-defeat.wav",
+  "hull_origin": [
+    -0.25,
+    0.15
+  ],
+  "atlas": {
+    "path": "gfx/stage3-flyer.png",
+    "frames": {
+      "live": [
+        [
+          405,
+          1,
+          45,
+          67,
+          22.5,
+          33.3
+        ]
+      ],
+      "hull": [
+        [
+          405,
+          1,
+          45,
+          67,
+          22.5,
+          33.3
+        ],
+        [
+          452,
+          1,
+          45,
+          67,
+          22.5,
+          33.3
+        ],
+        null,
+        null,
+        null
+      ],
+      "burst": [
+        [
+          331,
+          1,
+          72,
+          72,
+          36,
+          36
+        ],
+        [
+          239,
+          1,
+          90,
+          90,
+          45,
+          45
+        ],
+        [
+          129,
+          1,
+          108,
+          108,
+          54,
+          54
+        ],
+        [
+          1,
+          1,
+          126,
+          126,
+          63,
+          63
+        ],
+        null
+      ]
+    }
+  }
+}

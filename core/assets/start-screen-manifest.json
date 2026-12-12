@@ -1,0 +1,114 @@
+{
+  "source_sha256": "333887ce6efd88aed74846120f3621c0f58a37cd91cdf448b8411fb7a9456efc",
+  "backdrop_path": "gfx/start-screen-backdrop.png",
+  "foreground_path": "gfx/start-screen-foreground.png",
+  "central_rect": [
+    0,
+    480,
+    600,
+    700
+  ],
+  "pixels_per_unit": 2,
+  "start_hit_rect": [
+    85.25,
+    243.15,
+    150,
+    75
+  ],
+  "plane_origin": [
+    150.05,
+    245
+  ],
+  "plane_frames": [
+    {
+      "path": "gfx/start-screen-plane-1.png",
+      "source_sprite": 59,
+      "source_frame": 1,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        28
+      ]
+    },
+    {
+      "path": "gfx/start-screen-plane-2.png",
+      "source_sprite": 59,
+      "source_frame": 2,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        28
+      ]
+    },
+    {
+      "path": "gfx/start-screen-plane-3.png",
+      "source_sprite": 59,
+      "source_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        28
+      ]
+    },
+    {
+      "path": "gfx/start-screen-plane-4.png",
+      "source_sprite": 59,
+      "source_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        28
+      ]
+    },
+    {
+      "path": "gfx/start-screen-plane-5.png",
+      "source_sprite": 59,
+      "source_frame": 5,
+      "pixels_per_unit": 2,
+      "pivot": [
+        23,
+        28
+      ]
+    }
+  ],
+  "asteroid": {
+    "path": "gfx/start-screen-asteroid.png",
+    "source_sprite": 40,
+    "source_frame": 2,
+    "pixels_per_unit": 2,
+    "pivot": [
+      39,
+      29
+    ]
+  },
+  "laser": {
+    "path": "gfx/start-screen-laser.png",
+    "source_sprite": 43,
+    "source_frame": 1,
+    "pixels_per_unit": 2,
+    "pivot": [
+      15,
+      88
+    ]
+  },
+  "homing": {
+    "path": "gfx/start-screen-homing.png",
+    "source_sprite": 48,
+    "source_frame": 3,
+    "pixels_per_unit": 2,
+    "pivot": [
+      15,
+      20
+    ]
+  },
+  "star": {
+    "path": "gfx/start-screen-star.png",
+    "source_sprite": 27,
+    "source_frame": 2,
+    "pixels_per_unit": 2,
+    "pivot": [
+      16,
+      16
+    ]
+  }
+}

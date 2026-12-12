@@ -1,0 +1,116 @@
+"""Verify a bundle-derived APK signed with the same local key as the instrumented build.
+
+Install over the local debug build to retain app data. The test package is separate
+from the shipped APK. Restore settings and checkpoints through the debug package
+afterwards, then leave the local release APK installed.
+"""
+
+import argparse
+from hashlib import sha256
+from pathlib import Path
+
+from verify_android_checkpoint_lifecycle import (
+    CAMPAIGN_END_SCREENSHOTS, CAMPAIGN_STAGES, PACKAGE, PID, PREFS, SETTINGS, TEST as CHECKPOINT_TEST,
+    force_stop, preserve_preferences, run, run_campaign, run_case, save_evidence,
+)
+
+
+OUTPUTS = Path(__file__).resolve().parents[1] / "app/build/outputs"
+DEBUG = OUTPUTS / "apk/debug/app-debug.apk"
+TEST = OUTPUTS / "apk/androidTest/debug/app-debug-androidTest.apk"
+RELEASE = OUTPUTS / "bundle/release/raidenx-local-test.apk"
+CASES = (
+    "bootsInPortraitAndAcceptsMovementFireBombAndCancellationTogether",
+    "mutedStageMusicAdvancesAndOnlyPausesWithTheGame",
+    "savesAndRestoresCheckpointAcrossLifecycle",
+    "rendersRaidenHqOnTheHiddenNuclearLaunchTick",
+    "navigatesAuthoredMenuSelectionsByKeyboardAndTouch",
+    "loadsRockyHarbourThroughTheCheckpointMenu",
+    "showsTheOriginalGameOverRankingAndRestartsTheIntro",
+)
+MOBILE_CASES = (
+    "audioInterruptionPausesRunAndDoesNotAutoResumeOnGain",
+    "restoredRunWaitsForPlayerAndLeavesManualSavesAlone",
+    "backgroundingClearsHeldFireAndKeepsTheClockPaused",
+    "fireTapBetweenSimulationTicksFiresOnceAndCancellationClearsIt",
+    "bootsInPortraitAndAcceptsMovementFireBombAndCancellationTogether",
+    "mutedStageMusicAdvancesAndOnlyPausesWithTheGame",
+)
+
+
+def install(adb, apk):
+    package = PACKAGE + ".test" if apk == TEST else PACKAGE
+    result = run(adb, "install", "-r", str(apk), timeout=120)
+    if b"Success" not in result.stdout:
+        raise RuntimeError(result.stdout.decode(errors="replace"))
+    path = run(adb, "shell", "pm", "path", package).stdout.decode().strip()
+    if not path.startswith("package:") or "\n" in path:
+        raise RuntimeError(f"Expected one installed APK for {package}")
+    digest = run(adb, "shell", "sha256sum", path[8:]).stdout.decode().split()[0]
+    if digest != sha256(apk.read_bytes()).hexdigest():
+        raise RuntimeError(f"Installed APK differs from {apk}")
+    print(f"Installed {apk.name} SHA-256 {digest}", flush=True)
+
+
+def verify(adb, evidence, campaign, seed, mobile=False):
+    for apk in (DEBUG, TEST, RELEASE):
+        if not apk.is_file():
+            raise FileNotFoundError(apk)
+    install(adb, DEBUG)
+    install(adb, TEST)
+    if mobile:
+        captures = ["checkpoint-results-before-save.png", "checkpoint-after-activity-recreation.png",
+                    "checkpoint-after-process-restart.png", "pause-menu-portrait.png"]
+    elif campaign:
+        captures = [f"natural-campaign-stage-{n}.png" for n in CAMPAIGN_STAGES]
+        captures.extend(CAMPAIGN_END_SCREENSHOTS)
+    else:
+        captures = ["main-menu-portrait.png", "checkpoint-results-before-save.png",
+                    "checkpoint-after-activity-recreation.png", "main-menu-settings-selected-portrait.png",
+                    "settings-controls-portrait.png", "settings-graphics-portrait.png",
+                    "settings-difficulty-portrait.png", "load-menu-empty-slot-portrait.png",
+                    "load-menu-slot-selected-portrait.png", "load-launch-portrait.png",
+                    "rocky-harbour.png", "game-over-announcement-portrait.png", "game-over-ranking-portrait.png"]
+    with preserve_preferences(adb, (PREFS, SETTINGS)):
+        if evidence:
+            run(adb, "shell", "run-as", PACKAGE, "rm", "-f", *("cache/" + name for name in captures))
+        try:
+            if mobile:
+                # Exercise an in-place package replacement without changing the project's version code.
+                writer = run_case(adb, CHECKPOINT_TEST, {"keepLifecycleSlot": "true"}, {"checkpointWriterPid": PID})
+                force_stop(adb)
+            install(adb, RELEASE)
+            if mobile:
+                reader = run_case(adb, CHECKPOINT_TEST, writer, {"checkpointReaderPid": PID})
+                print("Loaded the debug save after APK replacement.", writer, reader, flush=True)
+                for case in MOBILE_CASES:
+                    run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
+            elif campaign:
+                run_campaign(adb, [], touch=True, seed=seed)
+            else:
+                for case in CASES:
+                    run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
+        finally:
+            force_stop(adb)
+            install(adb, DEBUG)
+    print("Restored the original checkpoints and settings.", flush=True)
+    try:
+        if evidence:
+            save_evidence(adb, evidence, captures)
+    finally:
+        install(adb, RELEASE)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--adb", default="adb")
+    parser.add_argument("--serial", required=True)
+    parser.add_argument("--evidence", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--campaign-touch", action="store_true")
+    mode.add_argument("--mobile", action="store_true", help="Test interruptions, input and same-key APK replacement")
+    parser.add_argument("--seed", type=int)
+    args = parser.parse_args()
+    if args.seed is not None and (not args.campaign_touch or not -(2**63) <= args.seed < 2**63):
+        parser.error("--seed requires --campaign-touch and a signed 64-bit integer")
+    verify([args.adb, "-s", args.serial], args.evidence, args.campaign_touch, args.seed, args.mobile)

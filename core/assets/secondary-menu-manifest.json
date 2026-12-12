@@ -1,0 +1,577 @@
+{
+  "pause": {
+    "source_root_frame": 368,
+    "source_sprite": 1613,
+    "origin": [
+      155.6,
+      148.7
+    ],
+    "backdrop_origin": [
+      300,
+      0
+    ],
+    "frames": [
+      {
+        "path": "gfx/pause-options-1.png",
+        "source_symbol": 1613,
+        "source_frame": 1,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          166
+        ]
+      },
+      {
+        "path": "gfx/pause-options-2.png",
+        "source_symbol": 1613,
+        "source_frame": 2,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          152
+        ]
+      },
+      {
+        "path": "gfx/pause-options-3.png",
+        "source_symbol": 1613,
+        "source_frame": 3,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          152
+        ]
+      },
+      {
+        "path": "gfx/pause-options-4.png",
+        "source_symbol": 1613,
+        "source_frame": 4,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          152
+        ]
+      },
+      {
+        "path": "gfx/pause-options-5.png",
+        "source_symbol": 1613,
+        "source_frame": 5,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          152
+        ]
+      },
+      {
+        "path": "gfx/pause-options-8.png",
+        "source_symbol": 1613,
+        "source_frame": 8,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          166
+        ]
+      },
+      {
+        "path": "gfx/pause-options-9.png",
+        "source_symbol": 1613,
+        "source_frame": 9,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-10.png",
+        "source_symbol": 1613,
+        "source_frame": 10,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-11.png",
+        "source_symbol": 1613,
+        "source_frame": 11,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-12.png",
+        "source_symbol": 1613,
+        "source_frame": 12,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-15.png",
+        "source_symbol": 1613,
+        "source_frame": 15,
+        "pixels_per_unit": 2,
+        "pivot": [
+          219,
+          166
+        ]
+      },
+      {
+        "path": "gfx/pause-options-16.png",
+        "source_symbol": 1613,
+        "source_frame": 16,
+        "pixels_per_unit": 2,
+        "pivot": [
+          219,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-17.png",
+        "source_symbol": 1613,
+        "source_frame": 17,
+        "pixels_per_unit": 2,
+        "pivot": [
+          219,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-18.png",
+        "source_symbol": 1613,
+        "source_frame": 18,
+        "pixels_per_unit": 2,
+        "pivot": [
+          219,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-19.png",
+        "source_symbol": 1613,
+        "source_frame": 19,
+        "pixels_per_unit": 2,
+        "pivot": [
+          219,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-22.png",
+        "source_symbol": 1613,
+        "source_frame": 22,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          166
+        ]
+      },
+      {
+        "path": "gfx/pause-options-23.png",
+        "source_symbol": 1613,
+        "source_frame": 23,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-24.png",
+        "source_symbol": 1613,
+        "source_frame": 24,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-25.png",
+        "source_symbol": 1613,
+        "source_frame": 25,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-28.png",
+        "source_symbol": 1613,
+        "source_frame": 28,
+        "pixels_per_unit": 2,
+        "pivot": [
+          168,
+          166
+        ]
+      },
+      {
+        "path": "gfx/pause-options-29.png",
+        "source_symbol": 1613,
+        "source_frame": 29,
+        "pixels_per_unit": 2,
+        "pivot": [
+          168,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-30.png",
+        "source_symbol": 1613,
+        "source_frame": 30,
+        "pixels_per_unit": 2,
+        "pivot": [
+          168,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-33.png",
+        "source_symbol": 1613,
+        "source_frame": 33,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          166
+        ]
+      },
+      {
+        "path": "gfx/pause-options-34.png",
+        "source_symbol": 1613,
+        "source_frame": 34,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-35.png",
+        "source_symbol": 1613,
+        "source_frame": 35,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-36.png",
+        "source_symbol": 1613,
+        "source_frame": 36,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-37.png",
+        "source_symbol": 1613,
+        "source_frame": 37,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-40.png",
+        "source_symbol": 1613,
+        "source_frame": 40,
+        "pixels_per_unit": 2,
+        "pivot": [
+          199,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-41.png",
+        "source_symbol": 1613,
+        "source_frame": 41,
+        "pixels_per_unit": 2,
+        "pivot": [
+          199,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-42.png",
+        "source_symbol": 1613,
+        "source_frame": 42,
+        "pixels_per_unit": 2,
+        "pivot": [
+          199,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-45.png",
+        "source_symbol": 1613,
+        "source_frame": 45,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-46.png",
+        "source_symbol": 1613,
+        "source_frame": 46,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      },
+      {
+        "path": "gfx/pause-options-47.png",
+        "source_symbol": 1613,
+        "source_frame": 47,
+        "pixels_per_unit": 2,
+        "pivot": [
+          169,
+          151
+        ]
+      }
+    ],
+    "backdrop": {
+      "path": "gfx/pause-backdrop.png",
+      "source_symbol": 1614,
+      "source_frame": 6,
+      "pixels_per_unit": 2,
+      "pivot": [
+        600,
+        700
+      ],
+      "source_depth": 1
+    },
+    "opening": {
+      "path": "gfx/pause-opening-hold.png",
+      "source_symbol": 1614,
+      "source_frame": 4,
+      "pixels_per_unit": 2,
+      "pivot": [
+        457,
+        449
+      ]
+    },
+    "opening_glint_origin": [
+      83.7,
+      87.3
+    ],
+    "information_origins": [
+      [
+        102.8,
+        76.85
+      ],
+      [
+        102.8,
+        107.55
+      ],
+      [
+        102.8,
+        138.25
+      ],
+      [
+        102.8,
+        168.95
+      ]
+    ],
+    "information_shadow_offset": [
+      4,
+      4
+    ],
+    "information_font_id": 1574,
+    "information_font_height_twips": 400
+  },
+  "result_save": {
+    "source_sprite": 540,
+    "source_parent_frame": 228,
+    "origin": [
+      154.1,
+      261.35
+    ],
+    "frames": [
+      {
+        "path": "gfx/result-save-1.png",
+        "source_symbol": 540,
+        "source_frame": 1,
+        "pixels_per_unit": 2,
+        "pivot": [
+          297,
+          45
+        ]
+      },
+      {
+        "path": "gfx/result-save-2.png",
+        "source_symbol": 540,
+        "source_frame": 2,
+        "pixels_per_unit": 2,
+        "pivot": [
+          278,
+          45
+        ]
+      },
+      {
+        "path": "gfx/result-save-5.png",
+        "source_symbol": 540,
+        "source_frame": 5,
+        "pixels_per_unit": 2,
+        "pivot": [
+          247,
+          58
+        ]
+      },
+      {
+        "path": "gfx/result-save-6.png",
+        "source_symbol": 540,
+        "source_frame": 6,
+        "pixels_per_unit": 2,
+        "pivot": [
+          247,
+          58
+        ]
+      },
+      {
+        "path": "gfx/result-save-7.png",
+        "source_symbol": 540,
+        "source_frame": 7,
+        "pixels_per_unit": 2,
+        "pivot": [
+          247,
+          58
+        ]
+      },
+      {
+        "path": "gfx/result-save-8.png",
+        "source_symbol": 540,
+        "source_frame": 8,
+        "pixels_per_unit": 2,
+        "pivot": [
+          247,
+          58
+        ]
+      },
+      {
+        "path": "gfx/result-save-9.png",
+        "source_symbol": 540,
+        "source_frame": 9,
+        "pixels_per_unit": 2,
+        "pivot": [
+          247,
+          58
+        ]
+      },
+      {
+        "path": "gfx/result-save-10.png",
+        "source_symbol": 540,
+        "source_frame": 10,
+        "pixels_per_unit": 2,
+        "pivot": [
+          247,
+          58
+        ]
+      },
+      {
+        "path": "gfx/result-save-13.png",
+        "source_symbol": 540,
+        "source_frame": 13,
+        "pixels_per_unit": 2,
+        "pivot": [
+          287,
+          63
+        ]
+      },
+      {
+        "path": "gfx/result-save-14.png",
+        "source_symbol": 540,
+        "source_frame": 14,
+        "pixels_per_unit": 2,
+        "pivot": [
+          287,
+          63
+        ]
+      },
+      {
+        "path": "gfx/result-save-17.png",
+        "source_symbol": 540,
+        "source_frame": 17,
+        "pixels_per_unit": 2,
+        "pivot": [
+          134,
+          121
+        ]
+      }
+    ],
+    "slot_text_origins": [
+      [
+        46.95,
+        232.85
+      ],
+      [
+        46.95,
+        252.95
+      ],
+      [
+        46.95,
+        273.05
+      ],
+      [
+        226.95,
+        232.85
+      ],
+      [
+        226.95,
+        252.95
+      ]
+    ],
+    "slot_shadow_offset": [
+      2,
+      2
+    ],
+    "slot_font_id": 61,
+    "slot_font_height_twips": 300,
+    "initials_origins": [
+      [
+        108.9,
+        294.6
+      ],
+      [
+        131.4,
+        294.6
+      ],
+      [
+        153.9,
+        294.6
+      ],
+      [
+        176.4,
+        294.6
+      ],
+      [
+        198.9,
+        294.6
+      ]
+    ],
+    "initials_cursor": {
+      "path": "gfx/result-save-initials-cursor.png",
+      "source_symbol": 538,
+      "source_frame": 3,
+      "pixels_per_unit": 2,
+      "pivot": [
+        21,
+        32
+      ]
+    },
+    "initials_font_id": 532,
+    "initials_font_height_twips": 440
+  }
+}

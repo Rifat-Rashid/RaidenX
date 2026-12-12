@@ -1,0 +1,39 @@
+# Android Studio and local builds
+*.iml
+.gradle/
+.idea/
+.kotlin/
+.DS_Store
+build/
+captures/
+.externalNativeBuild
+.cxx
+local.properties
+*.apk
+*.aab
+*.apks
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local secrets and signing material
+.env
+.env.*
+*.keystore
+*.jks
+*.pem
+*.p12
+*.key
+key.properties
+keystore.properties
+signing.properties
+secrets.properties
+
+# Local source material, reference exports and recordings
+*.swf
+/reverse_engineering/
+/SWF_Android_Sol_libGDX_or_CPP.md
+*.mp4
+*.webm
+*.mov
