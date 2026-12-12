@@ -14,6 +14,27 @@ launchers from the repository root in PowerShell.
 python tools/test_audio_effects.py
 ```
 
+To measure the shared simulation, run the Hard campaign benchmark on JDK 21
+after the core tests. Keep the machine idle and use the same JVM options
+for both builds.
+
+```powershell
+.\gradlew.bat :core:testFixturesClasses
+java -Xms256m -Xmx256m -cp "core/build/classes/java/main;core/build/classes/java/testFixtures" tools/ProfileCampaign.java
+```
+
+The benchmark warms up four times and reports the median of five measured
+campaigns. It times gameplay ticks and counts allocated bytes on the same
+thread. Pilot decisions and stage transitions are outside the timed regions.
+Check the tick count and score before comparing runs. The Normal and Hard
+campaign tests also check a per-tick fingerprint of events, score, enemies
+and projectile positions rounded to Flash coordinates.
+
+Use the Android battle profiler below for actual frame pacing. Compare
+multiple runs at the same resolution. Its simulation time excludes the
+measured collision passes. Draw and effect dispatch are wall times on the
+game thread. SurfaceFlinger measures the frames presented by Android.
+
 For Android UI, input or lifecycle changes, run
 `.\gradlew.bat :app:connectedDebugAndroidTest` on a device or emulator.
 For releases, also build and check the bundle.

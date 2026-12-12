@@ -101,14 +101,36 @@ The Android build reuses 21 original SWF MP3s for 33 sound cues. They replace 22
 
 The Pixel 10 emulator on Android 17 produced the same sample rates, durations and measured onsets as the P6 WAVs. Of 439,246 samples across the 21 unique clips, 437,903 matched exactly and 1,343 differed by one 16-bit unit. The maximum change in RMS level was below 0.00004 dB. This comparison covers the digital audio delivered to SoundPool. Speaker output and physical-device latency remain unmeasured.
 
-All seven release audio checks passed on the final run. The first run timed out while loading the unchanged laser WAV. That playback check passed on the next two runs. The verifier now stores its exported recordings outside the Android cache to prevent eviction during APK replacement. All 16 music streams also passed full-length comparison with the original sample windows.
+All eight release audio checks passed, including delayed playback, interruption and loop boundaries. A cue requested during decoding gets a handle immediately so it can be paused or stopped. A one-shot effect still pending after 350 ms expires to prevent late playback. All 16 decoded music streams matched the previous release test build byte for byte and passed the full-length comparison against the original sample windows.
+
+### Gameplay performance
+
+The simulation prepares the current and previous projectile bounds once per tick and checks nearby targets in the original Flash callback order. It reuses projectiles, collision data, impacts and explosions. Android starts preparing terrain pages and music during launch and stage results. Each worker holds at most two upcoming items. The graphics thread still uploads textures and may need to finish a page or track on an immediate checkpoint jump.
+
+The [desktop benchmark](tools/ProfileCampaign.java) compared the baseline with profiling enabled (`bdc80d6`) and the optimized build (`532b7ea`) on JDK 21. Both completed the eight-stage Hard campaign in 87,213 gameplay ticks with 2,930,810 points. After four warmup runs, the median of five runs went from 5.229 to 3.782 microseconds per simulation tick. Allocation fell from 1,692 to 1,178 bytes per tick. The spatial grid reduced candidate pairs from 3,466,111 to 99,331. Both the Normal and Hard replay fingerprints matched the baseline.
+
+The Golden Desert battle used a Pixel 10 emulator at 1080 × 2424 on x86_64, API 37. The table shows medians of three 12-second samples per build, alternating between the same two builds.
+
+| Measurement | Baseline | Optimized |
+| --- | ---: | ---: |
+| Collision time per frame | 0.110 ms | 0.093 ms |
+| Simulation including collision time per frame | 0.333 ms | 0.316 ms |
+| Game render CPU time per frame | 1.42 ms | 1.54 ms |
+| 95th percentile frame interval | 21.05 ms | 20.94 ms |
+| Game frames per second | 59.75 | 59.26 |
+| Frames presented per second | 55.41 | 56.17 |
+| Simulation ticks per second | 60.01 | 59.98 |
+
+The emulator showed lower collision time and mixed overall frame results. These runs do not establish a sustained frame rate improvement on physical Android phones. See the [benchmark instructions](CONTRIBUTING.md) for reproduction.
+
+The release test APK passed ten gameplay checks covering the full campaign, weapon combinations, impact effects, boss animation, stage results and checkpoint recovery. All 205 core tests, three Android host tests and five Python audio tests passed.
 
 ### Build outputs
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,048,196 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,734,719 bytes (unsigned) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,048,197 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,742,146 bytes (unsigned) |
 | Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 8,254,569 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
