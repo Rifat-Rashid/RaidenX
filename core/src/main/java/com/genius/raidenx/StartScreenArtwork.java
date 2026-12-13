@@ -13,7 +13,12 @@ final class StartScreenArtwork implements Disposable {
     final Rectangle startHit;
     final float planeX;
     final float planeY;
-    final MenuArtwork.OptionFrame[] plane;
+    // Sprite 59 places sprite 58 at (-1, 0) twips. Its two bitmap fills
+    // share a 23-unit width and a pivot 14 units below the nose.
+    static final float PLANE_WIDTH = 23 * 1.0019989f;
+    static final float PLANE_PIVOT_X = PLANE_WIDTH / 2 + 0.05f;
+    static final float PLANE_PIVOT_Y = 14;
+    final Texture[] plane;
     final MenuArtwork.OptionFrame laser;
     final MenuArtwork.OptionFrame homing;
     final MenuArtwork.OptionFrame star;
@@ -31,12 +36,8 @@ final class StartScreenArtwork implements Disposable {
         JsonValue origin = data.require("plane_origin");
         planeX = origin.getFloat(0);
         planeY = origin.getFloat(1);
-        JsonValue frames = data.require("plane_frames");
-        plane = new MenuArtwork.OptionFrame[frames.size];
-        int index = 0;
-        for (JsonValue frame : frames) {
-            plane[index++] = new MenuArtwork.OptionFrame(frame);
-        }
+        String[] bitmaps = data.require("plane_bitmaps").asStringArray();
+        plane = new Texture[] {texture(bitmaps[0]), texture(bitmaps[1])};
         laser = new MenuArtwork.OptionFrame(data.require("laser"));
         homing = new MenuArtwork.OptionFrame(data.require("homing"));
         star = new MenuArtwork.OptionFrame(data.require("star"));
@@ -66,7 +67,7 @@ final class StartScreenArtwork implements Disposable {
     public void dispose() {
         backdrop.dispose();
         foreground.dispose();
-        for (MenuArtwork.OptionFrame frame : plane) frame.texture.dispose();
+        for (Texture frame : plane) frame.dispose();
         laser.texture.dispose();
         homing.texture.dispose();
         star.texture.dispose();

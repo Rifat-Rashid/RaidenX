@@ -680,6 +680,55 @@ public final class PortraitGameplayTest {
     }
 
     @Test
+    public void titleJetOnlyFlashesDuringTheLaserBurst() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().menu.width > 0);
+            var field = RaidenXGame.class.getDeclaredField("renderer");
+            field.setAccessible(true);
+            GameRenderer renderer = (GameRenderer) field.get(activity.game);
+            onRenderThread(activity, () -> {
+                Rectangle menu = activity.game.viewport().menu;
+                GameInput input = (GameInput) Gdx.input.getInputProcessor();
+                TitleAnimation title = new TitleAnimation();
+                title.resetPortrait(27, 150.05f, 245);
+                title.tick();
+                renderTitleFrame(renderer, title, input);
+                assertTrue("Missing paired flash", titleCyan(menu, title.planeX, 234) > 0);
+                assertEquals("Laser at its parked position", 0, titleCyan(menu, 140, 100));
+                float launchX = title.planeX;
+                title.tick();
+                renderTitleFrame(renderer, title, input);
+                assertTrue("No laser above the nose", titleCyan(menu, launchX, 212) > 0);
+                for (int tick = 3; tick <= 16; tick++) title.tick();
+                renderTitleFrame(renderer, title, input);
+                assertEquals("Flash baked into jet artwork", 0, titleCyan(menu, title.planeX, 234));
+                return null;
+            });
+        } finally {
+            finish(activity);
+        }
+    }
+
+    private static int titleCyan(Rectangle menu, float x, float y) {
+        float scale = menu.width / GameSimulation.WIDTH;
+        Pixmap strip = Pixmap.createFromFrameBuffer(Math.round(menu.x + (x - 12) * scale),
+                Gdx.graphics.getBackBufferHeight() - Math.round(menu.y + y * scale),
+                Math.round(24 * scale), 1);
+        try {
+            int count = 0;
+            for (int i = 0; i < strip.getWidth(); i++) {
+                int pixel = strip.getPixel(i, 0);
+                int r = pixel >>> 24, g = pixel >>> 16 & 255, b = pixel >>> 8 & 255;
+                if (r > 100 && r < 190 && g > 235 && b > 235) count++;
+            }
+            return count;
+        } finally {
+            strip.dispose();
+        }
+    }
+
+    @Test
     public void startSparksOnlyMoveWhileHeldAndReleaseStartsIntro() throws Exception {
         AndroidLauncher activity = launch();
         try {

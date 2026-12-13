@@ -18,7 +18,7 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class VectorArtworkTest {
     @Test public void comparePortraitArtworkToOriginalPages() throws Exception {
-        compareBank(VectorArtwork.FILE, 108);
+        compareBank(VectorArtwork.FILE, 103);
     }
 
     @Test public void compareCombatArtworkToOriginalPages() throws Exception {

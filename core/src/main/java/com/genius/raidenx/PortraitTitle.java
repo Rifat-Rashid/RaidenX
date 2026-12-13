@@ -89,9 +89,9 @@ final class PortraitTitle {
     void carry(TitleAnimation.Body body, Kind kind) {
         Drift drift = new Drift(kind);
         drift.x = body.x;
-        drift.y = body.y;
+        drift.y = kind == Kind.LASER ? body.laserDrawY() : body.y;
         drift.dx = (float) body.vx;
-        drift.dy = kind == Kind.LASER ? -20 : (float) body.vy;
+        drift.dy = kind == Kind.LASER ? -TitleAnimation.LASER_STEP : (float) body.vy;
         drift.angle = body.angle;
         if (kind == Kind.ROCK) {
             drift.scaleX = body.asteroidScaleX();

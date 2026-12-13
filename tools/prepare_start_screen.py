@@ -18,7 +18,7 @@ from swf_tags import root_tags
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT, MARGIN = 300, 350, 240
 TITLE_UI_DEPTHS = {*range(977, 981), *range(982, 990), 992}
-PICTURES = [("plane", 59, 1), ("asteroid", 40, 2), ("laser", 43, 1),
+PICTURES = [("asteroid", 40, 2), ("laser", 43, 1),
             ("homing", 48, 3), ("star", 27, 2)]
 
 
@@ -75,6 +75,23 @@ def extend_galaxy(galaxy):
     return portrait
 
 
+def export_jet(ffdec, source, staging, assets):
+    # Sprite 59 includes the firing flash. Only sprite 58's two lossless
+    # bitmaps belong in the looping jet animation.
+    output = staging / "jet"
+    checked_call(ffdec + ["-selectid", "54,56", "-export", "image", str(output), str(source)])
+    paths = []
+    for symbol, height in ((54, 28), (56, 29)):
+        png = output / f"{symbol}.png"
+        with Image.open(png) as image:
+            if image.size != (22, height):
+                raise ValueError(f"Unexpected title jet bitmap {symbol}")
+        path = f"gfx/start-screen-jet-{symbol}.png"
+        (assets / path).write_bytes(png.read_bytes())
+        paths.append(path)
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ffdec-jar", type=Path, required=True)
@@ -99,31 +116,20 @@ def main():
         checked_call(ffdec + ["-zoom", "2", "-export", "frame", str(output), str(movie)])
         sprites = {}
         for index, (name, symbol, frame) in enumerate(PICTURES, 1):
-            if name == "plane":
-                plane_registration = registered(output / f"{index}.png", staging / "plane-registered.png")
-                continue
             path = f"gfx/start-screen-{name}.png"
             sprites[name] = {"path": path, "source_sprite": symbol, "source_frame": frame,
                              **registered(output / f"{index}.png", assets / path)}
-        animated_plane = staging / "plane-motion"
-        checked_call(ffdec + ["-zoom", "2", "-selectid", "59", "-select", "59:1-5", "-export", "sprite",
-                              str(animated_plane), str(source)])
-        plane_frames = []
-        for frame in range(1, 6):
-            path = f"gfx/start-screen-plane-{frame}.png"
-            with Image.open(animated_plane / "DefineSprite_59" / f"{frame}.png") as art:
-                art.save(assets / path, optimize=True)
-            plane_frames.append({"path": path, "source_sprite": 59, "source_frame": frame, **plane_registration})
+        plane_bitmaps = export_jet(ffdec, source, staging, assets)
     manifest = {
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "backdrop_path": backdrop_path, "foreground_path": foreground_path,
         "central_rect": [0, MARGIN * 2, WIDTH * 2, HEIGHT * 2], "pixels_per_unit": 2,
         "start_hit_rect": [85.25, 243.15, 150, 75], "plane_origin": [150.05, 245],
-        "plane_frames": plane_frames,
+        "plane_bitmaps": plane_bitmaps,
         **sprites,
     }
     (assets / "start-screen-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print("Exported the original title's portrait backdrop, UI and 9 registered actor textures")
+    print("Exported the title backdrop, UI, jet bitmaps and registered actors")
 
 
 if __name__ == "__main__":

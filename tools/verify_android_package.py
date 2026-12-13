@@ -48,7 +48,10 @@ def verify_cinematics(archive, prefix):
                  "menu-launch-confirm", "startup-intro"):
         if any(s.startswith(f"gfx/{stem}-") and s.endswith((".png", ".jpg")) for s in names):
             raise ValueError(f"Legacy frame sheets still packaged for {stem}")
-    vectors = verify_vectors(archive, prefix, 'portraits', 108)
+    vectors = verify_vectors(archive, prefix, 'portraits', 103)
+    title = json.loads(archive.read(prefix + "start-screen-manifest.json"))
+    if len(title["plane_bitmaps"]) != 2 or any(p not in names for p in title["plane_bitmaps"]):
+        raise ValueError("Missing title jet exhaust poses")
     pages = [vectors[f"gfx/cinema-{page}.png"] for page in range(3)]
     entry = struct.Struct(">B4H6f7hbf")
     for name, symbol, frames in (("menu-motion", 1188, 2329), ("factory-takeoff", 1674, 1486),

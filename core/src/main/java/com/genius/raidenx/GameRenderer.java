@@ -274,7 +274,12 @@ final class GameRenderer implements Disposable {
         if (animation.muzzleVisible()) {
             drawTitleEffect(art.muzzle(), area, scale, animation.planeX, animation.planeY, planeScale);
         }
-        titleActor(art.plane[animation.planeFrame], area, scale, animation.planeX, animation.planeY, planeScale, 0, 1);
+        Texture jet = art.plane[animation.exhaustPose()];
+        float jetScale = scale * planeScale;
+        batch.setColor(Color.WHITE);
+        batch.draw(jet, area.x + animation.planeX * scale - StartScreenArtwork.PLANE_PIVOT_X * jetScale,
+                height - area.y - animation.planeY * scale - (jet.getHeight() - StartScreenArtwork.PLANE_PIVOT_Y) * jetScale,
+                StartScreenArtwork.PLANE_WIDTH * jetScale, jet.getHeight() * jetScale);
         if (showStart) {
             boolean startOver = buttonOver(input, RaidenXGame.Action.START, art.startHit, area, scale);
             assets.menuButtons().start.draw(batch, area, scale, height, animation.startFrame(startOver));
@@ -301,7 +306,7 @@ final class GameRenderer implements Disposable {
                                  int first, int end) {
         for (int index = first; index < end; index++) {
             TitleAnimation.Body shot = animation.lasers[index];
-            if (shot.active()) drawTitleBeam(art, area, scale, shot.x, shot.y);
+            if (shot.laserVisible()) drawTitleBeam(art, area, scale, shot.x, shot.laserDrawY());
         }
     }
 

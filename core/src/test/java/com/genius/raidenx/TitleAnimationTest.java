@@ -222,6 +222,27 @@ public class TitleAnimationTest {
     }
 
     @Test
+    public void exhaustAndFlashFollowTheirOwnTimelinesAcrossTwoBursts() {
+        TitleAnimation title = withoutContacts();
+        assertFalse(title.muzzleVisible());
+        for (int tick = 1; tick <= 40; tick++) {
+            title.tick();
+            assertEquals("sprite 58 at " + tick, (tick - 1) % 4 < 2 ? 0 : 1, title.exhaustPose());
+            assertEquals("sprite 52 at " + tick, tick <= 12 || tick >= 27 && tick <= 38,
+                    title.muzzleVisible());
+            if (tick == 16) {
+                PortraitTitle.Drift beam = title.portrait.outgoing.stream()
+                        .filter(drift -> drift.kind == PortraitTitle.Kind.LASER).findFirst().get();
+                assertEquals(-31, beam.y, 0);
+                assertEquals(-20, beam.dy, 0);
+            }
+        }
+        title.reset(150.05f, 245);
+        assertEquals(0, title.exhaustPose());
+        assertFalse(title.muzzleVisible());
+    }
+
+    @Test
     public void sixLasersPublishTheParkedFrameThenMoveAndRearm() {
         TitleAnimation title = withoutContacts();
         float[] parkedX = {140, 140, 140, 160, 160, 160};
@@ -230,7 +251,6 @@ public class TitleAnimationTest {
             float previousPlaneX = title.planeX;
             title.tick();
             int volleyAge = tick >= 27 ? tick - 27 : tick - 1;
-            assertEquals(volleyAge < 11, title.muzzleVisible());
             for (int slot = 0; slot < title.lasers.length; slot++) {
                 TitleAnimation.Body gun = title.lasers[slot];
                 int age = volleyAge - slot * 2;
@@ -240,10 +260,14 @@ public class TitleAnimationTest {
                 }
                 if (age == 0) {
                     assertPose(gun, 2, parkedX[slot], parkedY[slot], 0);
+                    assertFalse("A parked shot must not flash away from the jet", gun.laserVisible());
                 } else if (age > 0 && age <= 14) {
                     assertPose(gun, 3, parkedX[slot], 249 - age * 20, 0);
+                    assertTrue(gun.laserVisible());
+                    assertEquals(249 - (age - 1) * 20, gun.laserDrawY(), 0);
                 } else {
                     assertPose(gun, 1, parkedX[slot], parkedY[slot], 0);
+                    assertFalse(gun.laserVisible());
                 }
             }
         }

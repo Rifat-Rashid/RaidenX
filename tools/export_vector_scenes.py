@@ -116,9 +116,6 @@ def export(work, jar, inputs, source):
         inputs['menu-animation'], inputs['secondary-menu'], inputs['ending'], inputs['start-screen'])]
     render_source_movie(panels, frames, work / 'panels-ui.swf')
     svg('panels-ui')
-    # The two engine poses come from a nested timeline and must advance with sprite 59.
-    run('-format', 'sprite:svg', '-selectid', '59', '-select', '59:1-5',
-        '-export', 'sprite', work / 'planes', source)
     render_timeline_movie(panels, 1748, work / 'bonus.swf', origin_twips=(2970, 1288))
     svg('bonus', unique_tiles(inputs['ending']['bonus_overlay']['timeline'], 1))
     ending_art(definitions, work / 'postlude.swf')

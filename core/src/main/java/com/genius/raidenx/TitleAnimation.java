@@ -25,6 +25,7 @@ final class TitleAnimation {
     private static final int HOLDER_IDLE = 1;
     private static final int HOLDER_LAUNCH = 2;
     private static final int LASER_FLIGHT = 3;
+    static final int LASER_STEP = 20;
     private static final int LAST_VOLLEY_TICK = 10;
     private static final float LASER_HALF_WIDTH = 7.5f;
     private static final float LASER_TOP = -43.75f;
@@ -51,6 +52,7 @@ final class TitleAnimation {
     private int movementProgress;
     private boolean returning;
     private int volleyTick;
+    private int muzzleEndTick;
     private int titleTick;
     private int startOverTick = -1;
 
@@ -70,6 +72,7 @@ final class TitleAnimation {
         planeFrame = 0;
         firstTick = true;
         volleyTick = -1;
+        muzzleEndTick = 0;
         titleTick = 0;
         startOverTick = -1;
         impacts.clear();
@@ -145,7 +148,11 @@ final class TitleAnimation {
         }
     }
 
-    boolean muzzleVisible() { return volleyTick >= 0; }
+    // Sprite 58 repeats two ticks of each exhaust image independently of
+    // sprite 59's movement loop. The first rendered frame is tick one.
+    int exhaustPose() { return (Math.max(0, titleTick - 1) / 2) % 2; }
+
+    boolean muzzleVisible() { return titleTick < muzzleEndTick; }
 
     private void beginPlaneMovement() {
         planeSpeed = random.nextDouble() * 2 + 1;
@@ -303,7 +310,7 @@ final class TitleAnimation {
         for (int slot = 0; slot < lasers.length; slot++) {
             Body laser = lasers[slot];
             if (!laser.active()) continue;
-            laser.y -= 20;
+            laser.y -= LASER_STEP;
             if (laser.y < -42) {
                 portrait.carry(laser, PortraitTitle.Kind.LASER);
                 parkLaser(laser);
@@ -322,6 +329,8 @@ final class TitleAnimation {
         if (volleyTick < 0) {
             if (!ready) return;
             volleyTick = 0;
+            // The paired flash occupies frames 3 through 14 of sprite 52.
+            muzzleEndTick = titleTick + 12;
         } else if (++volleyTick > LAST_VOLLEY_TICK) {
             volleyTick = -1;
             return;
@@ -489,6 +498,10 @@ final class TitleAnimation {
         Body target;
 
         boolean active() { return holderFrame != HOLDER_IDLE; }
+        boolean laserVisible() { return holderFrame == LASER_FLIGHT; }
+        // The trace samples the next enterFrame callback. Draw the published
+        // position before that child step, never the previous volley's parked X.
+        float laserDrawY() { return y + LASER_STEP; }
         float asteroidScaleX() { return (float) (width / asteroidWidthBasis); }
         float asteroidScaleY() { return (float) (width * ASTEROID_HEIGHT / asteroidHeightBasis); }
     }

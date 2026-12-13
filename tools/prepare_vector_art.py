@@ -268,9 +268,6 @@ def menus(bank, inputs):
     for index, (_, _, item) in enumerate(panels, 1):
         x, y = item['pivot']
         bank.tile(item['path'], None, bank.scene(f'panels-ui/{index}', place(x-2*PIVOT, y-2*PIVOT, 2)))
-    for item in inputs['start-screen']['plane_frames']:
-        source = f"planes/DefineSprite_59/{item['source_frame']}"
-        bank.tile(item['path'], None, bank.scene(source, place(0, 0, 2)))
     for file, name in [('title', 'start-screen-foreground'), ('logo', 'menu-foreground')]:
         bank.tile(f'gfx/{name}.png', None, bank.scene(f'{file}/1', place(0, 0, 2)))
     bank.tile('gfx/start-screen-backdrop.png', (0, 480, 600, 700), bank.scene('galaxy/1', place(0, 480, 2)), 2)
