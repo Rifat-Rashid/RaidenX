@@ -168,7 +168,7 @@ final class MenuDetailsArtwork implements Disposable {
         void drawScore(SpriteBatch batch, HudCounterArtwork hud, Rectangle area, float scale,
                        float height, String value) {
             // Ranking field 1826 has its own right edge and no shadow.
-            hud.drawNumber(batch, area.x, height - area.y, scale, ink[0], ink[1], ink[2], value, Color.YELLOW);
+            hud.drawMenuNumber(batch, area.x, height - area.y, scale, ink[0], ink[1], ink[2], value, Color.YELLOW);
         }
 
         void draw(SpriteBatch batch, Rectangle area, float scale, float height, String value, Color color) {

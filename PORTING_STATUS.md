@@ -20,7 +20,7 @@ Select **High Scores** between Load Game and Setting. Easy, Normal and Hard each
 
 Game Over automatically records qualifying positive scores as PILOT. Tap **Add Name** to enter up to five letters or digits. Skip keeps the saved name. Tied scores retain their order. These local LibGDX preferences use a file named `raidenx-high-scores-v1` separate from the five checkpoint slots. Clearing app data erases the boards.
 
-Gameplay uses the SWF's 15-unit device font and two-unit black shadow. Game Over uses the original ranking field placement. [Local score comparison and screenshots](reverse_engineering/android/high-scores/README.md)
+Gameplay uses 15-unit Arial Bold digits and 14-unit labels for the SWF's bold `_sans` fields. The score keeps its right alignment and two-unit black shadow. Font 61 contains no digits, so the glyphs approximate the Windows appearance. The original Arial Bold shadow for the lives label comes from tag 1528. Game Over and the leaderboard keep their previous Ruffle digits. [Earlier Ruffle comparison](reverse_engineering/android/high-scores/README.md)
 
 ## Audio and release checks
 
@@ -266,6 +266,7 @@ python tools/prepare_stage6_boss.py --ffdec $ffdec --ffmpeg $ffmpeg
 python tools/prepare_stage7_boss.py --ffdec $ffdec --ffmpeg $ffmpeg
 python tools/prepare_stage8_boss.py --ffdec $ffdec --ffmpeg $ffmpeg
 python tools/prepare_stage7_asteroid.py --ffdec $ffdec --bounds-java core/src/main/java/com/genius/raidenx/sim/BattleshipAsteroidBounds.java
+# The export machine needs Arial Bold installed. The app only loads the glyph sheet.
 python tools/prepare_hud_counter_font.py --ruffle-dir $ruffleDir --chrome $chrome
 python tools/prepare_title_portrait.py
 python tools/prepare_android_icons.py

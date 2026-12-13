@@ -4578,8 +4578,9 @@
       8
     ],
     "digit_order": "0123456789",
-    "bombs": {
+    "menu": {
       "first_tile": 0,
+      "inset_twips": -91,
       "advance_twips": [
         180,
         180,
@@ -4591,7 +4592,25 @@
         180,
         180,
         180
-      ],
+      ]
+    },
+    "gameplay": {
+      "first_tile": 10,
+      "advance_twips": [
+        166.8457,
+        166.8457,
+        166.8457,
+        166.8457,
+        166.8457,
+        166.8457,
+        166.8457,
+        166.8457,
+        166.8457,
+        166.8457
+      ]
+    },
+    "bombs": {
+      "inset_twips": -91,
       "number_twips": [
         931,
         6079
@@ -4619,19 +4638,7 @@
       ]
     },
     "lives": {
-      "first_tile": 10,
-      "advance_twips": [
-        180,
-        180,
-        180,
-        180,
-        180,
-        180,
-        180,
-        180,
-        180,
-        180
-      ],
+      "inset_twips": 0,
       "number_twips": [
         840,
         6580
@@ -4664,7 +4671,9 @@
       "use_outlines": false,
       "digit_height_twips": 300,
       "x_height_twips": 280,
-      "reference_renderer": "Ruffle device-font fallback",
+      "bold": true,
+      "gameplay_face": "Arial Bold",
+      "menu_face": "Ruffle device-font fallback",
       "embedded_shadow_font_id": 344
     }
   },

@@ -2804,6 +2804,8 @@ public final class PortraitGameplayTest {
                     batch.getProjectionMatrix().setToOrtho2D(0, 0, 1200, 700);
                     batch.begin();
                     assets.hudCounters.drawScore(batch, 0, 700, 4, 2179520);
+                    // Shift only the lower HUD into the test target, preserving its 4x scale.
+                    assets.hudCounters.draw(batch, 0, 700 + 256 * 4, 4, 3, 15);
                     assets.menuDetails().ranking[0].drawScore(batch, assets.hudCounters,
                             new Rectangle(0, 0, 1200, 1400), 4, 700, "2179520");
                     batch.end();
@@ -2811,9 +2813,12 @@ public final class PortraitGameplayTest {
                     try {
                         PixmapIO.writePNG(Gdx.files.absolute(new File(activity.getCacheDir(),
                                 "score-geometry.png").getPath()), pixels, -1, true);
-                        // Measured from r.swf fields 1538, 1526 and 1826 with Ruffle at 4x.
-                        checkScoreBounds(pixels, 0, false, 942, 28, 1186, 73);
-                        checkScoreBounds(pixels, 0, true, 950, 37, 1194, 80);
+                        // Fields 1538 and 1526 use Arial Bold, with the same 2-unit shadow.
+                        checkScoreBounds(pixels, 0, false, 959, 29, 1189, 73);
+                        checkScoreBounds(pixels, 0, true, 967, 37, 1197, 81);
+                        checkCounterInk(pixels, 212, 170, 200, 580);  // Bombs, 3
+                        checkCounterInk(pixels, 312, 172, 233, 1080); // Lives, 15
+                        // Field 1826 on the Game Over screen keeps the Ruffle menu type.
                         checkScoreBounds(pixels, 540, false, 817, 599, 1062, 643);
                     } finally {
                         pixels.dispose();
@@ -2828,6 +2833,26 @@ public final class PortraitGameplayTest {
         } finally {
             finish(activity);
         }
+    }
+
+    private static void checkCounterInk(Pixmap pixels, int top, int left, int right, int minimum) {
+        int first = 300, last = 0, digits = 0, label = 0;
+        for (int y = top - 2; y < top + 47; y++) {
+            for (int x = 100; x < 300; x++) {
+                if ((pixels.getPixel(x, 699 - y) >>> 16 & 255) < 160) continue;
+                if (x < 155) {
+                    label++;
+                } else {
+                    first = Math.min(first, x);
+                    last = Math.max(last, x + 1);
+                    digits++;
+                }
+            }
+        }
+        assertEquals("counter left", left, first, 2);
+        assertEquals("counter right", right, last, 2);
+        assertTrue("Expected bold green counter digits", digits >= minimum);
+        assertTrue("Expected the bold x label", label >= 420);
     }
 
     private static void checkScoreBounds(Pixmap pixels, int top, boolean shadow,
