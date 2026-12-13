@@ -16,7 +16,7 @@ from PIL import Image
 
 from prepare_assets import checked_call, export_effect, placement, tagged, tags, visual_definitions
 from prepare_start_screen import extend_galaxy, write_title_movie
-from reference_stage1 import QuietHandler, root_tags
+from swf_tags import root_tags
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +66,7 @@ def ranking_art(source, definitions, ffdec, staging, name, depths, margin=0):
 def ranking_labels(source, definitions, staging, ruffle_dir, chrome):
     """Render the original device fonts and HTML on a transparent stage."""
     from playwright.sync_api import sync_playwright
+    from reference_stage1 import QuietHandler
 
     content = staging / "ranking-labels"
     content.mkdir()

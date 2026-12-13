@@ -10,7 +10,7 @@ from prepare_assets import PROJECT, RASTER_SCALE, SOURCE_DIGEST, visual_definiti
 from prepare_stage4_effects import EffectFrames
 from prepare_stage5_boss import pack, render
 from prepare_stage6_boss import placements as sprite_placements
-from reference_stage1 import root_tags
+from swf_tags import root_tags
 
 
 TRACKS = {"laser_impact": (3, range(1, 7)), "missile_impact": (6, range(1, 9)),

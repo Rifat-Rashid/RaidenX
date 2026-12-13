@@ -11,7 +11,7 @@ import zlib
 
 from PIL import Image, ImageEnhance
 
-from reference_stage1 import root_tags
+from swf_tags import root_tags
 
 
 ROOT = Path(__file__).resolve().parents[1]

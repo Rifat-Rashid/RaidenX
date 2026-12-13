@@ -12,7 +12,7 @@ from PIL import Image
 from prepare_assets import PROJECT, checked_call, export_effect, rectangle, tagged, visual_definitions
 from prepare_start_screen import TITLE_UI_DEPTHS, export_static_layer
 from prepare_startup_intro import title_credit_for_ffdec
-from reference_stage1 import root_tags
+from swf_tags import root_tags
 
 sys.path.insert(0, str(PROJECT / "reverse_engineering/staging/menu"))
 from extract import export_foreground, root_placements

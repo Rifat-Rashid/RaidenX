@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 from prepare_assets import (checked_call, placement, rectangle, registered, render_source_movie,
                             tagged, visual_definitions)
 from prepare_startup_intro import title_credit_for_ffdec
-from reference_stage1 import root_tags
+from swf_tags import root_tags
 
 
 ROOT = Path(__file__).resolve().parents[1]

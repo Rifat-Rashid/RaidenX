@@ -7,13 +7,13 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import shutil
-import struct
 import subprocess
 import tempfile
 from threading import Thread
-import zlib
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
+
+from swf_tags import root_tags
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,32 +139,6 @@ def instrument_swf(source, target, ffdec_jar, directory, seek_stage2=False, seek
     before, after = changes[0]
     if before[:2] != (369, 12) or after[:2] != (369, 12) or b"RAIDENX_PROBE" not in after[2]:
         raise RuntimeError("The changed tag is not the Stage 1 root frame action")
-
-
-def root_tags(path):
-    swf = path.read_bytes()
-    if swf.startswith(b"CWS"):
-        body = zlib.decompress(swf[8:])
-    elif swf.startswith(b"FWS"):
-        body = swf[8:]
-    else:
-        raise ValueError(f"Expected a zlib-compressed or uncompressed SWF: {path}")
-    rect_bits = 5 + (body[0] >> 3) * 4
-    offset = (rect_bits + 7) // 8 + 4
-    header = swf[3:4] + body[:offset]
-    frame = 1
-    tags = []
-    while offset < len(body):
-        tag, length = divmod(struct.unpack_from("<H", body, offset)[0], 64)
-        offset += 2
-        if length == 63:
-            length = struct.unpack_from("<I", body, offset)[0]
-            offset += 4
-        tags.append((frame, tag, body[offset:offset + length]))
-        offset += length
-        if tag == 1:  # ShowFrame
-            frame += 1
-    return header, tags
 
 
 def wait_for_state(page, expression, arg=None, timeout=12000):

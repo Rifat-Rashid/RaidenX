@@ -7,11 +7,12 @@ results in the pull request. Merge into `main` after the checks pass.
 
 Add a regression test for each bug fix and cover new behavior with tests.
 Run focused tests while editing, then check the shared game code and both
-launchers from the repository root in PowerShell.
+launchers from the repository root in PowerShell. The Python tests require
+Pillow. Playwright is only needed for browser captures.
 
 ```powershell
 .\gradlew.bat :core:test :desktop:classes :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
-python tools/test_audio_effects.py
+python -m unittest discover -s tools -p "test_*.py"
 ```
 
 To measure the shared simulation, run the Hard campaign benchmark on JDK 21

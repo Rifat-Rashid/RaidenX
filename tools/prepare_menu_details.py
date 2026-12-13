@@ -14,9 +14,9 @@ from threading import Thread
 from PIL import Image, ImageOps
 from playwright.sync_api import sync_playwright
 
-from prepare_assets import PROJECT, checked_call, pack_bits, rectangle, render_source_movie, tagged, tags, visual_definitions, visual_frame
+from prepare_assets import PROJECT, checked_call, rectangle, render_source_movie, tagged, tags, visual_definitions, visual_frame
 from prepare_hud_counter_font import QuietHandler, named_placement, text_width_trace
-from reference_stage1 import root_tags
+from swf_tags import root_tags
 
 sys.path.insert(0, str(PROJECT / "reverse_engineering" / "staging" / "menu"))
 from extract import OPTION_STATES, export_ui, registered, root_placements

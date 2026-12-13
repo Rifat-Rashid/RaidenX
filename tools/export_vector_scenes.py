@@ -5,13 +5,13 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 import prepare_cinematics as cinema
-from prepare_assets import (PROJECT, render_source_movie, render_timeline_movie, tagged, tags,
+from prepare_assets import (render_source_movie, render_timeline_movie, tagged, tags,
                             visual_definitions, visual_frame)
 from prepare_start_screen import TITLE_UI_DEPTHS, write_title_movie
 from prepare_startup_intro import original_art_without_frozen_stars, title_credit_for_ffdec
 from prepare_game_over import BACKGROUND, RETRY, active_button, ranking_placements
 from prepare_title_effects import EffectFrames, TRACKS, asteroid_poses
-from reference_stage1 import root_tags
+from swf_tags import root_tags
 
 
 def panel_definitions(definitions):

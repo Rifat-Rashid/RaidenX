@@ -16,9 +16,10 @@ import struct
 import subprocess
 from tempfile import TemporaryDirectory
 import wave
-import zlib
 
 from PIL import Image, ImageChops, ImageFilter, ImageOps
+
+from swf_tags import movie_tags, tagged, tags
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -171,30 +172,6 @@ STAGES = (
 )
 
 
-def tags(data, start=0):
-    offset = start
-    while offset < len(data):
-        word, = struct.unpack_from("<H", data, offset)
-        offset += 2
-        kind, length = word >> 6, word & 63
-        if length == 63:
-            length, = struct.unpack_from("<I", data, offset)
-            offset += 4
-        end = offset + length
-        if end > len(data):
-            raise ValueError(f"Incomplete SWF tag {kind} at byte {offset}")
-        yield kind, data[offset:end]
-        offset = end
-
-
-def tagged(kind, body=b""):
-    size = len(body)
-    header = struct.pack("<H", (kind << 6) | min(size, 63))
-    if size >= 63:
-        header += struct.pack("<I", size)
-    return header + body
-
-
 def pack_bits(fields):
     bits = "".join(format(value & ((1 << size) - 1), f"0{size}b") for value, size in fields)
     bits += "0" * (-len(bits) % 8)
@@ -230,9 +207,8 @@ def visual_frame(definition, frame, symbol, selected_depths=None):
 
 
 def visual_definitions(swf):
-    data = zlib.decompress(swf[8:])
-    tag_offset = (5 + (data[0] >> 3) * 4 + 7) // 8 + 4
-    return [(kind, body) for kind, body in tags(data, tag_offset) if kind in DEFINITION_TAGS]
+    _, records = movie_tags(swf)
+    return [(kind, body) for kind, body in records if kind in DEFINITION_TAGS]
 
 
 def render_source_movie(definitions, frames, output, width=CANVAS, height=CANVAS, origin=(PIVOT, PIVOT)):
