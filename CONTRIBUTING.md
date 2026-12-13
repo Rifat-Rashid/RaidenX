@@ -91,6 +91,10 @@ To test an optimized build, build the debug app, the instrumentation APK
 and the release bundle together. Generate the universal test APK using
 the Bundletool commands in PORTING_STATUS.md. The verifier prepares a
 separate debug-signed runner with the Java compatibility classes JUnit needs.
+R8 optimizes libGDX without seeing calls from that runner. If a new release
+check uses another libGDX class or member, keep just that entry point in
+`app/libgdx.pro` if needed. Run `--extended` to check the battle profiler's
+access to the Android listener as well as the eight-stage campaign.
 
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest :app:bundleRelease -PlocalReleaseTests

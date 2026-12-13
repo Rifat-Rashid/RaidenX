@@ -74,9 +74,10 @@ android {
 
     buildTypes {
         release {
+            proguardFiles("libgdx.pro")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**", "com.badlogic.gdx.**")
             }
         }
     }

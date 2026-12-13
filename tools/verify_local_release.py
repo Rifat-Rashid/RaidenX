@@ -297,6 +297,8 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
                 run_campaign(adb, [], touch=True, seed=seed)
             elif extended:
                 run_case(adb, f"{PACKAGE}.LauncherIconTest#launcherShowsTheRedXAndFighter", {}, {})
+                # Exercise the libGDX listener accessed by name after R8 runs.
+                run_case(adb, f"{PACKAGE}.AndroidBattleProfile#measuresTheLiveGoldenDesertBossFight", {}, {})
                 run_case(adb, f"{PACKAGE}.PortraitGameplayTest#rendersAllEightStagesWithTickByTickPilotInput",
                          {}, {}, timeout=420)
                 for case in EXTENDED_CASES:

@@ -65,6 +65,16 @@ The universal APK on `lightweight-core-flash-audio` is **7.51 MB**, down **743,9
 | Loop sparks while START is held | 7,527,011 bytes |
 | Bold gameplay counters and red fighter cover | 7,395,307 bytes |
 | Minimum Android 7.0 (API 24) | 7,276,324 bytes |
+| START jet and laser timing | 7,276,484 bytes |
+| R8 optimization for libGDX | 6,522,650 bytes |
+
+Expanding R8 to libGDX saved 753,834 bytes (10.36%) in the universal APK.
+The unsigned bundle went from 6,800,181 to 6,231,782 bytes. Bundletool 1.18.3
+estimated a download of 5,496,704 bytes, down from 6,243,767 bytes, for an
+ARM64 device running API 37 at 420 dpi with the en-US locale. Both builds
+used the same game assets and native libraries. The number of classes across
+all DEX files fell from 1,857 to 752. The optimized release passed the
+eight-stage campaign and all 394 artwork comparisons on an API 37 emulator.
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **START** stays plain until you hold it on Android or hover over it on desktop. Each hold starts the purple sparks from frame one. Sliding off the button clears the sparks. Releasing on START launches the intro. JPEXS identifies sprite 1084 on the Over and Down states of button 1085. The [exporter](tools/prepare_lightweight_buttons.py) holds the parent at frame 110 and lets its eight copies of sprite 1083 continue their 75-frame loops.
@@ -76,7 +86,7 @@ The universal APK on `lightweight-core-flash-audio` is **7.51 MB**, down **743,9
 * **P5** shares the combat drawings across all eight stages. The 233 textures use 554,254 packaged bytes. Android prepares the next blue and purple bomb pages in the background. Thin blue rays use the original coverage masks, and a handful of small sprites and exhaust effects retain their sampled pixels. The Pixel 8 debug run passed all 233 texture comparisons and loaded every page of both bombs.
 * **P6** rebuilds all 50 scrolling strips from the original stage artwork and reuses the SWF fills. The bank also covers the forest launch extension, doors, two factory layers and four galaxy frames. It occupies 571,014 packaged bytes. The renderer applies the half-brightness tint after drawing each strip and preserves transparency during stage transitions. Tests check the first and last row separately to catch visible seams.
 
-The 108 original portrait textures occupied 8,098,272 bytes in the P2 APK. Their replacement occupies 658,049 bytes in the new APK. It combines 2,025 shared paths with solid colors, gradients, original bitmap fills and small images for device-font text that JPEXS omits from vector exports. Original desktop textures remain available for comparison. The game does not load the SWF or parse SVG files on Android.
+The 108 original portrait textures occupied 8,098,272 bytes in the P2 APK. Their first replacement occupied 658,049 bytes and combined 2,025 shared paths with solid colors, gradients, original bitmap fills and small images for device-font text that JPEXS omits from vector exports. The START jet now animates its engines and muzzle flashes separately, so the current bank omits five baked frames and holds 103 textures in 657,129 bytes. Original desktop textures remain available for comparison. The game does not load the SWF or parse SVG files on Android.
 
 The new textures use the same dimensions as the originals. The download shrinks while GPU texture memory remains similar. The intro can temporarily hold one extra menu page in memory. Fine edges and gradient shading can differ slightly between JPEXS and Android. Loading time, memory pressure and visual fidelity still need a physical phone check.
 
@@ -186,9 +196,9 @@ After adding the sampler lookup safeguard, the final release test APK passed all
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 10,885,290 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 6,799,612 bytes before signing |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 7,276,324 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 10,885,406 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 6,231,782 bytes before signing |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 6,522,650 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
