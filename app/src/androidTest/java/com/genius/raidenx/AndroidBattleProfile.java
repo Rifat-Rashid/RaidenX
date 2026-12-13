@@ -53,10 +53,7 @@ public final class AndroidBattleProfile {
         }
     }
 
-    private static void begin(AndroidLauncher activity, CountDownLatch done) throws ReflectiveOperationException {
-        RaidenXGame app = activity.game;
-        app.activate(RaidenXGame.Action.NEW_GAME);
-        GameSimulation game = app.session();
+    static void prepareBattle(GameSimulation game) throws ReflectiveOperationException {
         game.startFromCheckpoint(GameSimulation.Difficulty.HARD, 4, 0, 3, 15, 1, 0, 0,
                 new WeaponInventory.Snapshot(WeaponInventory.Primary.VULCAN, 8, WeaponInventory.Secondary.HOMING, 4));
         var wave = GameSimulation.class.getDeclaredMethod("enterTimelineFrame", int.class);
@@ -69,6 +66,13 @@ public final class AndroidBattleProfile {
         var health = GameSimulation.Enemy.class.getDeclaredField("hp");
         health.setAccessible(true);
         for (GameSimulation.Enemy enemy : game.enemies()) health.setDouble(enemy, 50_000);
+    }
+
+    private static void begin(AndroidLauncher activity, CountDownLatch done) throws ReflectiveOperationException {
+        RaidenXGame app = activity.game;
+        app.activate(RaidenXGame.Action.NEW_GAME);
+        GameSimulation game = app.session();
+        prepareBattle(game);
         var renderer = RaidenXGame.class.getDeclaredField("renderer");
         renderer.setAccessible(true);
         var spriteBatch = GameRenderer.class.getDeclaredField("batch");

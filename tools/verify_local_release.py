@@ -42,6 +42,7 @@ CASES = (
     "highScoresPersistFromGameOverAndBrowseWithoutChangingDifficulty",
 )
 ARTWORK_CASES = (
+    "spriteBatchKeepsEveryBattlePixelAndReducesDraws",
     "loadsEveryBlueAndPurpleBombPageDuringPlayback",
     "drawsTheEndingAndContinuesIntoTheNextMission",
     "bootsInPortraitAndAcceptsMovementFireBombAndCancellationTogether",

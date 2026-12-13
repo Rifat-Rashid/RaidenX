@@ -87,6 +87,39 @@ public final class PortraitGameplayTest {
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
 
     @Test
+    public void spriteBatchKeepsEveryBattlePixelAndReducesDraws() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().stage.width > 0);
+            var renderer = RaidenXGame.class.getDeclaredField("renderer");
+            renderer.setAccessible(true);
+            GameRenderer scene = (GameRenderer) renderer.get(activity.game);
+            var spriteBatch = GameRenderer.class.getDeclaredField("batch");
+            spriteBatch.setAccessible(true);
+            SpriteBatch batch = (SpriteBatch) spriteBatch.get(scene);
+            GameSimulation game = new GameSimulation(1);
+            ViewportLayout layout = activity.game.viewport();
+            game.setPortraitFlightBounds(layout.flightTop(), layout.flightBottom());
+            AndroidBattleProfile.prepareBattle(game);
+            for (int ticks : new int[] {32, 180, 260}) {
+                for (int i = 0; i < ticks; i++) {
+                    game.tick(new GameSimulation.Input(false, false, false, false, true, false));
+                }
+                onRenderThread(activity, () -> {
+                    SpriteBatchComparison.battle(scene, game, batch);
+                    return null;
+                });
+            }
+            onRenderThread(activity, () -> {
+                SpriteBatchComparison.overlapAndLimits();
+                return null;
+            });
+        } finally {
+            finish(activity);
+        }
+    }
+
+    @Test
     public void transparentControlsFadeOnlyNearTheJet() throws Exception {
         AndroidLauncher activity = launch();
         try {

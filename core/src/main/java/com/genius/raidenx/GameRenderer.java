@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.RaidenSpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.Affine2;
@@ -36,7 +36,7 @@ final class GameRenderer implements Disposable {
     private static final float PORTRAIT_PLANE_SCALE = 1.4f;
     private final SponsorStarfield sponsorStars;
     private final OrthographicCamera camera = new OrthographicCamera();
-    private final SpriteBatch batch = new SpriteBatch();
+    private final RaidenSpriteBatch batch;
     private final FlightControls controls;
     private final BitmapFont font = new BitmapFont();
     private final float capHeight = font.getCapHeight();
@@ -76,6 +76,7 @@ final class GameRenderer implements Disposable {
         this.layout = layout;
         this.assets = assets;
         this.touch = touch;
+        batch = new RaidenSpriteBatch(touch);
         controls = touch ? new FlightControls(batch, layout) : null;
         this.sponsorStars = sponsorStars;
         Pixmap pixel = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -153,7 +154,7 @@ final class GameRenderer implements Disposable {
                     }
                     return;
                 }
-                drawRun(simulation, stageFilter);
+                drawRun(simulation, stageFilter, touch);
                 if (touch && screen == RaidenXGame.Screen.RUN) {
                     drawControls(input, simulation, simulation.phase() != GameSimulation.Phase.TAKEOFF
                             && simulation.phase() != GameSimulation.Phase.LAUNCHING);
@@ -171,7 +172,7 @@ final class GameRenderer implements Disposable {
     private void drawGameOver(GameSimulation game, GameInput input, int tick, Texture.TextureFilter stageFilter) {
         GameOverArtwork art = assets.gameOver();
         if (tick < art.rankingTick) {
-            drawRun(game, stageFilter);
+            drawRun(game, stageFilter, touch);
             if (tick >= art.announcementTick) {
                 Rectangle area = layout.stage;
                 batch.begin();
@@ -556,7 +557,7 @@ final class GameRenderer implements Disposable {
         image(portrait, area.x, top, area.width, artHeight);
     }
 
-    private void drawRun(GameSimulation game, Texture.TextureFilter filter) {
+    void drawRun(GameSimulation game, Texture.TextureFilter filter, boolean batchSprites) {
         Rectangle area = layout.stage;
         float scale = layout.scale;
         float scroll = (float) game.scrollY();
@@ -582,7 +583,8 @@ final class GameRenderer implements Disposable {
         boolean portraitLaunch = touch && game.phase() == GameSimulation.Phase.LAUNCHING;
         if (touch) HdpiUtils.glScissor(clipX, 0, Math.round(area.width), Math.round(height));
         else HdpiUtils.glScissor(clipX, clipY, Math.round(area.width), Math.round(area.height));
-        batch.begin();
+        if (batchSprites) batch.beginSprites();
+        else batch.begin();
         if (portraitLaunch) {
             float y = PortraitLaunch.carrierY(assets.launcherY, game.stageTick());
             float halfHeight = assets.launcher.getHeight() / 4f;
