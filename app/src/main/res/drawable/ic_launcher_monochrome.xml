@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed launchers tint the silhouette of the cover's red X. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M30,74.3 L55.1,50.7 L48.3,39.1 L43.5,38.4 L54.6,37.3 L57.7,43.3 L66.3,33.6 L78,33.6 L62.1,51 L70.1,65.3 L60.8,65.4 L56.7,57 L48.5,66.4 Z" />
+</vector>

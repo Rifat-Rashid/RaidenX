@@ -30,7 +30,7 @@ The Android 6 emulator ran an Easy touch campaign through all eight stages, the 
 
 The [Stage 1 takeoff](reverse_engineering/android/full-launch/stage1.mp4) fills the portrait screen. [Launch checks and screenshots](reverse_engineering/android/full-launch/README.md) · [Mobile controls, interruptions and save recovery](reverse_engineering/android/mobile-p1/README.md)
 
-The [Pixel 8 launcher](reverse_engineering/android/blue-launcher/launcher.png) shows a new illustration based on [SWF shape 1109](reverse_engineering/staging/launcher/1109.png). Run `python tools/prepare_android_icons.py` to package the saved artwork. The blue fighter above START uses a 1.4? portrait scale and the starfield uses one continuous texture. [Icon build hashes](reverse_engineering/android/blue-launcher/package.txt)
+The Android launcher uses the supplied red fighter cover. Android applies the device's icon mask, and themed icons use the silhouette of the red X. The five legacy icon densities and the adaptive cover are packaged as WebP. The fighter above START remains blue at 1.4× portrait scale.
 
 The [earlier portrait fly-by](reverse_engineering/android/sharp-menu/flyby.mp4) extends the forest, water, airfield and sky across the menu and its submenus. [Frame comparison](reverse_engineering/android/sharp-menu/comparison.txt) ? [Menu build packages](reverse_engineering/android/sharp-menu/package.txt)
 
@@ -61,6 +61,7 @@ The universal APK on `lightweight-core-flash-audio` is **7.51 MB**, down **743,9
 | Nellymoser and Flash ADPCM | 7,543,479 bytes |
 | Reuse the Stage 8 MP3 clip | 7,510,627 bytes |
 | Loop sparks while START is held | 7,527,011 bytes |
+| Bold gameplay counters and red fighter cover | 7,395,307 bytes |
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **START** stays plain until you hold it on Android or hover over it on desktop. Each hold starts the purple sparks from frame one. Sliding off the button clears the sparks. Releasing on START launches the intro. JPEXS identifies sprite 1084 on the Over and Down states of button 1085. The [exporter](tools/prepare_lightweight_buttons.py) holds the parent at frame 110 and lets its eight copies of sprite 1083 continue their 75-frame loops.
@@ -182,9 +183,9 @@ After adding the sampler lookup safeguard, the final release test APK passed all
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 11,347,791 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,144,358 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 7,527,011 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 11,668,255 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,016,209 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 7,395,307 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
@@ -269,7 +270,7 @@ python tools/prepare_stage7_asteroid.py --ffdec $ffdec --bounds-java core/src/ma
 # The export machine needs Arial Bold installed. The app only loads the glyph sheet.
 python tools/prepare_hud_counter_font.py --ruffle-dir $ruffleDir --chrome $chrome
 python tools/prepare_title_portrait.py
-python tools/prepare_android_icons.py
+.\tools\prepare_android_icons.ps1 -Source reverse_engineering/staging/launcher/raidenx-cover.png -FFmpeg $ffmpeg
 ```
 
 To refresh the lightweight artwork after changing the source exports, use the checked-in reference sheets and the supplied SWF. The generators were verified with JPEXS 26.6.0. The Android artwork tool compares lossless WebP and indexed PNG. The vector generator checks the cinematic page layout and builds the shared portrait file.
