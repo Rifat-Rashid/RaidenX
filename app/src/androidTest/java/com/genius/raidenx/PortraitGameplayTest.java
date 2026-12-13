@@ -1454,7 +1454,7 @@ public final class PortraitGameplayTest {
             assertNotNull(names);
             List<String> cues = new java.util.ArrayList<>();
             for (String name : names) if (name.endsWith(".wav")) cues.add(name);
-            assertEquals(34, cues.size());
+            assertEquals(1, cues.size());
             FlashMusic audio = new FlashMusic(activity);
             for (var effect : audio.effects) cues.add(effect.name);
             assertEquals(55, cues.size());

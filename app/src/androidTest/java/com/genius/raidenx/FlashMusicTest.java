@@ -30,13 +30,17 @@ public final class FlashMusicTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         FlashMusic audio = new FlashMusic(context);
         boolean export = "true".equals(InstrumentationRegistry.getArguments().getString("exportPcm"));
-        assertEquals(21, audio.effects.size);
+        assertEquals(54, audio.effects.size);
         for (JsonValue effect : audio.effects) {
             audio.openEffect(effect.name, wave -> {
                 assertEquals(effect.name, 0L, wave.getFilePointer());
-                assertEquals(effect.name, 44L + 2L * effect.getInt("samples"), wave.length());
-                wave.seek(24);
+                int channels = effect.getInt("channels", 1);
+                assertEquals(effect.name, 44L + 2L * channels * effect.getInt("samples"), wave.length());
+                wave.seek(22);
+                assertEquals(effect.name, channels, Short.reverseBytes(wave.readShort()));
                 assertEquals(effect.name, effect.getInt("rate"), Integer.reverseBytes(wave.readInt()));
+                assertEquals(effect.name, effect.getInt("rate") * 2 * channels, Integer.reverseBytes(wave.readInt()));
+                assertEquals(effect.name, 2 * channels, Short.reverseBytes(wave.readShort()));
                 if (export) {
                     // Export the entire file as received by SoundPool, including its WAV header.
                     wave.seek(0);

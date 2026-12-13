@@ -122,6 +122,7 @@
   },
   "effects": {
     "satellite-flash.wav": {
+      "codec": "mp3",
       "symbol": 21,
       "rate": 11025,
       "seek": 1669,
@@ -130,6 +131,7 @@
       "length": 3120
     },
     "satellite-destruction.wav": {
+      "codec": "mp3",
       "symbol": 108,
       "rate": 11025,
       "seek": 1633,
@@ -138,6 +140,7 @@
       "length": 3432
     },
     "stage2-boss-defeat.wav": {
+      "codec": "mp3",
       "symbol": 130,
       "rate": 11025,
       "seek": 1633,
@@ -146,6 +149,7 @@
       "length": 6448
     },
     "stage3-boss-defeat.wav": {
+      "codec": "mp3",
       "symbol": 137,
       "rate": 11025,
       "seek": 1633,
@@ -154,6 +158,7 @@
       "length": 8112
     },
     "boss1-charge.wav": {
+      "codec": "mp3",
       "symbol": 139,
       "rate": 11025,
       "seek": 1633,
@@ -162,6 +167,7 @@
       "length": 2912
     },
     "stage3-boss-opening-volley.wav": {
+      "codec": "mp3",
       "symbol": 141,
       "rate": 11025,
       "seek": 1633,
@@ -170,6 +176,7 @@
       "length": 2496
     },
     "stage1-tank-defeat.wav": {
+      "codec": "mp3",
       "symbol": 147,
       "rate": 11025,
       "seek": 1669,
@@ -178,6 +185,7 @@
       "length": 2600
     },
     "weapon-pickup-bomb.wav": {
+      "codec": "mp3",
       "symbol": 276,
       "rate": 22050,
       "seek": 1671,
@@ -186,6 +194,7 @@
       "length": 3640
     },
     "stage-clear-reveal.wav": {
+      "codec": "mp3",
       "symbol": 334,
       "rate": 11025,
       "seek": 1661,
@@ -194,6 +203,7 @@
       "length": 17576
     },
     "stage-clear-save-complete.wav": {
+      "codec": "mp3",
       "symbol": 539,
       "rate": 11025,
       "seek": 1661,
@@ -202,6 +212,7 @@
       "length": 1040
     },
     "stage2-boss-burst.wav": {
+      "codec": "mp3",
       "symbol": 597,
       "rate": 11025,
       "seek": 1633,
@@ -210,6 +221,7 @@
       "length": 2808
     },
     "stage5-boss-takeoff.wav": {
+      "codec": "mp3",
       "symbol": 789,
       "rate": 11025,
       "seek": 1633,
@@ -218,6 +230,7 @@
       "length": 5304
     },
     "stage5-boss-air-launch.wav": {
+      "codec": "mp3",
       "symbol": 796,
       "rate": 11025,
       "seek": 1633,
@@ -226,6 +239,7 @@
       "length": 2704
     },
     "stage6-boss-engage.wav": {
+      "codec": "mp3",
       "symbol": 886,
       "rate": 11025,
       "seek": 1633,
@@ -234,6 +248,7 @@
       "length": 2808
     },
     "stage2-boss-enemy-shot.wav": {
+      "codec": "mp3",
       "symbol": 1058,
       "rate": 11025,
       "seek": 1633,
@@ -242,6 +257,7 @@
       "length": 1040
     },
     "menu-load-error.wav": {
+      "codec": "mp3",
       "symbol": 1256,
       "rate": 11025,
       "seek": 1661,
@@ -250,6 +266,7 @@
       "length": 832
     },
     "menu-launch.wav": {
+      "codec": "mp3",
       "symbol": 1292,
       "rate": 22050,
       "seek": 1633,
@@ -258,6 +275,7 @@
       "length": 7696
     },
     "bomb-blast.wav": {
+      "codec": "mp3",
       "symbol": 1350,
       "rate": 11025,
       "seek": 1669,
@@ -266,6 +284,7 @@
       "length": 4472
     },
     "bomb-blue-blast.wav": {
+      "codec": "mp3",
       "symbol": 1357,
       "rate": 11025,
       "seek": 1661,
@@ -274,6 +293,7 @@
       "length": 4264
     },
     "plasma-hit.wav": {
+      "codec": "mp3",
       "symbol": 1461,
       "rate": 11025,
       "seek": 1633,
@@ -282,12 +302,279 @@
       "length": 624
     },
     "ship-death.wav": {
+      "codec": "mp3",
       "symbol": 1516,
       "rate": 11025,
       "seek": 1633,
       "samples": 24090,
       "offset": 83928,
       "length": 5980
+    },
+    "projectile.wav": {
+      "codec": "nellymoser",
+      "symbol": 42,
+      "rate": 11025,
+      "samples": 732,
+      "offset": 89908,
+      "length": 192
+    },
+    "homing-impact.wav": {
+      "codec": "adpcm",
+      "symbol": 46,
+      "rate": 11025,
+      "samples": 3159,
+      "offset": 90100,
+      "length": 793
+    },
+    "title-missile-hit.wav": {
+      "codec": "adpcm",
+      "symbol": 46,
+      "rate": 11025,
+      "samples": 3161,
+      "offset": 90100,
+      "length": 793
+    },
+    "stage2-boss-swarm-transition.wav": {
+      "codec": "nellymoser",
+      "symbol": 140,
+      "rate": 11025,
+      "samples": 12127,
+      "offset": 90893,
+      "length": 3072
+    },
+    "fighter-hit.wav": {
+      "codec": "nellymoser",
+      "symbol": 167,
+      "rate": 11025,
+      "samples": 8607,
+      "offset": 93965,
+      "length": 2176
+    },
+    "weapon-pickup-maxed.wav": {
+      "codec": "nellymoser",
+      "symbol": 270,
+      "rate": 22050,
+      "samples": 28416,
+      "offset": 96141,
+      "length": 7104
+    },
+    "weapon-pickup-secondary.wav": {
+      "codec": "nellymoser",
+      "symbol": 297,
+      "rate": 22050,
+      "samples": 6332,
+      "offset": 103245,
+      "length": 1600
+    },
+    "weapon-pickup-full-power.wav": {
+      "codec": "nellymoser",
+      "symbol": 303,
+      "rate": 22050,
+      "samples": 15585,
+      "offset": 104845,
+      "length": 3904
+    },
+    "stage-clear-row.wav": {
+      "codec": "nellymoser",
+      "symbol": 347,
+      "rate": 22050,
+      "samples": 5904,
+      "offset": 108749,
+      "length": 1536
+    },
+    "menu-move.wav": {
+      "codec": "nellymoser",
+      "symbol": 376,
+      "rate": 22050,
+      "samples": 1504,
+      "offset": 110285,
+      "length": 384
+    },
+    "menu-confirm.wav": {
+      "codec": "nellymoser",
+      "symbol": 377,
+      "rate": 22050,
+      "samples": 8510,
+      "offset": 110669,
+      "length": 2176
+    },
+    "menu-back.wav": {
+      "codec": "nellymoser",
+      "symbol": 378,
+      "rate": 22050,
+      "samples": 11082,
+      "offset": 112845,
+      "length": 2816
+    },
+    "stage5-boss-warning.wav": {
+      "codec": "nellymoser",
+      "symbol": 788,
+      "rate": 11025,
+      "samples": 1412,
+      "offset": 115661,
+      "length": 384
+    },
+    "weapon-pickup-extra-credit.wav": {
+      "codec": "nellymoser",
+      "symbol": 872,
+      "rate": 22050,
+      "samples": 21052,
+      "offset": 116045,
+      "length": 5312
+    },
+    "item.wav": {
+      "codec": "nellymoser",
+      "symbol": 1048,
+      "rate": 11025,
+      "samples": 13040,
+      "offset": 121357,
+      "length": 3264
+    },
+    "weapon-pickup-laser.wav": {
+      "codec": "nellymoser",
+      "symbol": 1050,
+      "rate": 22050,
+      "samples": 16063,
+      "offset": 124621,
+      "length": 4032
+    },
+    "weapon-pickup-plasma.wav": {
+      "codec": "nellymoser",
+      "symbol": 1052,
+      "rate": 22050,
+      "samples": 35000,
+      "offset": 128653,
+      "length": 8768
+    },
+    "pause.wav": {
+      "codec": "nellymoser",
+      "symbol": 1054,
+      "rate": 22050,
+      "samples": 5904,
+      "offset": 137421,
+      "length": 1536
+    },
+    "stage-clear-count.wav": {
+      "codec": "nellymoser",
+      "symbol": 1060,
+      "rate": 22050,
+      "samples": 22065,
+      "offset": 138957,
+      "length": 384,
+      "plays": 15
+    },
+    "stage-clear-transfer.wav": {
+      "codec": "nellymoser",
+      "symbol": 1062,
+      "rate": 22050,
+      "samples": 1500,
+      "offset": 139341,
+      "length": 384
+    },
+    "menu-type.wav": {
+      "codec": "nellymoser",
+      "symbol": 1065,
+      "rate": 22050,
+      "samples": 947,
+      "offset": 139725,
+      "length": 256
+    },
+    "confirm.wav": {
+      "codec": "nellymoser",
+      "symbol": 1067,
+      "rate": 22050,
+      "samples": 2648,
+      "offset": 139981,
+      "length": 704
+    },
+    "startup-burst.wav": {
+      "codec": "adpcm",
+      "symbol": 1086,
+      "rate": 22050,
+      "samples": 22149,
+      "offset": 140685,
+      "length": 27712,
+      "channels": 2
+    },
+    "bomb.wav": {
+      "codec": "nellymoser",
+      "symbol": 1349,
+      "rate": 22050,
+      "samples": 25234,
+      "offset": 168397,
+      "length": 6336
+    },
+    "bomb-blue-launch.wav": {
+      "codec": "nellymoser",
+      "symbol": 1356,
+      "rate": 22050,
+      "samples": 43649,
+      "offset": 174733,
+      "length": 10944
+    },
+    "bomb-purple-crackle.wav": {
+      "codec": "nellymoser",
+      "symbol": 1360,
+      "rate": 22050,
+      "samples": 4926,
+      "offset": 185677,
+      "length": 1280
+    },
+    "nuclear-impact.wav": {
+      "codec": "nellymoser",
+      "symbol": 1400,
+      "rate": 11025,
+      "samples": 8763,
+      "offset": 186957,
+      "length": 2240
+    },
+    "weapon-pickup-fairy.wav": {
+      "codec": "nellymoser",
+      "symbol": 1451,
+      "rate": 22050,
+      "samples": 16633,
+      "offset": 189197,
+      "length": 4160
+    },
+    "plasma-discharge.wav": {
+      "codec": "nellymoser",
+      "symbol": 1463,
+      "rate": 11025,
+      "samples": 732,
+      "offset": 193357,
+      "length": 192
+    },
+    "laser-fire.wav": {
+      "codec": "nellymoser",
+      "symbol": 1474,
+      "rate": 11025,
+      "samples": 3765,
+      "offset": 193549,
+      "length": 960
+    },
+    "vulcan.wav": {
+      "codec": "nellymoser",
+      "symbol": 1484,
+      "rate": 22050,
+      "samples": 985,
+      "offset": 194509,
+      "length": 256
+    },
+    "game-over-cue.wav": {
+      "codec": "nellymoser",
+      "symbol": 1622,
+      "rate": 22050,
+      "samples": 15154,
+      "offset": 194765,
+      "length": 3840
+    },
+    "ending-bonus.wav": {
+      "codec": "nellymoser",
+      "symbol": 1747,
+      "rate": 22050,
+      "samples": 20223,
+      "offset": 198605,
+      "length": 5056
     }
   }
 }

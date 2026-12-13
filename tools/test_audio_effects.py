@@ -1,6 +1,7 @@
 """Check packaged effect timing without FFDec, a device or the source movie."""
 
 from io import BytesIO
+from collections import Counter
 import json
 from pathlib import Path
 import struct
@@ -35,33 +36,57 @@ WINDOWS = {
 
 
 class AudioEffectsTest(unittest.TestCase):
-    def test_android_mp3_windows_cover_original_cues(self):
+    def test_android_effect_windows_cover_original_cues(self):
         folder = ASSETS.parents[1] / "app/src/main/assets"
         bank = json.loads((folder / "audio-bank.json").read_bytes())
         aliases = bank["aliases"]
         effects = bank["effects"]
-        self.assertEqual(21, len(effects))
-        self.assertEqual(33, sum(aliases.get(p.name, p.name) in effects
+        self.assertEqual(Counter(mp3=21, nellymoser=30, adpcm=3),
+                         Counter(spec["codec"] for spec in effects.values()))
+        self.assertEqual(68, sum(aliases.get(p.name, p.name) in effects
                                  for p in (ASSETS / "audio").glob("*.wav")))
         self.assertEqual("satellite-destruction.wav", aliases["stage4-damage-flash.wav"])
         self.assertEqual("satellite-destruction.wav", aliases["stage5-boss-final-transition.wav"])
-        self.assertNotIn("plasma-discharge.wav", effects)
+        self.assertEqual("nellymoser", effects["plasma-discharge.wav"]["codec"])
         self.assertEqual(732, effects["plasma-hit.wav"]["samples"])
         self.assertEqual(1661, effects["stage-clear-reveal.wav"]["seek"])
         offset = 0
+        regions = {}
         for name, spec in sorted(effects.items(), key=lambda item: item[1]["offset"]):
-            self.assertEqual(offset, spec["offset"])
-            self.assertGreater(spec["length"], 0)
-            offset += spec["length"]
+            region = spec["offset"], spec["length"]
+            if spec["symbol"] not in regions:
+                self.assertEqual(offset, spec["offset"])
+                self.assertGreater(spec["length"], 0)
+                regions[spec["symbol"]] = region
+                offset += spec["length"]
+            self.assertEqual(regions[spec["symbol"]], region)
             with wave.open(str(ASSETS / "audio" / name)) as clip:
-                self.assertEqual((1, 2, spec["rate"], spec["samples"]), clip.getparams()[:4])
+                self.assertEqual((spec.get("channels", 1), 2, spec["rate"], spec["samples"]), clip.getparams()[:4])
+        self.assertEqual(53, len(regions))
         self.assertEqual(offset, (folder / "effects.bin").stat().st_size)
 
+    def test_flash_block_and_repeated_playback_windows(self):
+        bank = ASSETS.parents[1] / "app/src/main/assets"
+        effects = json.loads((bank / "audio-bank.json").read_bytes())["effects"]
+        raw = (bank / "effects.bin").read_bytes()
+        for spec in effects.values():
+            if spec["codec"] == "nellymoser":
+                frames = spec["samples"] // spec.get("plays", 1)
+                self.assertEqual(64 * ((frames + 255) // 256), spec["length"])
+        for name, symbol, bits, channels, frames in (
+                ("startup-burst", 1086, 5, 2, 22149), ("homing-impact", 46, 2, 1, 3159),
+                ("title-missile-hit", 46, 2, 1, 3161)):
+            spec = effects[name + ".wav"]
+            self.assertEqual((symbol, bits, channels, frames), (spec["symbol"],
+                             (raw[spec["offset"]] >> 6) + 2, spec.get("channels", 1), spec["samples"]))
+        count = effects["stage-clear-count.wav"]
+        self.assertEqual((15, 1471 * 15), (count["plays"], count["samples"]))
+
     def test_waveform_check_rejects_delay_gain_and_rate_changes(self):
-        def wave_bytes(samples, rate=11025):
+        def wave_bytes(samples, rate=11025, channels=1):
             out = BytesIO()
             with wave.open(out, "wb") as clip:
-                clip.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+                clip.setparams((channels, 2, rate, 0, "NONE", "not compressed"))
                 clip.writeframes(struct.pack(f"<{len(samples)}h", *samples))
             return out.getvalue()
 
@@ -69,7 +94,8 @@ class AudioEffectsTest(unittest.TestCase):
         result = compare_effect(original, wave_bytes([0, 1199, -1501, 0]))
         self.assertEqual(1, result["peak_error"])
         self.assertEqual(2, result["changed"])
-        for changed in (wave_bytes([0, 0, 1200, -1500]), wave_bytes([0, 600, -750, 0]),
+        for changed in (wave_bytes([0, 1200, -1500, 0], channels=2),
+                        wave_bytes([0, 0, 1200, -1500]), wave_bytes([0, 600, -750, 0]),
                         wave_bytes([0, 1200, -1500, 0], 22050), wave_bytes([0, 1200, -1500])):
             with self.assertRaises(ValueError):
                 compare_effect(original, changed)

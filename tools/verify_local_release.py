@@ -158,23 +158,32 @@ def install(adb, apk, *, test=False):
 
 
 def compare_effect(reference, rendered):
-    """Compare the exact mono PCM passed to SoundPool with the previously shipped WAV."""
+    """Compare all interleaved PCM values passed to SoundPool with the reference WAV."""
     def samples(data):
         with wave.open(BytesIO(data)) as wav:
-            if wav.getnchannels() != 1 or wav.getsampwidth() != 2:
-                raise ValueError("Expected a mono 16-bit effect")
+            if wav.getnchannels() not in (1, 2) or wav.getsampwidth() != 2:
+                raise ValueError("Expected a mono or stereo 16-bit effect")
             count = wav.getnframes()
-            return wav.getframerate(), struct.unpack(f"<{count}h", wav.readframes(count))
+            channels = wav.getnchannels()
+            return wav.getframerate(), channels, struct.unpack(f"<{count*channels}h", wav.readframes(count))
 
-    rate, original = samples(reference)
-    actual_rate, actual = samples(rendered)
-    if rate != actual_rate or len(original) != len(actual):
-        raise ValueError("Changed effect sample rate or duration")
+    rate, channels, original = samples(reference)
+    actual_rate, actual_channels, actual = samples(rendered)
+    if rate != actual_rate or channels != actual_channels or len(original) != len(actual):
+        raise ValueError("Changed effect sample rate, channel count or duration")
     errors = [abs(a - b) for a, b in zip(original, actual)]
     peak = max(errors)
     if peak > 1:
         raise ValueError(f"Effect differs by {peak} PCM units, expected at most one rounding step")
-    return dict(rate=rate, samples=len(actual), peak_error=peak, changed=sum(errors),
+    def onset(values):
+        return next((i // channels for i, v in enumerate(values) if abs(v) > 500), len(values) // channels)
+
+    power = sum(v*v for v in original)
+    actual_power = sum(v*v for v in actual)
+    return dict(rate=rate, channels=channels, samples=len(actual)//channels,
+                onset_change=onset(actual)-onset(original),
+                level_change_db=10*math.log10(actual_power/power) if power and actual_power else None,
+                peak_error=peak, changed=sum(d != 0 for d in errors),
                 rms_error=math.sqrt(sum(d * d for d in errors) / len(errors)))
 
 
@@ -196,6 +205,7 @@ def verify_effects(adb, evidence):
         if name in decoded:
             try:
                 results[path.name] = compare_effect(path.read_bytes(), decoded[name])
+                results[path.name].update(source=name, codec=bank["effects"][name]["codec"])
             except ValueError as error:
                 raise ValueError(f"{path.name}: {error}") from error
     if evidence:

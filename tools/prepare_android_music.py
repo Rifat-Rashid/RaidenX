@@ -1,4 +1,4 @@
-"""Pack original SWF MP3s and match Flash sample windows to desktop music and effects."""
+"""Pack original SWF sound data after matching playback windows to desktop music and effects."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -18,7 +18,6 @@ def wav_samples(path):
 
 def pack_effects(source, seen, ffmpeg):
     # Use only original MP3s whose complete Flash playback window matches a WAV.
-    # The others include Nellymoser and Flash ADPCM effects, which stay as WAVs.
     effects = {}
     payload = bytearray()
     for mp3, header in source.items():
@@ -36,12 +35,62 @@ def pack_effects(source, seen, ffmpeg):
             continue
         if len(window) != 2*count or name in effects:
             raise ValueError(f"Ambiguous or truncated MP3 for {name}")
-        effects[name] = dict(symbol=symbol, rate=rate, seek=seek, samples=count,
+        effects[name] = dict(codec="mp3", symbol=symbol, rate=rate, seek=seek, samples=count,
                              offset=len(payload), length=len(mp3))
         payload.extend(mp3)
     if len(effects) != 21:
         raise ValueError(f"Expected 21 matching Flash effect clips, found {len(effects)}")
     return effects, payload
+
+
+def pack_flash_effects(movie, seen, ffmpeg, effects, payload):
+    # A single FLV audio tag exposes the SWF sound flags and raw coded bytes to
+    # the reference decoder. Only the bytes after the DefineSound header ship.
+    added = 0
+    for kind, body in visual_definitions(movie):
+        if kind != 14 or body[2] >> 4 not in (1, 6):
+            continue
+        symbol, flags, count = struct.unpack_from("<HBI", body)
+        if flags not in (0x16, 0x1b, 0x66, 0x6a):
+            raise ValueError(f"Unexpected Flash sound flags for {symbol}")
+        codec = "adpcm" if flags >> 4 == 1 else "nellymoser"
+        channels = 1 + (flags & 1)
+        rate = 11025 if flags & 12 == 4 else 22050
+        sound = body[7:]
+        size = len(sound) + 1
+        tag = (b"FLV\x01\x04" + (9).to_bytes(4, "big") + bytes(4) +
+               b"\x08" + size.to_bytes(3, "big") + bytes(7) + bytes([flags]) + sound +
+               (size + 11).to_bytes(4, "big"))
+        pcm = subprocess.check_output([ffmpeg, "-v", "error", "-f", "flv", "-i", "pipe:0",
+                                       "-f", "s16le", "-"], input=tag)
+        # The score counter plays a 1471-frame clip fifteen times. The old
+        # title export of sound 46 also plays the two codes in the final padding.
+        plays = 15 if symbol == 1060 else 1
+        windows = (count, count + 2) if symbol == 46 else (count,)
+        start = len(payload)
+        for frames in windows:
+            size = frames * 2 * channels
+            if len(pcm) < size:
+                raise ValueError(f"Truncated Flash sound {symbol}")
+            name = seen.get((".wav", ((channels, 2, rate), pcm[:size] * plays)))
+            if not name:
+                if symbol in (181, 239, 246):  # Unused by this port.
+                    continue
+                raise ValueError(f"Cannot match {codec} sound {symbol}, {frames} frames")
+            if name in effects:
+                raise ValueError(f"Ambiguous sound {symbol} for {name}")
+            if len(payload) == start:
+                payload.extend(sound)
+            spec = dict(codec=codec, symbol=symbol, rate=rate, samples=frames * plays,
+                        offset=start, length=len(sound))
+            if plays != 1:
+                spec["plays"] = plays
+            if channels != 1:
+                spec["channels"] = channels
+            effects[name] = spec
+            added += 1
+    if added != 33:
+        raise ValueError(f"Expected 33 Nellymoser and ADPCM windows, found {added}")
 
 
 def save_or_check(path, data, check):
@@ -143,10 +192,11 @@ def main():
         raise ValueError("Menu intro duration changed during resampling")
     stream("menu-cycle", menu_rate, converted + menu, "1055 + 1057")
     effects, payload = pack_effects(source, seen, args.ffmpeg)
+    pack_flash_effects(movie, seen, args.ffmpeg, effects, payload)
     bank = PROJECT / "app/src/main/assets/effects.bin"
     if args.check:
         if bank.read_bytes() != payload:
-            raise ValueError("Stale MP3 effects bank")
+            raise ValueError("Stale SWF effects bank")
     else:
         bank.write_bytes(payload)
     print(f"{len(effects)} original effects in {len(payload):,} bytes")

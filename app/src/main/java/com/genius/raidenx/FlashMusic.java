@@ -17,7 +17,7 @@ import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
 import java.util.Arrays;
 
-/** Original SWF MP3 bytes plus the sample windows that Flash kept outside the MP3 stream. */
+/** Decode the original SWF audio and apply each cue's playback window before Android plays it. */
 final class FlashMusic {
     static { System.loadLibrary("raiden_music"); }
 
@@ -129,18 +129,38 @@ final class FlashMusic {
         JsonValue spec = effects.require(name);
         int offset = spec.getInt("offset"), length = spec.getInt("length");
         if (offset < 0 || length <= 0 || offset > effectData.length - length)
-            throw new IOException("Invalid MP3 range for " + name);
+            throw new IOException("Invalid audio range for " + name);
         int rate = spec.getInt("rate");
-        short[] samples = decodeWindow(Arrays.copyOfRange(effectData, offset, offset + length),
-                rate, spec.getInt("seek"), spec.getInt("samples"));
-        if (samples == null) throw new IOException("Invalid SWF MP3 window for " + name);
-        return withWave(rate, samples, reader);
-    }
-
-    // The Android player and SoundPool duplicate the descriptor. Remove the directory
-    // entry immediately so interrupted loads never leave behind a decoded file.
-    private <T> T withWave(int rate, short[] samples, WaveReader<T> reader) throws IOException {
-        try (RandomAccessFile file = createWave(rate, samples)) {
+        int channels = spec.getInt("channels", 1);
+        int frames = spec.getInt("samples");
+        int plays = spec.getInt("plays", 1);
+        if (frames < 1 || frames > 1_000_000 || plays < 1 || frames % plays != 0)
+            throw new IOException("Invalid sample window for " + name);
+        short[] samples;
+        switch (spec.getString("codec")) {
+            case "mp3":
+                samples = decodeWindow(Arrays.copyOfRange(effectData, offset, offset + length),
+                        rate, spec.getInt("seek"), frames / plays);
+                break;
+            case "nellymoser":
+                samples = Nellymoser.decode(effectData, offset, length, frames / plays);
+                break;
+            case "adpcm":
+                samples = FlashAdpcm.decode(effectData, offset, length, frames / plays, channels);
+                break;
+            default:
+                throw new IOException("Unknown SWF audio codec for " + name);
+        }
+        if (samples == null || samples.length != frames / plays * channels)
+            throw new IOException("Invalid SWF playback window for " + name);
+        if (plays > 1) {
+            int cycle = samples.length;
+            samples = Arrays.copyOf(samples, cycle * plays);
+            for (int pos = cycle; pos < samples.length; pos += cycle) {
+                System.arraycopy(samples, 0, samples, pos, cycle);
+            }
+        }
+        try (RandomAccessFile file = createWave(rate, samples, channels)) {
             return reader.read(file);
         }
     }
@@ -150,12 +170,18 @@ final class FlashMusic {
     }
 
     private RandomAccessFile createWave(int rate, short[] samples) throws IOException {
+        return createWave(rate, samples, 1);
+    }
+
+    // Android duplicates the descriptor. Unlink immediately so an interrupted
+    // load cannot leave a decoded file in the app cache.
+    private RandomAccessFile createWave(int rate, short[] samples, int channels) throws IOException {
         File temp = File.createTempFile("rx-audio-", ".wav", cache);
         RandomAccessFile file = null;
         try {
             file = new RandomAccessFile(temp, "rw");
             if (!temp.delete()) throw new IOException("Could not unlink temporary audio");
-            writeWave(file.getChannel(), rate, samples);
+            writeWave(file.getChannel(), rate, samples, channels);
             file.seek(0);
             return file;
         } catch (IOException | RuntimeException | Error failure) {
@@ -166,12 +192,12 @@ final class FlashMusic {
         }
     }
 
-    private static void writeWave(FileChannel output, int rate, short[] samples) throws IOException {
+    private static void writeWave(FileChannel output, int rate, short[] samples, int channels) throws IOException {
         int bytes = samples.length * 2;
         ByteBuffer block = ByteBuffer.allocate(Math.min(65536, 44 + bytes)).order(ByteOrder.LITTLE_ENDIAN);
         block.putInt(0x46464952).putInt(36 + bytes).putInt(0x45564157); // RIFF, WAVE
-        block.putInt(0x20746d66).putInt(16).putShort((short) 1).putShort((short) 1); // fmt, PCM, mono
-        block.putInt(rate).putInt(rate * 2).putShort((short) 2).putShort((short) 16);
+        block.putInt(0x20746d66).putInt(16).putShort((short) 1).putShort((short) channels);
+        block.putInt(rate).putInt(rate * 2 * channels).putShort((short) (2 * channels)).putShort((short) 16);
         block.putInt(0x61746164).putInt(bytes); // data
         for (int offset = 0; offset < samples.length;) {
             int n = Math.min(samples.length - offset, block.remaining() / 2);

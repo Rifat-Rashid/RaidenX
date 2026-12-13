@@ -194,16 +194,26 @@ def verify_audio(archive, prefix, is_apk):
     payload = archive.read(prefix + "effects.bin")
     if bank != json.loads((android / "audio-bank.json").read_bytes()) or payload != (android / "effects.bin").read_bytes():
         raise ValueError("Packaged Flash audio differs from the generated bank")
+    if archive.read(prefix + "nellymoser-license.txt") != (android / "nellymoser-license.txt").read_bytes():
+        raise ValueError("Missing Nellymoser attribution")
     offset = 0
+    ranges = {}
     for name, spec in sorted(effects.items(), key=lambda item: item[1]["offset"]):
-        if spec["offset"] != offset or spec["length"] <= 0 or spec["seek"] < 0:
-            raise ValueError(f"Invalid MP3 window for {name}")
-        offset += spec["length"]
+        symbol = spec["symbol"]
+        region = (spec["offset"], spec["length"], spec["codec"])
+        if symbol not in ranges:
+            if spec["offset"] != offset or spec["length"] <= 0:
+                raise ValueError(f"Invalid effect range for {name}")
+            ranges[symbol] = region
+            offset += spec["length"]
+        if (ranges[symbol] != region or spec["codec"] not in ("adpcm", "nellymoser", "mp3")
+                or (spec["codec"] == "mp3" and spec["seek"] < 0)):
+            raise ValueError(f"Invalid SWF sound window for {name}")
         with wave.open(str(source / name)) as clip:
-            if clip.getparams()[:4] != (1, 2, spec["rate"], spec["samples"]):
+            if clip.getparams()[:4] != (spec.get("channels", 1), 2, spec["rate"], spec["samples"]):
                 raise ValueError(f"Incorrect effect timing for {name}")
-    if offset != len(payload) or len(effects) != 21:
-        raise ValueError("Incomplete MP3 effect bank")
+    if offset != len(payload) or len(ranges) != 53 or len(effects) != 54:
+        raise ValueError("Incomplete SWF effect bank")
     originals = {p.name: p for p in source.iterdir() if p.suffix in (".mp3", ".wav")}
     names = {s[len(prefix + "audio/"):] for s in archive.namelist() if s.startswith(prefix + "audio/")}
     if any(s.startswith(prefix) and s.endswith(".flac") for s in archive.namelist()):
@@ -228,7 +238,7 @@ def verify_audio(archive, prefix, is_apk):
             raise ValueError(f"Audio data differs for {name}")
         if is_apk and name.endswith(".wav") and item.compress_type != ZIP_STORED:
             raise ValueError(f"SoundPool requires an uncompressed asset for {name}")
-    print(f"  All {len(originals)} audio names resolve to {len(canonical)} payloads including {len(effects)} MP3 effects")
+    print(f"  All {len(originals)} audio names verified, {len(effects)} effect windows in {len(ranges)} SWF sounds")
 
 
 def verify_package(package):
