@@ -1,4 +1,4 @@
-"""Check Android artwork, API 23 desugaring, audio packaging, ABIs and 16 KiB alignment."""
+"""Check Android artwork, desugared classes, audio packaging, ABIs and 16 KiB alignment."""
 
 import argparse
 import json
@@ -118,18 +118,7 @@ def verify_gameplay(archive, prefix):
 
 
 def verify_desugaring(archive):
-    """Check the Java 8 APIs used by startup, gameplay and saves across all DEX files."""
-    # Compare method owners as well as names. The desugared j$.util methods
-    # have the same names as their API 24 java.util counterparts.
-    unsupported = {
-        b"Ljava/util/Comparator;": {b"comparingInt", b"reversed", b"thenComparingInt"},
-        b"Ljava/util/Collection;": {b"removeIf"},
-        b"Ljava/util/List;": {b"removeIf", b"sort"},
-        b"Ljava/util/Set;": {b"removeIf"},
-        b"Ljava/util/Map;": {b"computeIfAbsent"},
-        b"Ljava/lang/Math;": {b"floorMod"},
-        b"Ljava/lang/Double;": {b"isFinite"},
-    }
+    """API 24 provides java.util.function. Any remaining j$ backports must ship in the app."""
     referenced = set()
     defined = set()
     dex_files = [name for name in archive.namelist() if name.endswith(".dex")]
@@ -140,7 +129,7 @@ def verify_desugaring(archive):
         if not data.startswith(b"dex\n"):
             raise ValueError(f"Unexpected DEX header in {name}")
         strings, type_count, types = struct.unpack_from("<III", data, 60)
-        method_count, methods, class_count, classes = struct.unpack_from("<IIII", data, 88)
+        class_count, classes = struct.unpack_from("<II", data, 96)
 
         def string_at(index):
             offset = struct.unpack_from("<I", data, strings + index * 4)[0]
@@ -150,18 +139,13 @@ def verify_desugaring(archive):
             return data[offset + 1:data.index(0, offset + 1)]
 
         owners = [string_at(struct.unpack_from("<I", data, types + i * 4)[0]) for i in range(type_count)]
-        referenced.update(owner for owner in owners if owner.startswith((b"Lj$/", b"Ljava/util/function/")))
+        referenced.update(owner for owner in owners if owner.startswith(b"Lj$/"))
         defined.update(owners[struct.unpack_from("<I", data, classes + i * 32)[0]] for i in range(class_count))
-        for i in range(method_count):
-            owner_index, _, method_index = struct.unpack_from("<HHI", data, methods + i * 8)
-            owner = owners[owner_index]
-            if owner in unsupported and string_at(method_index) in unsupported[owner]:
-                raise ValueError(f"{name} references API 24 method {owner.decode()}->{string_at(method_index).decode()}")
     # D8 may put the dispatch stubs and functional interfaces in a separate DEX.
     missing = referenced - defined
     if missing:
         raise ValueError(f"Missing desugared classes: {sorted(missing)}")
-    print(f"  API 23 Java 8 regression checks passed across {len(dex_files)} DEX files")
+    print(f"  Verified desugared class references across {len(dex_files)} DEX files")
 
 
 def verify_elf(data, name):

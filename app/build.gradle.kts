@@ -63,7 +63,7 @@ android {
 
     defaultConfig {
         applicationId = "com.genius.raidenx"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
         // Local upgrade checks build the second APK with -PlocalTestVersionCode=2.
         versionCode = providers.gradleProperty("localTestVersionCode").map { it.toInt() }.getOrElse(1)
@@ -81,7 +81,6 @@ android {
         }
     }
     compileOptions {
-        // GameSimulation initializes Java 8 comparators even on Android 6.0.
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

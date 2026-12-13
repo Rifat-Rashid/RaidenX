@@ -4,6 +4,8 @@
 
 ## Playable build
 
+The Android app requires Android 7.0 (API 24) or newer and targets API 37.
+
 Stage 1 uses both walker timelines from the supplied SWF. JPEXS exports 501 frames from sprite 142 and 629 from sprite 319. The four legs follow the outer display list, each foot cancels its parent's rotation, and only the turret turns to aim. The renderer applies the source stage transform before the existing portrait scale. The tests check the original leg matrices, the turret's signed return angle and four Pixel 8 poses, including two with a foot above the Flash stage. The wreck fade starts at tick 178, based on the original sound callback observed at ticks 177–178 in Ruffle.
 
 Android touch controls now let the jet fly to both portrait edges. Enemies, incoming shots, player fire and pickups use the extended height for drawing and collision. The desktop version retains the original playfield. Three checks passed on the Pixel 8 emulator with the bundle-derived APK, covering touch steering and jet visibility at both edges, the Stage 1 launch, and backgrounding during play.
@@ -26,7 +28,7 @@ Gameplay uses 15-unit Arial Bold digits and 14-unit labels for the SWF's bold `_
 
 Android preloads 55 distinct samples for 69 independent effect names. The APK contains 53 original Flash effect clips and no WAV files. The 17 music names resolve to 16 original MP3 payloads. [The audio index](app/src/main/assets/audio-bank.json) records sample rates, offsets, lengths and repeats. The preload worker decodes [MP3](app/src/main/cpp/music.c), [Nellymoser](app/src/main/java/com/genius/raidenx/Nellymoser.java) and [Flash ADPCM](app/src/main/java/com/genius/raidenx/FlashAdpcm.java) for SoundPool. [FlashMusic](app/src/main/java/com/genius/raidenx/FlashMusic.java) joins the intro and menu into one stream. Temporary WAVs are unlinked immediately and their storage is reclaimed when the player releases them. The previous [audio audit](reverse_engineering/android/audio-release-fix/README.md) documents the original transition gap.
 
-The Android 6 emulator ran an Easy touch campaign through all eight stages, the ending and Mission 2. Normal and Hard completed the same route in the portable simulation. The Android 6 upgrade test loaded a checkpoint saved under version code 1 in a locally signed version code 2 build. Physical ARM performance, headphone routing and a Play-delivered upgrade still need verification. Production signing remains separate.
+Before the minimum SDK moved to API 24, the Android 6 emulator ran an Easy touch campaign through all eight stages, the ending and Mission 2. Normal and Hard completed the same route in the portable simulation. The earlier Android 6 upgrade test loaded a checkpoint saved under version code 1 in a locally signed version code 2 build. Physical ARM performance, headphone routing and a Play-delivered upgrade still need verification. Production signing remains separate.
 
 The [Stage 1 takeoff](reverse_engineering/android/full-launch/stage1.mp4) fills the portrait screen. [Launch checks and screenshots](reverse_engineering/android/full-launch/README.md) · [Mobile controls, interruptions and save recovery](reverse_engineering/android/mobile-p1/README.md)
 
@@ -62,6 +64,7 @@ The universal APK on `lightweight-core-flash-audio` is **7.51 MB**, down **743,9
 | Reuse the Stage 8 MP3 clip | 7,510,627 bytes |
 | Loop sparks while START is held | 7,527,011 bytes |
 | Bold gameplay counters and red fighter cover | 7,395,307 bytes |
+| Minimum Android 7.0 (API 24) | 7,276,324 bytes |
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **START** stays plain until you hold it on Android or hover over it on desktop. Each hold starts the purple sparks from frame one. Sliding off the button clears the sparks. Releasing on START launches the intro. JPEXS identifies sprite 1084 on the Over and Down states of button 1085. The [exporter](tools/prepare_lightweight_buttons.py) holds the parent at frame 110 and lets its eight copies of sprite 1083 continue their 75-frame loops.
@@ -183,9 +186,9 @@ After adding the sampler lookup safeguard, the final release test APK passed all
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 11,211,757 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,015,778 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 7,395,307 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 10,885,290 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 6,799,612 bytes before signing |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 7,276,324 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell
