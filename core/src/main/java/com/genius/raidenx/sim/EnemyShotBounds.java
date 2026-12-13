@@ -33,11 +33,6 @@ final class EnemyShotBounds {
 
     static boolean spins(int symbol) { return symbol == 230 || symbol == 589; }
 
-    static Bounds rotated(int symbol, double direction, int motionTicks) {
-        double heading = Math.toRadians(direction);
-        return oriented(symbol, Math.cos(heading), Math.sin(heading), motionTicks);
-    }
-
     static Bounds oriented(int symbol, double c, double s, int motionTicks) {
         if (spins(symbol)) {
             // The inner 231 clip rotates under its scaled 232 placement in shot5 and shot7.

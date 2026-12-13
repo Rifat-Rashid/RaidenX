@@ -7,13 +7,9 @@ final class CombatHitboxes {
     static final double BOSS2_STAGE_Y_SCALE = 0.99531555;
     static final double BOSS3_STAGE_Y_SCALE = 0.99531555;
     static final double BOSS5A_STAGE_Y_SCALE = 0.99531555;
-    static final double BOSS5B_STAGE_Y_SCALE = 0.99531555;
-    static final double BOSS5C_STAGE_Y_SCALE = 0.99531555;
     static final double BOSS6_STAGE_Y_SCALE = 0.99531555;
     static final double BOSS7_STAGE_Y_SCALE = 0.99531555;
     static final double BOSS8_STAGE_Y_SCALE = 0.99531555;
-    static final double BOSS8B_STAGE_Y_SCALE = 0.99531555;
-    static final double BOSS8C_STAGE_Y_SCALE = 0.99531555;
     private static final Bounds[] BOMBER = {
         new Bounds(-20.1844968, -11.8990232, 19.7844968, 12.0990232),
         new Bounds(-20.1844968, -12.0990232, 19.7844968, 11.8990232),
@@ -696,10 +692,6 @@ final class CombatHitboxes {
 
     private static double scaledY(double y, double pivot, double scale) {
         return Math.rint(Math.round((y + pivot) * 20) * scale) / 20 - pivot;
-    }
-
-    static Bounds enemy(int symbolId) {
-        return enemy(symbolId, 1);
     }
 
     static Bounds enemy(int symbolId, int positionFrame) {

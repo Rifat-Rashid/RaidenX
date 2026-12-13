@@ -52,9 +52,5 @@ final class MenuButtonArtwork implements Disposable {
                     screenHeight - area.y - (placement.y + placement.height) * scale,
                     placement.width * scale, placement.height * scale);
         }
-
-        void release() {
-            timeline.releasePage();
-        }
     }
 }
