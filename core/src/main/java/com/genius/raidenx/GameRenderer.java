@@ -277,7 +277,7 @@ final class GameRenderer implements Disposable {
         titleActor(art.plane[animation.planeFrame], area, scale, animation.planeX, animation.planeY, planeScale, 0, 1);
         if (showStart) {
             boolean startOver = buttonOver(input, RaidenXGame.Action.START, art.startHit, area, scale);
-            assets.menuButtons().start.drawStart(batch, area, scale, height, animation.startFrame(), startOver);
+            assets.menuButtons().start.draw(batch, area, scale, height, animation.startFrame(startOver));
         }
         image(art.foreground, area.x, area.y, area.width, area.height);
         drawPortal(input, area, scale);

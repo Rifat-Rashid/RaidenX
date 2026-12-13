@@ -60,10 +60,10 @@ The universal APK on `lightweight-core-flash-audio` is **7.51 MB**, down **743,9
 | Original MP3 effects | 8,254,569 bytes |
 | Nellymoser and Flash ADPCM | 7,543,479 bytes |
 | Reuse the Stage 8 MP3 clip | 7,510,627 bytes |
-| Always animate START | 7,527,011 bytes |
+| Loop sparks while START is held | 7,527,011 bytes |
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
-* **START** shows the purple sparks even when the button is idle. JPEXS identifies them as sprite 1084 on the Over and Down states of button 1085. The [exporter](tools/prepare_lightweight_buttons.py) holds the parent at frame 110 and lets its eight copies of sprite 1083 continue their 75-frame loops. The title clock drives the animation at 60 ticks per second. Pressing START still highlights the label, and releasing it starts the intro.
+* **START** stays plain until you hold it on Android or hover over it on desktop. Each hold starts the purple sparks from frame one. Sliding off the button clears the sparks. Releasing on START launches the intro. JPEXS identifies sprite 1084 on the Over and Down states of button 1085. The [exporter](tools/prepare_lightweight_buttons.py) holds the parent at frame 110 and lets its eight copies of sprite 1083 continue their 75-frame loops.
 * **Menu** and confirmation draw the original author credit at the bottom left, inside the Android gesture insets. The website button and its hit target have been removed from these screens.
 * **P1** shares one page for explosions, shell parts and debris in Stages 2, 3, 4, 5 and 8. The Stage 2 and 3 bosses reuse smoke particles. The red bomb reuses four glow layers. Android omits 206 individual projectile images that are already in the projectile atlas. Nineteen textures use lossless WebP. The Pixel test compares their decoded RGBA bytes with hashes of the source images.
 * **P2** replaces the packaged FLAC copies with original music plus sample timing data, and shares identical WAV files across effects. Music and effects now occupy 3,485,186 bytes in the APK. The four builds of the minimp3 decoder add 136,512 bytes. Android builds use NDK 28.2.13676358 and CMake 3.22.1.
@@ -182,8 +182,8 @@ After adding the sampler lookup safeguard, the final release test APK passed all
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 11,337,310 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,144,499 bytes (unsigned) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 11,347,791 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,144,358 bytes (unsigned) |
 | Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 7,527,011 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 

@@ -70,22 +70,12 @@ final class MenuLayerArtwork implements Disposable {
 
     void draw(SpriteBatch batch, Rectangle area, float scale, float screenHeight, int sourceFrame) {
         if (sourceFrame < 0) return;
-        drawLayers(batch, area, scale, screenHeight, frame(sourceFrame), null);
-    }
-
-    void drawStart(SpriteBatch batch, Rectangle area, float scale, float screenHeight, int sourceFrame, boolean over) {
-        // Only the label responds to hover/press. The sparks follow the title clock.
-        drawLayers(batch, area, scale, screenHeight, frame(sourceFrame), over ? null : frames[0][0]);
-    }
-
-    private void drawLayers(SpriteBatch batch, Rectangle area, float scale, float screenHeight,
-                            float[][] layers, float[] label) {
+        float[][] layers = frame(sourceFrame);
         if (layers.length == 0) return;
         if (text == null) text = load("text", 0, textCount, Texture.TextureFilter.Nearest);
         batch.setColor(Color.WHITE);
         ShaderProgram previous = null;
-        for (int i = 0; i < layers.length; i++) {
-            float[] layer = i == 0 && label != null ? label : layers[i];
+        for (float[] layer : layers) {
             int index = (int) layer[0];
             // The display lists place all text below the tinted effect sprites.
             if (index >= textCount) {

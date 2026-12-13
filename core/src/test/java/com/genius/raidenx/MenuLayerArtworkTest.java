@@ -43,25 +43,32 @@ public final class MenuLayerArtworkTest {
         return art;
     }
 
-    @Test public void startShowsSparksWithoutInputAndKeepsTheirIndividualLoops() throws Exception {
+    @Test public void startRestartsSparksOnEachHoldAndLoopsUntilRelease() throws Exception {
         MenuLayerArtwork art = read("start", 185);
         TitleAnimation title = new TitleAnimation();
         title.reset(150.05f, 245);
-        assertEquals(1, title.startFrame());
+        assertEquals(0, title.startFrame(false));
+        for (int i = 0; i < 150; i++) title.tick();
+        assertEquals(0, title.startFrame(false));
+        assertEquals(1, title.startFrame(true));
         assertEquals(1, art.frame(0).length);
         assertEquals(2, art.frame(1).length);
         assertEquals(3, art.frame(10).length);
         for (int tick = 1; tick <= 334; tick++) {
             title.tick();
-            float[][] layers = art.frame(title.startFrame());
+            assertEquals(1 + tick, title.startFrame(true));
+            float[][] layers = art.frame(title.startFrame(true));
             if (tick >= 109) {
                 assertSame(art.frame(110 + (tick - 109) % 75), layers);
                 assertTrue(layers.length > 1);
             }
         }
         assertNotEquals(art.frame(110)[1][1], art.frame(111)[1][1], .001f);
+        assertEquals(0, title.startFrame(false));
+        assertEquals(1, title.startFrame(true));
+        title.tick();
         title.reset(150.05f, 245);
-        assertEquals(1, title.startFrame());
+        assertEquals(1, title.startFrame(true));
         Affine2 pose = new Affine2();
         Rectangle viewport = new Rectangle(20, 30, 600, 700);
         MenuLayerArtwork.place(pose, art.frame(0)[0], viewport, 2, 760);

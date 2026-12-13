@@ -680,48 +680,74 @@ public final class PortraitGameplayTest {
     }
 
     @Test
-    public void startSparksKeepMovingWithoutTouchAfterTheIntro() throws Exception {
+    public void startSparksOnlyMoveWhileHeldAndReleaseStartsIntro() throws Exception {
         AndroidLauncher activity = launch();
         try {
-            waitFor(activity, () -> activity.game.viewport().menu.width > 0);
+            waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.TITLE
+                    && activity.game.viewport().menu.width > 0);
             var rendererField = RaidenXGame.class.getDeclaredField("renderer");
             rendererField.setAccessible(true);
             GameRenderer renderer = (GameRenderer) rendererField.get(activity.game);
+            Rectangle menu = onRenderThread(activity, () -> new Rectangle(activity.game.viewport().menu));
+            GameInput input = onRenderThread(activity, () -> (GameInput) Gdx.input.getInputProcessor());
+            TitleAnimation animation = new TitleAnimation();
+            animation.resetPortrait(27, 150.05f, 245);
+            float scale = menu.width / GameSimulation.WIDTH;
+            int w = Math.round(130 * scale), h = Math.round(62 * scale);
+            boolean[] previous = new boolean[w * h];
             onRenderThread(activity, () -> {
-                GameInput input = (GameInput) Gdx.input.getInputProcessor();
-                assertFalse(input.isPressing(RaidenXGame.Action.START));
-                TitleAnimation animation = new TitleAnimation();
-                animation.resetPortrait(27, 150.05f, 245);
-                Rectangle menu = activity.game.viewport().menu;
-                float scale = menu.width / GameSimulation.WIDTH;
-                int x = Math.round(menu.x + 85 * scale);
-                int y = Gdx.graphics.getBackBufferHeight() - Math.round(menu.y + 323 * scale);
-                int w = Math.round(130 * scale), h = Math.round(62 * scale);
-                boolean[] previous = new boolean[w * h];
-                for (int frame : new int[]{60, 120, 145, 190}) {
-                    while (animation.startFrame() < frame) animation.tick();
-                    renderTitleFrame(renderer, animation, input);
-                    Pixmap button = Pixmap.createFromFrameBuffer(x, y, w, h);
-                    try {
-                        int purple = 0, changed = 0;
-                        for (int i = 0; i < previous.length; i++) {
-                            int pixel = button.getPixel(i % w, i / w);
-                            int red = pixel >>> 24, green = pixel >>> 16 & 255, blue = pixel >>> 8 & 255;
-                            boolean spark = red > 120 && red > green + 45 && blue > green + 45;
-                            if (spark) purple++;
-                            if (spark != previous[i]) changed++;
-                            previous[i] = spark;
-                        }
-                        assertTrue("No purple sparks on idle frame " + frame, purple > 10);
-                        assertTrue("Frozen START sparks on frame " + frame, changed > 10);
-                    } finally {
-                        button.dispose();
-                    }
-                }
+                for (int i = 0; i < 150; i++) animation.tick();
+                renderTitleFrame(renderer, animation, input);
+                assertStartSparks(menu, w, h, previous, false);
                 return null;
             });
+            float[][] points = {{menu.x + menu.width * 0.5f, menu.y + menu.height * 0.84f}};
+            long down = SystemClock.uptimeMillis();
+            assertTrue(touch(down, MotionEvent.ACTION_DOWN, points, 1));
+            try {
+                waitFor(activity, () -> input.isPressing(RaidenXGame.Action.START));
+                onRenderThread(activity, () -> {
+                    renderTitleFrame(renderer, animation, input);
+                    for (int ticks : new int[]{60, 60, 25, 45}) {
+                        for (int i = 0; i < ticks; i++) animation.tick();
+                        renderTitleFrame(renderer, animation, input);
+                        assertStartSparks(menu, w, h, previous, true);
+                    }
+                    assertEquals(RaidenXGame.Screen.TITLE, activity.game.screen());
+                    return null;
+                });
+            } finally {
+                assertTrue(touch(down, MotionEvent.ACTION_UP, points, 1));
+            }
+            waitFor(activity, () -> activity.game.screen() == RaidenXGame.Screen.STARTUP);
         } finally {
             finish(activity);
+        }
+    }
+
+    private static void assertStartSparks(Rectangle menu, int w, int h, boolean[] previous, boolean held) {
+        float scale = menu.width / GameSimulation.WIDTH;
+        int x = Math.round(menu.x + 85 * scale);
+        int y = Gdx.graphics.getBackBufferHeight() - Math.round(menu.y + 323 * scale);
+        Pixmap button = Pixmap.createFromFrameBuffer(x, y, w, h);
+        try {
+            int purple = 0, changed = 0;
+            for (int i = 0; i < previous.length; i++) {
+                int pixel = button.getPixel(i % w, i / w);
+                int red = pixel >>> 24, green = pixel >>> 16 & 255, blue = pixel >>> 8 & 255;
+                boolean spark = red > 120 && red > green + 45 && blue > green + 45;
+                if (spark) purple++;
+                if (spark != previous[i]) changed++;
+                previous[i] = spark;
+            }
+            if (held) {
+                assertTrue("Missing START sparks", purple > 10);
+                assertTrue("Frozen START sparks", changed > 10);
+            } else {
+                assertEquals("Idle START should be plain", 0, purple);
+            }
+        } finally {
+            button.dispose();
         }
     }
 

@@ -52,6 +52,7 @@ final class TitleAnimation {
     private boolean returning;
     private int volleyTick;
     private int titleTick;
+    private int startOverTick = -1;
 
     TitleAnimation() { this(new Random()); }
 
@@ -70,6 +71,7 @@ final class TitleAnimation {
         firstTick = true;
         volleyTick = -1;
         titleTick = 0;
+        startOverTick = -1;
         impacts.clear();
         portrait.reset();
         asteroidRoster.clear();
@@ -94,8 +96,15 @@ final class TitleAnimation {
         beginPlaneMovement();
     }
 
-    // START frame zero is the plain label. Its sparks begin on frame one.
-    int startFrame() { return titleTick + 1; }
+    // Button 1085 places the spark sprite only in its Over and Down states.
+    int startFrame(boolean over) {
+        if (!over) {
+            startOverTick = -1;
+            return 0;
+        }
+        if (startOverTick < 0) startOverTick = titleTick;
+        return 1 + titleTick - startOverTick;
+    }
 
     void tick() {
         portrait.tick();
