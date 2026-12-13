@@ -127,6 +127,13 @@ def export(root, output, name, paintings, origin, effects, outer, inner, count):
     parent = timeline(root, outer)
     nested = timeline(root, inner)
     frames = [[poses[0]] if start else []]
+    if start:
+        # 1084 stops on its last frame, but the eight instances of 1083 keep
+        # playing. Include one full cycle with their final placements held.
+        if len(parent) != count or not nested:
+            raise ValueError("Unexpected START spark timeline")
+        loop_from = count  # Frame zero is the unpressed label.
+        count += len(nested) - 1
     for tick in range(count):
         children = parent[min(tick, len(parent) - 1)]
         row = [poses[1]] if start else []
@@ -149,6 +156,8 @@ def export(root, output, name, paintings, origin, effects, outer, inner, count):
                     row.append(entry)
         frames.append(row)
     result = {"text": text_rects, "effects": effect_rects, "frames": frames}
+    if start:
+        result["loop_from"] = loop_from
     (output / f"menu-{name}-layers.json").write_text(json.dumps(result, separators=(",", ":")) + "\n",
                                                     encoding="utf-8")
 

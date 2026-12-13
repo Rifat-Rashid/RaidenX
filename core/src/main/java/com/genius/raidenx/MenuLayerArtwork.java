@@ -19,6 +19,7 @@ final class MenuLayerArtwork implements Disposable {
     private final int textCount;
     private final TextureRegion[] regions;
     private final float[][][] frames;
+    private final int loopFrom;
     private final Affine2 transform = new Affine2();
     private Texture text;
     private Texture effects;
@@ -39,6 +40,7 @@ final class MenuLayerArtwork implements Disposable {
         for (JsonValue region : labels) rectangles[index++] = region.asIntArray();
         for (JsonValue region : sprites) rectangles[index++] = region.asIntArray();
         frames = new float[data.require("frames").size][][];
+        loopFrom = data.getInt("loop_from", -1);
         int frame = 0;
         for (JsonValue layers : data.require("frames")) {
             float[][] row = frames[frame++] = new float[layers.size][];
@@ -48,6 +50,9 @@ final class MenuLayerArtwork implements Disposable {
     }
 
     float[][] frame(int sourceFrame) {
+        if (loopFrom >= 0 && sourceFrame >= frames.length) {
+            sourceFrame = loopFrom + (sourceFrame - loopFrom) % (frames.length - loopFrom);
+        }
         return frames[Math.min(sourceFrame, frames.length - 1)];
     }
 
@@ -65,12 +70,22 @@ final class MenuLayerArtwork implements Disposable {
 
     void draw(SpriteBatch batch, Rectangle area, float scale, float screenHeight, int sourceFrame) {
         if (sourceFrame < 0) return;
-        float[][] layers = frame(sourceFrame);
+        drawLayers(batch, area, scale, screenHeight, frame(sourceFrame), null);
+    }
+
+    void drawStart(SpriteBatch batch, Rectangle area, float scale, float screenHeight, int sourceFrame, boolean over) {
+        // Only the label responds to hover/press. The sparks follow the title clock.
+        drawLayers(batch, area, scale, screenHeight, frame(sourceFrame), over ? null : frames[0][0]);
+    }
+
+    private void drawLayers(SpriteBatch batch, Rectangle area, float scale, float screenHeight,
+                            float[][] layers, float[] label) {
         if (layers.length == 0) return;
         if (text == null) text = load("text", 0, textCount, Texture.TextureFilter.Nearest);
         batch.setColor(Color.WHITE);
         ShaderProgram previous = null;
-        for (float[] layer : layers) {
+        for (int i = 0; i < layers.length; i++) {
+            float[] layer = i == 0 && label != null ? label : layers[i];
             int index = (int) layer[0];
             // The display lists place all text below the tinted effect sprites.
             if (index >= textCount) {

@@ -679,6 +679,52 @@ public final class PortraitGameplayTest {
         }
     }
 
+    @Test
+    public void startSparksKeepMovingWithoutTouchAfterTheIntro() throws Exception {
+        AndroidLauncher activity = launch();
+        try {
+            waitFor(activity, () -> activity.game.viewport().menu.width > 0);
+            var rendererField = RaidenXGame.class.getDeclaredField("renderer");
+            rendererField.setAccessible(true);
+            GameRenderer renderer = (GameRenderer) rendererField.get(activity.game);
+            onRenderThread(activity, () -> {
+                GameInput input = (GameInput) Gdx.input.getInputProcessor();
+                assertFalse(input.isPressing(RaidenXGame.Action.START));
+                TitleAnimation animation = new TitleAnimation();
+                animation.resetPortrait(27, 150.05f, 245);
+                Rectangle menu = activity.game.viewport().menu;
+                float scale = menu.width / GameSimulation.WIDTH;
+                int x = Math.round(menu.x + 85 * scale);
+                int y = Gdx.graphics.getBackBufferHeight() - Math.round(menu.y + 323 * scale);
+                int w = Math.round(130 * scale), h = Math.round(62 * scale);
+                boolean[] previous = new boolean[w * h];
+                for (int frame : new int[]{60, 120, 145, 190}) {
+                    while (animation.startFrame() < frame) animation.tick();
+                    renderTitleFrame(renderer, animation, input);
+                    Pixmap button = Pixmap.createFromFrameBuffer(x, y, w, h);
+                    try {
+                        int purple = 0, changed = 0;
+                        for (int i = 0; i < previous.length; i++) {
+                            int pixel = button.getPixel(i % w, i / w);
+                            int red = pixel >>> 24, green = pixel >>> 16 & 255, blue = pixel >>> 8 & 255;
+                            boolean spark = red > 120 && red > green + 45 && blue > green + 45;
+                            if (spark) purple++;
+                            if (spark != previous[i]) changed++;
+                            previous[i] = spark;
+                        }
+                        assertTrue("No purple sparks on idle frame " + frame, purple > 10);
+                        assertTrue("Frozen START sparks on frame " + frame, changed > 10);
+                    } finally {
+                        button.dispose();
+                    }
+                }
+                return null;
+            });
+        } finally {
+            finish(activity);
+        }
+    }
+
     private static void renderTitleFrame(GameRenderer renderer, TitleAnimation animation, GameInput input) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         renderer.draw(RaidenXGame.Screen.TITLE, null, input, 0, null, 0, new OriginalMenuNavigation(),

@@ -63,7 +63,6 @@ final class GameRenderer implements Disposable {
     private float width;
     private float height;
     private float menuGlintTime;
-    private float startButtonOverTime = -1;
     private SaveMenuNavigation.Page saveGlintPage;
     private boolean endingGlintVisible;
     private boolean pauseOpeningGlint;
@@ -116,7 +115,6 @@ final class GameRenderer implements Disposable {
         saveGlintPage = savePage;
         endingGlintVisible = endingMenu;
         pauseOpeningGlint = screen == RaidenXGame.Screen.PAUSED && pauseOpening;
-        if (screen != RaidenXGame.Screen.TITLE) startButtonOverTime = -1;
         boolean smoothStage = screen == RaidenXGame.Screen.STAGE_CLEAR
                 ? simulation.stageNumber() != 5 || simulation.stageResultsReady()
                 : screen == RaidenXGame.Screen.PAUSED || originalMenu.quality() != OriginalMenuNavigation.Quality.LOW;
@@ -279,8 +277,7 @@ final class GameRenderer implements Disposable {
         titleActor(art.plane[animation.planeFrame], area, scale, animation.planeX, animation.planeY, planeScale, 0, 1);
         if (showStart) {
             boolean startOver = buttonOver(input, RaidenXGame.Action.START, art.startHit, area, scale);
-            startButtonOverTime = startOver ? Math.max(0, startButtonOverTime + Gdx.graphics.getDeltaTime()) : -1;
-            assets.menuButtons().start.draw(batch, area, scale, height, startOver ? 1 + (int) (startButtonOverTime * 60) : 0);
+            assets.menuButtons().start.drawStart(batch, area, scale, height, animation.startFrame(), startOver);
         }
         image(art.foreground, area.x, area.y, area.width, area.height);
         drawPortal(input, area, scale);

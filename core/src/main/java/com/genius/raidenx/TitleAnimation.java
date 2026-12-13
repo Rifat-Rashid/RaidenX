@@ -94,6 +94,9 @@ final class TitleAnimation {
         beginPlaneMovement();
     }
 
+    // START frame zero is the plain label. Its sparks begin on frame one.
+    int startFrame() { return titleTick + 1; }
+
     void tick() {
         portrait.tick();
         titleTick++;
