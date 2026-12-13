@@ -10,7 +10,7 @@ Run focused tests while editing, then check the shared game code and both
 launchers from the repository root in PowerShell.
 
 ```powershell
-.\gradlew.bat :core:test :desktop:classes :app:testDebugUnitTest :app:assembleDebug
+.\gradlew.bat :core:test :desktop:classes :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
 python tools/test_audio_effects.py
 ```
 
@@ -41,6 +41,10 @@ SpriteBatch vertex buffer in libGDX 1.14.2. On a library upgrade, check the
 vertex format, capacity and flush behavior. Run the Android artwork suite
 to compare the original and batched pixels in three Golden Desert frames
 and a scene that exceeds the batch limits.
+
+Running Android lint and packaging together also checks that they both depend on
+the generated artwork references. Only the instrumentation APK includes these
+reference images. The artwork tests compare the rendered textures against them.
 
 For Android UI, input or lifecycle changes, run
 `.\gradlew.bat :app:connectedDebugAndroidTest` on a device or emulator.

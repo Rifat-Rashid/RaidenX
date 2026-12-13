@@ -22,6 +22,7 @@ import static org.junit.Assert.*;
 public final class LauncherIconTest {
     @Test public void launcherShowsTheRedXAndFighter() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertEquals("com.genius.raidenx", app.getPackageName());
         Drawable icon = app.getPackageManager().getApplicationIcon(app.getPackageName());
         if (Build.VERSION.SDK_INT >= 26) {
             assertTrue(icon instanceof AdaptiveIconDrawable);

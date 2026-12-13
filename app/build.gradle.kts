@@ -39,6 +39,15 @@ val extractGdxNatives = tasks.register<ExtractGdxNatives>("extractGdxNatives") {
     outputDirectory.set(layout.buildDirectory.dir("generated/gdxJni"))
 }
 
+// Expose Sync's destination as a generated Android source directory for packaging and lint.
+abstract class VectorReferences : Sync() {
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
+}
+
+val vectorReferences = tasks.register<VectorReferences>("vectorReferences") {
+    into(outputDirectory)
+}
+
 android {
     namespace = "com.genius.raidenx"
     ndkVersion = "28.2.13676358"
@@ -119,18 +128,13 @@ android {
         "Multiple Android replacements for the same artwork"
     }
     // Include the desktop originals only in the separate instrumentation APK.
-    val references = tasks.register<Sync>("vectorReferences") {
+    vectorReferences.configure {
         // The app's basename exclusions also apply to the test APK.
         from(artRoot) {
             include(vectorPages)
             rename { "$it.ref" }
         }
-        into(layout.buildDirectory.dir("generated/vectorSamples"))
     }
-    sourceSets.named("androidTest") {
-        assets.directories.add(layout.buildDirectory.dir("generated/vectorSamples").get().asFile.path)
-    }
-    tasks.matching { it.name == "mergeDebugAndroidTestAssets" }.configureEach { dependsOn(references) }
     val basenames = replacements.map { it.substringAfterLast('/') }.toSet()
     val matches = rootProject.fileTree(artRoot) { include("**/*.png") }.files
         .filter { it.name in basenames }.map { it.relativeTo(artRoot).invariantSeparatorsPath }.toSet()
@@ -149,6 +153,7 @@ android {
 
 androidComponents.onVariants { variant ->
     variant.sources.jniLibs?.addGeneratedSourceDirectory(extractGdxNatives, ExtractGdxNatives::outputDirectory)
+    variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(vectorReferences, VectorReferences::outputDirectory)
 }
 
 dependencies {
@@ -160,8 +165,8 @@ dependencies {
     }
     testImplementation(libs.junit)
     androidTestImplementation(testFixtures(project(":core")))
-    androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(libs.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
     // The optimized game does not retain every runtime required by AndroidJUnitRunner.
     // Bundle it in the separate test APK when exercising the locally signed release.
     if (providers.gradleProperty("localReleaseTests").isPresent) {

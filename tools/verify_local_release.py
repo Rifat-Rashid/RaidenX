@@ -295,7 +295,7 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
             elif campaign:
                 run_campaign(adb, [], touch=True, seed=seed)
             elif extended:
-                run_case(adb, f"{PACKAGE}.ExampleInstrumentedTest#useAppContext", {}, {})
+                run_case(adb, f"{PACKAGE}.LauncherIconTest#launcherShowsTheRedXAndFighter", {}, {})
                 run_case(adb, f"{PACKAGE}.PortraitGameplayTest#rendersAllEightStagesWithTickByTickPilotInput",
                          {}, {}, timeout=420)
                 for case in EXTENDED_CASES:
