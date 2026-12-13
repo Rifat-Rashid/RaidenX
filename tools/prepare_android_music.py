@@ -193,6 +193,18 @@ def main():
     stream("menu-cycle", menu_rate, converted + menu, "1055 + 1057")
     effects, payload = pack_effects(source, seen, args.ffmpeg)
     pack_flash_effects(movie, seen, args.ffmpeg, effects, payload)
+    # Stage 8 stops the satellite sound early using an OutPoint in 44.1 kHz units.
+    defeat = json.loads((directory.parent / "stage8-diamonds-manifest.json").read_bytes())["defeat_sound"]
+    name = Path(defeat["path"]).name
+    full = effects["satellite-flash.wav"]
+    fmt, pcm = wav_samples(directory / "satellite-flash.wav")
+    short_fmt, short_pcm = wav_samples(directory / name)
+    if (full["symbol"] != defeat["symbol"] or full["seek"] != defeat["seek_samples"]
+            or full["rate"] != defeat["sample_rate"] or fmt != short_fmt
+            or defeat["out_point"] * full["rate"] != defeat["samples"] * 44100
+            or len(short_pcm) != 2 * defeat["samples"] or not pcm.startswith(short_pcm)):
+        raise ValueError("Stage 8 defeat cue differs from its original Flash sound window")
+    effects[name] = dict(full, samples=defeat["samples"])
     bank = PROJECT / "app/src/main/assets/effects.bin"
     if args.check:
         if bank.read_bytes() != payload:

@@ -41,15 +41,17 @@ class AudioEffectsTest(unittest.TestCase):
         bank = json.loads((folder / "audio-bank.json").read_bytes())
         aliases = bank["aliases"]
         effects = bank["effects"]
-        self.assertEqual(Counter(mp3=21, nellymoser=30, adpcm=3),
+        self.assertEqual(Counter(mp3=22, nellymoser=30, adpcm=3),
                          Counter(spec["codec"] for spec in effects.values()))
-        self.assertEqual(68, sum(aliases.get(p.name, p.name) in effects
+        self.assertEqual(69, sum(aliases.get(p.name, p.name) in effects
                                  for p in (ASSETS / "audio").glob("*.wav")))
         self.assertEqual("satellite-destruction.wav", aliases["stage4-damage-flash.wav"])
         self.assertEqual("satellite-destruction.wav", aliases["stage5-boss-final-transition.wav"])
         self.assertEqual("nellymoser", effects["plasma-discharge.wav"]["codec"])
         self.assertEqual(732, effects["plasma-hit.wav"]["samples"])
         self.assertEqual(1661, effects["stage-clear-reveal.wav"]["seek"])
+        self.assertEqual(dict(effects["satellite-flash.wav"], samples=12164),
+                         effects["stage8-diamond-defeat.wav"])
         offset = 0
         regions = {}
         for name, spec in sorted(effects.items(), key=lambda item: item[1]["offset"]):

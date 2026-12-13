@@ -1,8 +1,6 @@
 package com.genius.raidenx;
 
 import android.content.Context;
-import android.content.res.AssetFileDescriptor;
-import android.content.res.AssetManager;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
 import android.util.Log;
@@ -53,7 +51,6 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
             if (status == 0) effect.loaded(id);
             else effect.failed("decode status " + status);
         });
-        AssetManager assets = context.getAssets();
         Map<String, Sample> samples = new LinkedHashMap<>();
         // The title can trigger both impacts as soon as the first frame is drawn.
         for (String name : new String[]{"title-missile-hit.wav", "projectile.wav",
@@ -61,13 +58,6 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
                 "stage5-boss-warning.wav"}) {
             String filename = music.aliases.getString(name, name);
             samples.computeIfAbsent(filename, Sample::new);
-        }
-        try {
-            for (String name : assets.list("audio")) {
-                if (name.endsWith(".wav")) samples.computeIfAbsent(name, Sample::new);
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot list game audio", e);
         }
         for (JsonValue effect : music.effects) samples.computeIfAbsent(effect.name, Sample::new);
         for (Sample sample : samples.values()) effects.put(sample.name, new Effect(sample));
@@ -78,10 +68,10 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
             effects.put(alias.name, new Effect(source));
         }
         pending.addAll(samples.values());
-        new Thread(() -> preload(assets), "RaidenX-sounds").start();
+        new Thread(this::preload, "RaidenX-sounds").start();
     }
 
-    private void preload(AssetManager assets) {
+    private void preload() {
         while (!disposed) {
             slots.acquireUninterruptibly();
             Sample effect;
@@ -90,16 +80,10 @@ final class GameAudio extends DefaultAndroidAudio implements GameAssets.AudioCat
             }
             if (effect == null || disposed) return;
             try {
-                if (music.effects.has(effect.name)) {
-                    music.openEffect(effect.name, wave -> {
-                        load(effect, wave.getFD(), 0, wave.length());
-                        return null;
-                    });
-                } else {
-                    try (AssetFileDescriptor fd = assets.openFd("audio/" + effect.name)) {
-                        load(effect, fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
-                    }
-                }
+                music.openEffect(effect.name, wave -> {
+                    load(effect, wave.getFD(), 0, wave.length());
+                    return null;
+                });
             } catch (IOException e) {
                 slots.release();
                 effect.failed(e.toString());

@@ -575,6 +575,15 @@
       "samples": 20223,
       "offset": 198605,
       "length": 5056
+    },
+    "stage8-diamond-defeat.wav": {
+      "codec": "mp3",
+      "symbol": 21,
+      "rate": 11025,
+      "seek": 1669,
+      "samples": 12164,
+      "offset": 0,
+      "length": 3120
     }
   }
 }

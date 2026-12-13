@@ -145,7 +145,6 @@ android {
     androidResources.ignoreAssetsPatterns.addAll(fileTree("src/main/assets/music") {
         include("*.flac")
     }.files.map { it.name })
-    androidResources.noCompress += "wav"
 }
 
 androidComponents.onVariants { variant ->

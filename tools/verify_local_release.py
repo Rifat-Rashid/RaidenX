@@ -202,12 +202,13 @@ def verify_effects(adb, evidence):
             (evidence / ("effect-" + name)).write_bytes(decoded[name])
     for path in sorted((root / "core/assets/audio").glob("*.wav")):
         name = bank["aliases"].get(path.name, path.name)
-        if name in decoded:
-            try:
-                results[path.name] = compare_effect(path.read_bytes(), decoded[name])
-                results[path.name].update(source=name, codec=bank["effects"][name]["codec"])
-            except ValueError as error:
-                raise ValueError(f"{path.name}: {error}") from error
+        if name not in decoded:
+            raise ValueError(f"Missing audio bank entry for {path.name}")
+        try:
+            results[path.name] = compare_effect(path.read_bytes(), decoded[name])
+            results[path.name].update(source=name, codec=bank["effects"][name]["codec"])
+        except ValueError as error:
+            raise ValueError(f"{path.name}: {error}") from error
     if evidence:
         (evidence / "effect-comparison.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"Compared {len(decoded)} decoded effects across {len(results)} cues, "
@@ -257,9 +258,11 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
                     "rocky-harbour.png", "game-over-announcement-portrait.png", "game-over-ranking-portrait.png",
                     "score-geometry.png", "score-result.png", "score-name.png", "score-highlight.png",
                     "score-restored.png", "score-menu.png"]
+    directory = "no_backup" if audio else "cache"
+    images = [f"{directory}/{name}" for name in captures]
     with preserve_preferences(adb, (PREFS, SETTINGS, SCORES)):
         if evidence:
-            run(adb, "shell", "run-as", PACKAGE, "rm", "-f", *("cache/" + name for name in captures))
+            run(adb, "shell", "run-as", PACKAGE, "rm", "-f", *images)
         try:
             if mobile:
                 # Exercise an in-place package replacement without changing the project's version code.
@@ -277,8 +280,9 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
             elif audio:
                 run_case(adb, f"{PACKAGE}.FlashMusicTest#prepareOriginalEffectsForSoundPool",
                          {"exportPcm": "true"}, {})
+                keep = {"keep-" + image: "true" for image in captures} if evidence else {}
                 for case in AUDIO_CASES:
-                    run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", {}, {})
+                    run_case(adb, f"{PACKAGE}.PortraitGameplayTest#{case}", keep, {})
             elif artwork:
                 run_case(adb, f"{PACKAGE}.TextureEncodingTest#decodedPixelsMatchTheSourcePngs", {}, {})
                 run_case(adb, f"{PACKAGE}.VectorArtworkTest#comparePortraitArtworkToOriginalPages", {}, {})
@@ -308,8 +312,9 @@ def verify(adb, evidence, campaign, seed, mobile=False, artwork=False, audio=Fal
                 evidence.mkdir(parents=True, exist_ok=True)
             verify_effects(adb, evidence)
         if evidence:
-            save_evidence(adb, evidence, captures)
+            save_evidence(adb, evidence, captures, directory)
             if audio:
+                run(adb, "shell", "run-as", PACKAGE, "rm", "-f", *images)
                 index = OUTPUTS.parents[1] / "src/androidTest/assets/audio-probes.json"
                 for name, reference in json.loads(index.read_bytes()).items():
                     path = f"no_backup/{name}.pcm"

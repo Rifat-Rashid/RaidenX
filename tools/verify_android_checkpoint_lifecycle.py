@@ -136,12 +136,12 @@ def run_campaign(adb, stages, timeout=1800, *, touch=False, seed=None):
         raise RuntimeError(f"Expected touch input on each stage, received controls {controls} on stages {touch_stages}.")
 
 
-def save_evidence(adb, evidence, screenshots):
+def save_evidence(adb, evidence, screenshots, directory="cache"):
     evidence.mkdir(parents=True, exist_ok=True)
     failures = []
     for screenshot in screenshots:
         try:
-            content = run(adb, "exec-out", "run-as", PACKAGE, "cat", f"cache/{screenshot}").stdout
+            content = run(adb, "exec-out", "run-as", PACKAGE, "cat", f"{directory}/{screenshot}").stdout
             if not content.startswith(b"\x89PNG\r\n\x1a\n"):
                 raise RuntimeError("Expected a PNG capture")
             (evidence / screenshot).write_bytes(content)

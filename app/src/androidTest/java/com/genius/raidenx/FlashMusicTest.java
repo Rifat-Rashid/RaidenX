@@ -30,7 +30,7 @@ public final class FlashMusicTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         FlashMusic audio = new FlashMusic(context);
         boolean export = "true".equals(InstrumentationRegistry.getArguments().getString("exportPcm"));
-        assertEquals(54, audio.effects.size);
+        assertEquals(55, audio.effects.size);
         for (JsonValue effect : audio.effects) {
             audio.openEffect(effect.name, wave -> {
                 assertEquals(effect.name, 0L, wave.getFilePointer());

@@ -184,7 +184,7 @@ def verify_elf(data, name):
         raise ValueError(f"No ELF LOAD segments in {name}")
 
 
-def verify_audio(archive, prefix, is_apk):
+def verify_audio(archive, prefix):
     bank = json.loads(archive.read(prefix + "audio-bank.json"))
     aliases = bank["aliases"]
     effects = bank["effects"]
@@ -212,12 +212,12 @@ def verify_audio(archive, prefix, is_apk):
         with wave.open(str(source / name)) as clip:
             if clip.getparams()[:4] != (spec.get("channels", 1), 2, spec["rate"], spec["samples"]):
                 raise ValueError(f"Incorrect effect timing for {name}")
-    if offset != len(payload) or len(ranges) != 53 or len(effects) != 54:
+    if offset != len(payload) or len(ranges) != 53 or len(effects) != 55:
         raise ValueError("Incomplete SWF effect bank")
     originals = {p.name: p for p in source.iterdir() if p.suffix in (".mp3", ".wav")}
     names = {s[len(prefix + "audio/"):] for s in archive.namelist() if s.startswith(prefix + "audio/")}
-    if any(s.startswith(prefix) and s.endswith(".flac") for s in archive.namelist()):
-        raise ValueError("Reference FLACs were packaged")
+    if any(s.startswith(prefix) and s.endswith((".flac", ".wav")) for s in archive.namelist()):
+        raise ValueError("Reference audio was packaged")
     canonical = names | effects.keys()
     if (set(originals) - aliases.keys() != canonical or not set(aliases.values()) <= canonical
             or names & effects.keys()):
@@ -236,8 +236,6 @@ def verify_audio(archive, prefix, is_apk):
         item = archive.getinfo(prefix + "audio/" + target)
         if path.read_bytes() != archive.read(item):
             raise ValueError(f"Audio data differs for {name}")
-        if is_apk and name.endswith(".wav") and item.compress_type != ZIP_STORED:
-            raise ValueError(f"SoundPool requires an uncompressed asset for {name}")
     print(f"  All {len(originals)} audio names verified, {len(effects)} effect windows in {len(ranges)} SWF sounds")
 
 
@@ -249,7 +247,7 @@ def verify_package(package):
         prefix = "assets/" if is_apk else "base/assets/"
         verify_cinematics(archive, prefix)
         verify_gameplay(archive, prefix)
-        verify_audio(archive, prefix, is_apk)
+        verify_audio(archive, prefix)
         for info in archive.infolist():
             if info.filename.lower().endswith(".swf"):
                 raise ValueError(f"Release content contains a SWF: {info.filename}")
