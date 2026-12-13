@@ -19,6 +19,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import com.badlogic.gdx.backends.android.AndroidAudio;
+import com.badlogic.gdx.backends.android.AndroidFiles;
 
 public final class AndroidLauncher extends AndroidApplication implements GameAssets.AndroidArtwork {
     private VectorArtwork portraits;
@@ -137,6 +138,12 @@ public final class AndroidLauncher extends AndroidApplication implements GameAss
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putString(STAGE, game.recoveryState());
+    }
+
+    @Override
+    protected AndroidFiles createFiles() {
+        getFilesDir();
+        return new PackedGameFiles(this);
     }
 
     @Override

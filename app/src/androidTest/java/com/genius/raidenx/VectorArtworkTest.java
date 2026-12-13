@@ -8,7 +8,6 @@ import android.graphics.BitmapFactory;
 import android.util.Log;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -33,12 +32,7 @@ public class VectorArtworkTest {
         Context game = InstrumentationRegistry.getInstrumentation().getTargetContext();
         Context tests = InstrumentationRegistry.getInstrumentation().getContext();
         boolean export = "true".equals(InstrumentationRegistry.getArguments().getString("exportVectors"));
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (InputStream file = game.getAssets().open(bank)) {
-            byte[] buffer = new byte[32768];
-            for (int n; (n = file.read(buffer)) != -1; ) bytes.write(buffer, 0, n);
-        }
-        VectorArtwork artwork = new VectorArtwork(bytes.toByteArray());
+        VectorArtwork artwork = new VectorArtwork(PackedGameFiles.load(game.getAssets(), bank));
         if (bank.equals(VectorArtwork.FILE)) {
             artwork.prepareMenu();
             artwork.prepareMenu(); // Entering the intro again must reuse any work already in progress.

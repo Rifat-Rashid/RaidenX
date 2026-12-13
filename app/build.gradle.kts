@@ -1,9 +1,60 @@
 import groovy.json.JsonSlurper
 import java.io.DataInputStream
 import java.util.zip.ZipFile
+import org.tukaani.xz.LZMA2Options
+import org.tukaani.xz.LZMAOutputStream
+
+buildscript {
+    dependencies { classpath(libs.xz) }
+}
 
 plugins {
     alias(libs.plugins.android.application)
+}
+
+// Separate streams keep stage loading lazy. Desktop and the export tools still use the originals.
+@CacheableTask
+abstract class CompressGameAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun compress() {
+        files.delete { delete(outputDirectory) }
+        val root = outputDirectory.get().asFile
+        sources.asFileTree.visit {
+            if (!isDirectory) {
+                val output = root.resolve("$path.lzma")
+                output.parentFile.mkdirs()
+                check(!output.exists()) { "Duplicate game data: $path" }
+                check(size <= 8L * 1024 * 1024) { "$path exceeds the Android asset size limit" }
+                // Standard dictionary sizes let tools recognize the .lzma header automatically.
+                var dictionary = 4096
+                while (dictionary < size && dictionary < 1024 * 1024) dictionary *= 2
+                val options = LZMA2Options(6)
+                options.dictSize = dictionary
+                LZMAOutputStream(output.outputStream().buffered(), options, size).use { encoder ->
+                    file.inputStream().use { it.copyTo(encoder) }
+                }
+            }
+        }
+    }
+}
+
+val gameData = files(
+    fileTree(rootProject.file("core/assets")) { include("*.json", "*.layers") },
+    fileTree("src/main/assets") { include("*.json", "gfx/*.rxv") }
+)
+val compressGameAssets = tasks.register<CompressGameAssets>("compressGameAssets") {
+    sources.from(gameData)
+    outputDirectory.set(layout.buildDirectory.dir("generated/compressedGameAssets"))
 }
 
 abstract class ExtractGdxNatives : DefaultTask() {
@@ -77,7 +128,7 @@ android {
             proguardFiles("libgdx.pro")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**", "com.badlogic.gdx.**")
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**", "com.badlogic.gdx.**", "org.tukaani.xz.**")
             }
         }
     }
@@ -89,6 +140,7 @@ android {
     sourceSets.named("main") {
         assets.directories.add(rootProject.file("core/assets").path)
     }
+    androidResources.ignoreAssetsPatterns.addAll(gameData.files.map { it.name })
     // Keep full raster references for export checks, outside the Android package.
     androidResources.ignoreAssetsPatterns.addAll(rootProject.fileTree("core/assets/gfx") {
         include("menu-motion-*.jpg", "ending-scene-*.png", "factory-takeoff-*.png",
@@ -152,6 +204,7 @@ android {
 }
 
 androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(compressGameAssets, CompressGameAssets::outputDirectory)
     variant.sources.jniLibs?.addGeneratedSourceDirectory(extractGdxNatives, ExtractGdxNatives::outputDirectory)
     variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(vectorReferences, VectorReferences::outputDirectory)
 }
@@ -160,6 +213,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core"))
     implementation(libs.gdx.android)
+    implementation(libs.xz)
     for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")) {
         add(gdxNatives.name, "com.badlogicgames.gdx:gdx-platform:${libs.versions.gdx.get()}:natives-$abi")
     }

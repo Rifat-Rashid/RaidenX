@@ -129,6 +129,22 @@ only when a test needs it, and stage its exact path with `git add -f --`
 after reviewing the contents. Keep other reference exports, signing keys,
 local settings, the source SWF, recordings and build outputs out of Git.
 
+## Android asset compression
+
+Gradle runs `:app:compressGameAssets` for both debug and release. It compresses
+each top-level JSON manifest, cinematic `.layers` file and `gfx/*.rxv` bank
+separately with XZ for Java. Edit the original files at their usual paths.
+Gradle writes the `.lzma` streams under `app/build/generated/compressedGameAssets`.
+The desktop build reads the originals.
+
+On Android, `PackedGameFiles` resolves the original libGDX paths and decodes
+one file at a time. The audio index also uses that decoder during startup.
+The decoder limits the dictionary to 1 MiB and each decoded asset to 8 MiB.
+If a new bank exceeds that limit, split it or review the memory budget
+before updating the build, decoder and verifier together. Run
+`tools/verify_android_package.py` on the APK and bundle to check every
+decoded byte against its source and reject duplicate originals.
+
 ## Portrait artwork
 
 Android uses `app/src/main/assets/gfx/portraits.rxv` for the intro, menus and

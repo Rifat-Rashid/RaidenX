@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import lzma
 import math
 from pathlib import Path
 import struct
@@ -13,12 +14,44 @@ PAGE_SIZE = 16 * 1024
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86"}
 
 
-def verify_vectors(archive, prefix, bank, expected):
+def verify_packed_assets(archive, prefix):
+    """Exercise the packaged LZMA streams with an independent decoder and check every source byte."""
+    root = Path(__file__).resolve().parents[1]
+    sources = {}
+    for folder, patterns in (("core/assets", ("*.json", "*.layers")),
+                             ("app/src/main/assets", ("*.json", "gfx/*.rxv"))):
+        base = root / folder
+        for pattern in patterns:
+            for source in base.glob(pattern):
+                sources[source.relative_to(base).as_posix()] = source
+    entries = [s[len(prefix):] for s in archive.namelist() if s.startswith(prefix)]
+    packed = [s.removesuffix(".lzma") for s in entries if s.endswith(".lzma")]
+    if len(packed) != len(sources) or set(packed) != sources.keys():
+        raise ValueError(f"Missing, duplicate or unexpected packed assets: {set(packed) ^ sources.keys()}")
+    if sources.keys() & set(entries):
+        raise ValueError("Uncompressed game data was also packaged")
+    result = {}
+    size = 0
+    for name, source in sources.items():
+        entry = archive.getinfo(prefix + name + ".lzma")
+        size += entry.compress_size
+        encoded = archive.read(entry)
+        dictionary, length = struct.unpack_from("<IQ", encoded, 1)
+        if not 4096 <= dictionary <= 1024 * 1024 or length > 8 * 1024 * 1024:
+            raise ValueError(f"Unsupported Android LZMA header for {name}")
+        decoder = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE)
+        data = decoder.decompress(encoded)
+        if not decoder.eof or decoder.unused_data or len(data) != length or data != source.read_bytes():
+            raise ValueError(f"Incorrect packed data for {name}")
+        result[name] = data
+    print(f"  Verified {len(result)} LZMA assets against source, {size:,} packaged bytes")
+    return result
+
+
+def verify_vectors(archive, prefix, packed, bank, expected):
     name = f"gfx/{bank}.rxv"
-    data = archive.read(prefix + name)
+    data = packed[name]
     source = Path(__file__).resolve().parents[1]
-    if data != (source / 'app/src/main/assets' / name).read_bytes():
-        raise ValueError(f'Packaged {bank} data differs from the generated bank')
     magic, count = struct.unpack_from(">4sH", data)
     if magic != b'RXV1' or count != expected:
         raise ValueError('Unexpected vector artwork bank')
@@ -37,26 +70,27 @@ def verify_vectors(archive, prefix, bank, expected):
             if (width, height) != struct.unpack_from(">II", original.read(24), 16):
                 raise ValueError(f'Wrong vector dimensions for {path}')
         sizes[path] = width, height
-    print(f'  Verified {count} {bank} textures, {archive.getinfo(prefix + name).compress_size:,} packaged bytes')
+    size = archive.getinfo(prefix + name + ".lzma").compress_size
+    print(f'  Verified {count} {bank} textures, {size:,} packaged bytes')
     return sizes
 
 
-def verify_cinematics(archive, prefix):
+def verify_cinematics(archive, prefix, packed):
     """Check every display list and atlas reference as shipped, including the empty index zero."""
     names = {s[len(prefix):] for s in archive.namelist() if s.startswith(prefix)}
     for stem in ("menu-motion", "factory-takeoff", "ending-scene", "menu-button-start",
                  "menu-launch-confirm", "startup-intro"):
         if any(s.startswith(f"gfx/{stem}-") and s.endswith((".png", ".jpg")) for s in names):
             raise ValueError(f"Legacy frame sheets still packaged for {stem}")
-    vectors = verify_vectors(archive, prefix, 'portraits', 103)
-    title = json.loads(archive.read(prefix + "start-screen-manifest.json"))
+    vectors = verify_vectors(archive, prefix, packed, 'portraits', 103)
+    title = json.loads(packed["start-screen-manifest.json"])
     if len(title["plane_bitmaps"]) != 2 or any(p not in names for p in title["plane_bitmaps"]):
         raise ValueError("Missing title jet exhaust poses")
     pages = [vectors[f"gfx/cinema-{page}.png"] for page in range(3)]
     entry = struct.Struct(">B4H6f7hbf")
     for name, symbol, frames in (("menu-motion", 1188, 2329), ("factory-takeoff", 1674, 1486),
                                  ("ending-scene", 1819, 1428)):
-        data = archive.read(prefix + name + ".layers")
+        data = packed[name + ".layers"]
         magic, source, count, placements = struct.unpack_from(">4sHHH", data)
         if (magic, source, count) != (b"RX01", symbol, frames + 1) or not placements:
             raise ValueError(f"Unexpected timeline header for {name}")
@@ -77,23 +111,24 @@ def verify_cinematics(archive, prefix):
     print("  Cinematic display lists and atlas bounds verified")
 
 
-def verify_gameplay(archive, prefix):
+def verify_gameplay(archive, prefix, packed):
     names = {s[len(prefix):] for s in archive.namelist() if s.startswith(prefix)}
-    assets = json.loads(archive.read(prefix + "asset-manifest.json"))
+    names.update(packed)
+    assets = json.loads(packed["asset-manifest.json"])
     if [stage["id"] for stage in assets["stages"]] != list(range(1, 9)):
         raise ValueError("Missing stage in the campaign")
     required = {"gfx/boss-damage-smoke.png", "boss-damage-smoke.json", "red-bomb-layers.json",
                 "gfx/weapons/red-bomb-launch.png", "gfx/weapons/red-bomb-glows.png"}
     for stage in assets["stages"]:
         required.update(f'{stage["strip_prefix"]}{index}.png' for index in range(stage["strip_count"]))
-    projectiles = json.loads(archive.read(prefix + "projectile-atlas.json"))
+    projectiles = json.loads(packed["projectile-atlas.json"])
     required.add(projectiles["texture"])
-    effects = json.loads(archive.read(prefix + "boss-effects.json"))
+    effects = json.loads(packed["boss-effects.json"])
     required.add(effects["path"])
     if sum(map(len, effects["bursts"].values())) != 263:
         raise ValueError("Missing boss animation frames")
-    logical = names.union(verify_vectors(archive, prefix, 'combat', 233))
-    terrain = verify_vectors(archive, prefix, 'terrain', 58)
+    logical = names.union(verify_vectors(archive, prefix, packed, 'combat', 233))
+    terrain = verify_vectors(archive, prefix, packed, 'terrain', 58)
     scenery = {"gfx/forest-launch.png", "gfx/intro-doors.png", "gfx/factory-interior.png",
                "gfx/factory-underlay.png", "gfx/galaxy.png", *(f"gfx/galaxy-{n}.png" for n in range(2, 5))}
     for stage in assets["stages"]:
@@ -116,8 +151,8 @@ def verify_gameplay(archive, prefix):
     redundant.update(name for name in names if name.startswith(("gfx/weapons/bomb-red-atlas-", "gfx/bomb-blast-")))
     if redundant & logical:
         raise ValueError(f"Redundant artwork: {sorted(redundant & logical)}")
-    size = sum(item.file_size for item in archive.infolist() if item.filename.startswith(prefix + "gfx/"))
-    print(f"  Found eight stages and {len(projectiles['regions'])} packed projectile regions, {size:,} graphics bytes")
+    size = sum(item.compress_size for item in archive.infolist() if item.filename.startswith(prefix + "gfx/"))
+    print(f"  Found eight stages and {len(projectiles['regions'])} packed projectile regions, {size:,} packaged graphics bytes")
 
 
 def verify_desugaring(archive):
@@ -171,8 +206,8 @@ def verify_elf(data, name):
         raise ValueError(f"No ELF LOAD segments in {name}")
 
 
-def verify_audio(archive, prefix):
-    bank = json.loads(archive.read(prefix + "audio-bank.json"))
+def verify_audio(archive, prefix, packed):
+    bank = json.loads(packed["audio-bank.json"])
     aliases = bank["aliases"]
     effects = bank["effects"]
     root = Path(__file__).resolve().parents[1]
@@ -232,9 +267,10 @@ def verify_package(package):
     with ZipFile(package) as archive, package.open("rb") as package_file:
         verify_desugaring(archive)
         prefix = "assets/" if is_apk else "base/assets/"
-        verify_cinematics(archive, prefix)
-        verify_gameplay(archive, prefix)
-        verify_audio(archive, prefix)
+        packed = verify_packed_assets(archive, prefix)
+        verify_cinematics(archive, prefix, packed)
+        verify_gameplay(archive, prefix, packed)
+        verify_audio(archive, prefix, packed)
         for info in archive.infolist():
             if info.filename.lower().endswith(".swf"):
                 raise ValueError(f"Release content contains a SWF: {info.filename}")

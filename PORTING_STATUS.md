@@ -67,6 +67,7 @@ The universal APK on `lightweight-core-flash-audio` is **7.51 MB**, down **743,9
 | Minimum Android 7.0 (API 24) | 7,276,324 bytes |
 | START jet and laser timing | 7,276,484 bytes |
 | R8 optimization for libGDX | 6,522,650 bytes |
+| LZMA compression for artwork, timelines and manifests | 6,129,654 bytes |
 
 Expanding R8 to libGDX saved 753,834 bytes (10.36%) in the universal APK.
 The unsigned bundle went from 6,800,181 to 6,231,782 bytes. Bundletool 1.18.3
@@ -75,6 +76,21 @@ ARM64 device running API 37 at 420 dpi with the en-US locale. Both builds
 used the same game assets and native libraries. The number of classes across
 all DEX files fell from 1,857 to 752. The optimized release passed the
 eight-stage campaign and all 394 artwork comparisons on an API 37 emulator.
+
+The next build compressed 44 game files independently. Their combined APK
+size fell from 2,106,376 to 1,698,114 bytes. The three vector banks saved
+310,052 bytes, the three timelines saved 66,913 bytes and the 38 JSON files
+saved 31,297 bytes. With the decoder and packaging changes included, the
+universal APK saved 392,996 bytes (6.03%). The unsigned bundle fell from
+6,231,782 to 5,835,267 bytes. The same ARM64 profile gave an estimated
+download of 5,188,243 bytes, down 308,461 bytes (5.61%). All 124 game asset
+and native library entries matched the previous release after decompression.
+
+In the final Pixel 8 API 37 emulator comparison, the median first game surface
+frame went from 403 ms to 435 ms over five cold starts per build. The emulator
+showed substantial run-to-run variation. Treat these as launch samples only.
+The last post-launch PSS samples were 79,100 KiB and 82,937 KiB respectively.
+They include temporary decoder allocations and do not measure steady gameplay.
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **START** stays plain until you hold it on Android or hover over it on desktop. Each hold starts the purple sparks from frame one. Sliding off the button clears the sparks. Releasing on START launches the intro. JPEXS identifies sprite 1084 on the Over and Down states of button 1085. The [exporter](tools/prepare_lightweight_buttons.py) holds the parent at frame 110 and lets its eight copies of sprite 1083 continue their 75-frame loops.
@@ -196,9 +212,9 @@ After adding the sampler lookup safeguard, the final release test APK passed all
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 10,885,406 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 6,231,782 bytes before signing |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 6,522,650 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 10,457,286 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 5,835,267 bytes before signing |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 6,129,654 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell

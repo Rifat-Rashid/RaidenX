@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.StreamUtils;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileDescriptor;
 import java.io.IOException;
@@ -43,7 +44,7 @@ final class FlashMusic {
     FlashMusic(Context context) {
         cache = context.getCacheDir();
         assets = context.getAssets();
-        try (InputStream input = assets.open("audio-bank.json")) {
+        try (InputStream input = new ByteArrayInputStream(PackedGameFiles.load(assets, "audio-bank.json"))) {
             JsonValue bank = new JsonReader().parse(input);
             tracks = bank.require("tracks");
             aliases = bank.require("aliases");
