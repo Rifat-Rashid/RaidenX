@@ -24,7 +24,7 @@ Gameplay uses the SWF's 15-unit device font and two-unit black shadow. Game Over
 
 ## Audio and release checks
 
-Android preloads 55 distinct samples for 69 independent effect names. The APK stores 34 WAVs and 21 original MP3 effects. The 17 music names resolve to 16 original MP3 payloads. Flash's seek offsets and sample lengths are stored in [the audio index](app/src/main/assets/audio-bank.json). The [native decoder](app/src/main/cpp/music.c) reads the original bytes, and [FlashMusic](app/src/main/java/com/genius/raidenx/FlashMusic.java) joins the intro and menu into one stream. A temporary uncompressed audio file is unlinked as soon as it is opened. Its storage is reclaimed when the player releases it. The previous [audio audit](reverse_engineering/android/audio-release-fix/README.md) documents the original transition gap.
+Android preloads 55 distinct samples for 69 independent effect names. The APK contains 53 original Flash effect clips and no WAV files. The 17 music names resolve to 16 original MP3 payloads. [The audio index](app/src/main/assets/audio-bank.json) records sample rates, offsets, lengths and repeats. The preload worker decodes [MP3](app/src/main/cpp/music.c), [Nellymoser](app/src/main/java/com/genius/raidenx/Nellymoser.java) and [Flash ADPCM](app/src/main/java/com/genius/raidenx/FlashAdpcm.java) for SoundPool. [FlashMusic](app/src/main/java/com/genius/raidenx/FlashMusic.java) joins the intro and menu into one stream. Temporary WAVs are unlinked immediately and their storage is reclaimed when the player releases them. The previous [audio audit](reverse_engineering/android/audio-release-fix/README.md) documents the original transition gap.
 
 The Android 6 emulator ran an Easy touch campaign through all eight stages, the ending and Mission 2. Normal and Hard completed the same route in the portable simulation. The Android 6 upgrade test loaded a checkpoint saved under version code 1 in a locally signed version code 2 build. Physical ARM performance, headphone routing and a Play-delivered upgrade still need verification. Production signing remains separate.
 
@@ -46,7 +46,7 @@ For P1, all 16 checks in `verify_local_release.py --artwork` passed on the Pixel
 
 For P2, all six release audio checks passed on the Pixel 8 emulator. The 16 playback streams matched all 10,488,617 reference samples in length, with a maximum difference of one 16-bit amplitude unit. Tests covered 69 effect names, music loop and completion behavior, volume, focus loss, pause and the menu-to-game transition. The [recorded handoff](reverse_engineering/android/lightweight-audio/transition.wav) had zero 20 ms windows below -60 dBFS within the three-second excerpt. The recorder's timestamps were irregular, so a physical phone is still needed to assess latency and sync.
 
-The universal APK on `lightweight-mp3-effects` is **8.25 MB**, down **841,379 bytes (9.25%)** from P6. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
+The universal APK on `lightweight-core-flash-audio` is **7.51 MB**, down **743,942 bytes (9.01%)** from the sprite-batching build. All four CPU architectures and all eight stages remain in the APK. Production signing remains with the developer.
 
 | Build | Universal test APK |
 | --- | ---: |
@@ -58,6 +58,8 @@ The universal APK on `lightweight-mp3-effects` is **8.25 MB**, down **841,379 by
 | P5 | 11,332,251 bytes |
 | P6 | 9,095,948 bytes |
 | Original MP3 effects | 8,254,569 bytes |
+| Nellymoser and Flash ADPCM | 7,543,479 bytes |
+| Reuse the Stage 8 MP3 clip | 7,510,627 bytes |
 
 * **P0** uses the SWF display lists for the animated menu (1188), Stage 5 takeoff (1674) and ending (1819). The startup, START and confirmation animations also reuse layers. The original portrait layout and audio timeline still drive the scenes. Backgrounds extend beyond the authored Flash area, so the extra scenery and filtered edges can differ from the previous frame sheets.
 * **Menu** keeps the original title screen. The four-option menu and confirmation now draw the original author credit at the bottom left, inside the Android gesture insets. The website button and its hit target have been removed from these screens.
@@ -97,11 +99,38 @@ See [Full Android QA](CONTRIBUTING.md#full-android-qa) for the replay commands.
 
 ### Original MP3 effects
 
-The Android build reuses 21 original SWF MP3s for 33 sound cues. They replace 22 packaged WAVs because two files with different headers contained the same samples. The new bank occupies 80,417 bytes inside the APK. The preload worker decodes each unique sound into its original playback window before handing it to SoundPool. The desktop WAVs remain the comparison references.
+The first MP3 effects build reused 21 original SWF MP3s for 33 sound cues. They replaced 22 packaged WAVs because two files with different headers contained the same samples. That bank occupied 80,417 bytes inside the APK. The preload worker decodes each unique sound into its original playback window before handing it to SoundPool. The desktop WAVs remain the comparison references.
 
 The Pixel 10 emulator on Android 17 produced the same sample rates, durations and measured onsets as the P6 WAVs. Of 439,246 samples across the 21 unique clips, 437,903 matched exactly and 1,343 differed by one 16-bit unit. The maximum change in RMS level was below 0.00004 dB. This comparison covers the digital audio delivered to SoundPool. Speaker output and physical-device latency remain unmeasured.
 
 All eight release audio checks passed, including delayed playback, interruption and loop boundaries. A cue requested during decoding gets a handle immediately so it can be paused or stopped. A one-shot effect still pending after 350 ms expires to prevent late playback. All 16 decoded music streams matched the previous release test build byte for byte and passed the full-length comparison against the original sample windows.
+
+### Nellymoser and Flash ADPCM
+
+The two decoders saved **711,090 bytes (8.61%)** in the universal test APK. Reusing the existing satellite MP3 for the shorter Stage 8 diamond defeat sound saved another **32,852 bytes**. The total reduction was **743,942 bytes (9.01%)**. The measurements include the new decoder code, metadata, archive alignment and the [Nellymoser attribution](app/src/main/assets/nellymoser-license.txt).
+
+| Build | Universal test APK | Unsigned AAB | Debug APK | Packaged WAVs |
+| --- | ---: | ---: | ---: | ---: |
+| Sprite batching, `893c853` | 8,254,569 B | 7,743,821 B | 12,048,200 B | 34 |
+| Both decoders, `b74f506` | 7,543,479 B | 7,154,642 B | 11,344,275 B | 1 |
+| Stage 8 reuse, `0b2486e` | 7,510,627 B | 7,131,248 B | 11,319,676 B | 0 |
+
+All three APKs used the same bundletool universal build and local debug key. The original WAVs occupied 844,116 bytes. The packed effects bank grew from 80,417 to 183,740 bytes inside the APK. It contains 30 Nellymoser clips, two Flash ADPCM clips and 21 MP3 clips. Flash sound 46 plays for 3,159 samples in gameplay and 3,161 on the title screen. Sound 1060 repeats 15 times during the score count. Sound 21 stops after 12,164 samples for the Stage 8 cue.
+
+#### Audio comparison
+
+The [per-clip measurements](docs/flash-audio-comparison.csv) cover the 55 distinct sounds behind all 69 cues. The 34 replaced WAVs came directly from the baseline APK. The other 21 effects and 16 music streams used saved Android decoder output from the performance build. Its audio assets and four native MP3 decoder binaries matched the baseline APK byte for byte.
+
+| Source | Playback windows | Changed 16-bit values | Largest difference | Largest absolute RMS level change |
+| --- | ---: | ---: | ---: | ---: |
+| Nellymoser | 30 | 70 of 358,494 | 1 | 0.00000477 dB |
+| Flash ADPCM, including stereo | 3 | 0 of 50,618 | 0 | 0 dB |
+| Stage 8 MP3 cut | 1 | 38 of 12,164 | 1 | 0.00000507 dB |
+| Previously decoded MP3 effects | 21 | 0 of 439,246 | 0 | 0 dB |
+
+Sample rates, channel counts, durations and measured onsets were unchanged. Onset means the first frame with an absolute sample value above 500 on either channel. The CSV counts frames in `samples` and individual channel values in `changed`. All 10,488,617 music samples matched the previous Android output exactly. The independent FFmpeg comparison found a maximum difference of one unit across the music streams. These measurements describe the samples sent to Android. They do not measure speaker output or physical-device latency.
+
+The Pixel 10 emulator on Android 17 passed all eight [release audio checks](CONTRIBUTING.md), including cold playback, loop and completion behavior, muting and audio focus. The automated pilot cleared all eight stages. The held stage-clear menu and Stage 8 boss tests also passed. The build passed 211 JVM tests, six Python audio tests, bundle validation and package checks on all three final artifacts.
 
 ### Gameplay performance
 
@@ -151,9 +180,9 @@ After adding the sampler lookup safeguard, the final release test APK passed all
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,048,200 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,743,821 bytes (unsigned) |
-| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 8,254,569 bytes (local Android debug key) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 11,319,676 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,131,248 bytes (unsigned) |
+| Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 7,510,627 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 
 ```powershell

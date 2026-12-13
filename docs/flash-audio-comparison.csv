@@ -1,0 +1,56 @@
+effect,codec,symbol,rate,channels,samples,onset_change,level_change_db,peak_error,changed,rms_error
+bomb-blast.wav,MP3,1350,11025,1,22050,0,0,0,0,0
+bomb-blue-blast.wav,MP3,1357,11025,1,20786,0,0,0,0,0
+bomb-blue-launch.wav,Nellymoser,1356,22050,1,43649,0,2.293294e-07,1,17,0.01973501
+bomb-purple-crackle.wav,Nellymoser,1360,22050,1,4926,0,1.710394e-06,1,1,0.01424796
+bomb.wav,Nellymoser,1349,22050,1,25234,0,5.17057e-07,1,2,0.008902704
+boss1-charge.wav,MP3,139,11025,1,13523,0,0,0,0,0
+confirm.wav,Nellymoser,1067,22050,1,2648,0,0,0,0,0
+ending-bonus.wav,Nellymoser,1747,22050,1,20223,0,4.102382e-07,1,6,0.01722475
+fighter-hit.wav,Nellymoser,167,11025,1,8607,0,0,0,0,0
+game-over-cue.wav,Nellymoser,1622,22050,1,15154,0,8.718972e-07,1,2,0.01148818
+homing-impact.wav,Flash ADPCM,46,11025,1,3159,0,0,0,0,0
+item.wav,Nellymoser,1048,11025,1,13040,0,1.318738e-07,1,3,0.01516777
+laser-fire.wav,Nellymoser,1474,11025,1,3765,0,0,0,0,0
+menu-back.wav,Nellymoser,378,22050,1,11082,0,1.967825e-06,1,1,0.009499285
+menu-confirm.wav,Nellymoser,377,22050,1,8510,0,-2.414626e-06,1,2,0.01533028
+menu-launch.wav,MP3,1292,22050,1,40069,0,0,0,0,0
+menu-load-error.wav,MP3,1256,11025,1,6656,0,0,0,0,0
+menu-move.wav,Nellymoser,376,22050,1,1504,0,0,0,0,0
+menu-type.wav,Nellymoser,1065,22050,1,947,0,0,0,0,0
+nuclear-impact.wav,Nellymoser,1400,11025,1,8763,0,-2.518471e-07,1,2,0.01510736
+pause.wav,Nellymoser,1054,22050,1,5904,0,0,0,0,0
+plasma-discharge.wav,Nellymoser,1463,11025,1,732,0,0,0,0,0
+plasma-hit.wav,MP3,1461,11025,1,732,0,0,0,0,0
+projectile.wav,Nellymoser,42,11025,1,732,0,0,0,0,0
+satellite-destruction.wav,MP3,108,11025,1,16128,0,0,0,0,0
+satellite-flash.wav,MP3,21,11025,1,14394,0,0,0,0,0
+ship-death.wav,MP3,1516,11025,1,24090,0,0,0,0,0
+stage-clear-count.wav,Nellymoser,1060,22050,1,22065,0,0,0,0,0
+stage-clear-reveal.wav,MP3,334,11025,1,94805,0,0,0,0,0
+stage-clear-row.wav,Nellymoser,347,22050,1,5904,0,-3.018882e-07,1,2,0.01840525
+stage-clear-save-complete.wav,MP3,539,11025,1,2893,0,0,0,0,0
+stage-clear-transfer.wav,Nellymoser,1062,22050,1,1500,0,4.303564e-06,1,1,0.02581989
+stage1-tank-defeat.wav,MP3,147,11025,1,11715,0,0,0,0,0
+stage2-boss-burst.wav,MP3,597,11025,1,12942,0,0,0,0,0
+stage2-boss-defeat.wav,MP3,130,11025,1,33154,0,0,0,0,0
+stage2-boss-enemy-shot.wav,MP3,1058,11025,1,1569,0,0,0,0,0
+stage2-boss-swarm-transition.wav,Nellymoser,140,11025,1,12127,0,7.433229e-07,1,4,0.01816157
+stage3-boss-defeat.wav,MP3,137,11025,1,42293,0,0,0,0,0
+stage3-boss-opening-volley.wav,MP3,141,11025,1,11025,0,0,0,0,0
+stage5-boss-air-launch.wav,MP3,796,11025,1,13246,0,0,0,0,0
+stage5-boss-takeoff.wav,MP3,789,11025,1,26567,0,0,0,0,0
+stage5-boss-warning.wav,Nellymoser,788,11025,1,1412,0,0,0,0,0
+stage6-boss-engage.wav,MP3,886,11025,1,12924,0,0,0,0,0
+stage8-diamond-defeat.wav,Stage 8 MP3,21,11025,1,12164,0,-5.064631e-06,1,38,0.05589251
+startup-burst.wav,Flash ADPCM,1086,22050,2,22149,0,0,0,0,0
+title-missile-hit.wav,Flash ADPCM,46,11025,1,3161,0,0,0,0,0
+vulcan.wav,Nellymoser,1484,22050,1,985,0,0,0,0,0
+weapon-pickup-bomb.wav,MP3,276,22050,1,17685,0,0,0,0,0
+weapon-pickup-extra-credit.wav,Nellymoser,872,22050,1,21052,0,-1.630995e-07,1,5,0.01541127
+weapon-pickup-fairy.wav,Nellymoser,1451,22050,1,16633,0,0,0,0,0
+weapon-pickup-full-power.wav,Nellymoser,303,22050,1,15585,0,3.147619e-07,1,3,0.01387418
+weapon-pickup-laser.wav,Nellymoser,1050,22050,1,16063,0,8.009226e-07,1,4,0.01578035
+weapon-pickup-maxed.wav,Nellymoser,270,22050,1,28416,0,1.250857e-06,1,3,0.01027494
+weapon-pickup-plasma.wav,Nellymoser,1052,22050,1,35000,0,-1.902525e-07,1,10,0.01690309
+weapon-pickup-secondary.wav,Nellymoser,297,22050,1,6332,0,-4.769034e-06,1,2,0.01777234

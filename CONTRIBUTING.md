@@ -59,21 +59,24 @@ intro samples at 11,025 Hz to the menu at 22,050 Hz before playing either.
 The old FLAC files are local references and stay out of the app.
 
 After changing a music source or WAV export, regenerate the Android bank
-and test probes with the local SWF and FFmpeg. The generator keeps an effect
-in `effects.bin` only if the original SWF MP3, trimmed to its Flash sample
-window, reproduces the desktop WAV's PCM exactly in FFmpeg. It shares clips
-with matching format and samples even when the WAV headers differ. Each
-cue retains independent playback controls.
+and test probes with the local SWF and FFmpeg. The generator verifies that
+the original MP3, Nellymoser and Flash ADPCM data reproduce the desktop
+WAVs exactly in FFmpeg after applying the clip lengths, offsets and repeats.
+It stores each encoded sound once in `effects.bin`. Different cuts of the
+same sound have separate entries in `audio-bank.json`. Cues with identical
+samples share a decoded sound and keep independent playback controls.
 
 ```powershell
 python tools/prepare_android_music.py --ffmpeg $ffmpeg
 python tools/prepare_android_music.py --ffmpeg $ffmpeg --check
 python tools/test_audio_effects.py -v
+.\gradlew.bat :app:testDebugUnitTest --tests "*FlashCodecsTest"
 ```
 
-The release verifier's `--audio` run compares every converted effect against
-the original WAVs, including shared cues. It checks sample rate, length and
-every 16-bit sample, allowing one unit of decoder rounding. With
+The release verifier's `--audio` run compares all 69 cues with the desktop
+WAVs, including both channels of the stereo startup effect. It checks sample
+rate, channel count, length and every 16-bit sample, allowing one unit of
+decoder rounding. The JVM tests require exact ADPCM output. With
 `--evidence` it saves the actual SoundPool inputs as `effect-*.wav`, the
 per-cue measurements in `effect-comparison.json` and the decoded music as
 `*.pcm`. To compare all music samples as well, run
