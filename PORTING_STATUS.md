@@ -125,12 +125,34 @@ The emulator showed lower collision time and mixed overall frame results. These 
 
 The release test APK passed ten gameplay checks covering the full campaign, weapon combinations, impact effects, boss animation, stage results and checkpoint recovery. All 205 core tests, three Android host tests and five Python audio tests passed.
 
+### Android sprite batching
+
+The Android gameplay renderer now groups up to eight textures in one draw. Sprites stay in Flash layer order, including transparent shots and effects. A full buffer, a ninth texture or a blend or transform change starts a new draw. The standard LibGDX renderer still handles scenery, menus and touch controls, and is the fallback if the device cannot use the new shader.
+
+The Golden Desert benchmark alternated the previous build (`ec0482f`) and the batched renderer (`696f8f8`) three times on a Pixel 10 emulator at 1080 × 2424, x86_64, API 37, GLES 2. Each run warmed up for four seconds and measured the next twelve. These are the medians of the paired runs.
+
+| Measurement | Previous | Batched |
+| --- | ---: | ---: |
+| SpriteBatch draws per frame | 11.24 | 3.00 |
+| Game render CPU time per frame | 1.78 ms | 1.26 ms |
+| Graphics thread CPU time per frame | 2.68 ms | 2.08 ms |
+| 95th percentile game frame interval | 23.50 ms | 22.01 ms |
+| Game frames per second | 59.18 | 59.67 |
+| Frames presented per second | 53.83 | 54.92 |
+| Simulation ticks per second | 60.00 | 60.00 |
+
+The draw count and render CPU time fell in all three pairs. The change in presented FPS was small. SurfaceFlinger measured 51.52, 53.83 and 54.59 FPS before batching and 54.92, 54.92 and 55.24 after. A separate exploratory run measured 43.14 FPS with batching, illustrating the variability of emulator presentation. Physical ARM frame pacing remains unverified.
+
+The [pixel comparison](app/src/androidTest/java/com/genius/raidenx/SpriteBatchComparison.java) checks the full RGBA output of the two renderers. Three Golden Desert frames and an overlap test with ten textures, blend changes and more than 1,000 sprites matched exactly.
+
+After adding the sampler lookup safeguard, the final release test APK passed all eight targeted emulator checks. These covered the pixel comparison, all eight stages, the portrait runway, the Stage 1 walker, the Golden Desert boss, two weapon and bomb scenarios, and checkpoint recovery. All 208 host tests passed.
+
 ### Build outputs
 
 | Deliverable | Location |
 | --- | --- |
-| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,048,197 bytes |
-| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,742,146 bytes (unsigned) |
+| Android debug APK | [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk), 12,048,200 bytes |
+| Android release bundle | [app-release.aab](app/build/outputs/bundle/release/app-release.aab), 7,743,821 bytes (unsigned) |
 | Installable release test APK | [raidenx-local-test.apk](app/build/outputs/bundle/release/raidenx-local-test.apk), 8,254,569 bytes (local Android debug key) |
 | Reference and emulator evidence | [Fidelity ledger](reverse_engineering/FIDELITY.md) · [Fullscreen Stage 1](reverse_engineering/android/pixel8-release/stage-unlock.png) · [Basalt City checkpoint](reverse_engineering/android/pixel8-stage2/basalt-city.png) |
 

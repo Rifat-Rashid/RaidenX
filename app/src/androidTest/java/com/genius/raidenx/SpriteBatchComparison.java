@@ -77,6 +77,7 @@ final class SpriteBatchComparison {
                 int start = batch.totalRenderCalls;
                 draw.render(pass == 1);
                 calls[pass] = batch.totalRenderCalls - start;
+                assertTrue("Expected visible draws", calls[pass] > 0);
                 frames[pass] = Pixmap.createFromFrameBuffer(0, 0, width, height);
                 assertEquals(GL20.GL_NO_ERROR, Gdx.gl.glGetError());
             }

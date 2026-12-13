@@ -35,6 +35,13 @@ multiple runs at the same resolution. Its simulation time excludes the
 measured collision passes. Draw and effect dispatch are wall times on the
 game thread. SurfaceFlinger measures the frames presented by Android.
 
+The Android playfield uses [RaidenSpriteBatch](core/src/main/java/com/badlogic/gdx/graphics/g2d/RaidenSpriteBatch.java)
+to draw up to eight textures in sprite order. It accesses the package-private
+SpriteBatch vertex buffer in libGDX 1.14.2. On a library upgrade, check the
+vertex format, capacity and flush behavior. Run the Android artwork suite
+to compare the original and batched pixels in three Golden Desert frames
+and a scene that exceeds the batch limits.
+
 For Android UI, input or lifecycle changes, run
 `.\gradlew.bat :app:connectedDebugAndroidTest` on a device or emulator.
 For releases, also build and check the bundle.

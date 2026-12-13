@@ -18,8 +18,8 @@ import java.util.Arrays;
  */
 public final class RaidenSpriteBatch extends SpriteBatch {
     private static final int CAPACITY = 1000;
-    private static final int SLOTS = 8;
     private static final int[] EXTRA_UNITS = {1, 2, 3, 4, 5, 6, 7};
+    private static final int SLOTS = EXTRA_UNITS.length + 1;
     private final Texture[] textures = new Texture[SLOTS];
     private ShaderProgram program;
     private Mesh mesh;
@@ -33,7 +33,9 @@ public final class RaidenSpriteBatch extends SpriteBatch {
         Gdx.gl.glGetIntegerv(GL20.GL_MAX_TEXTURE_IMAGE_UNITS, units);
         if (units.get(0) < SLOTS) return;
         ShaderProgram candidate = new ShaderProgram(VERTEX, fragmentShader());
-        if (!candidate.isCompiled()) {
+        // Some ES drivers enumerate a sampler array by its base name. Resolve the
+        // first element explicitly so a missing uniform cannot silently sample unit 0.
+        if (!candidate.isCompiled() || candidate.fetchUniformLocation("u_pages[0]", false) < 0) {
             Gdx.app.log("RaidenX", "Using standard sprite batch: " + candidate.getLog());
             candidate.dispose();
             return;
