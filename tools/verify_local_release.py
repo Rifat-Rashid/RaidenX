@@ -70,6 +70,7 @@ AUDIO_CASES = (
 )
 EXTENDED_CASES = (
     "drawsBothTitleMuzzleGlowsAtTheAircraft",
+    "titleJetOnlyFlashesDuringTheLaserBurst",
     "startSparksOnlyMoveWhileHeldAndReleaseStartsIntro",
     "movesSponsorStarsWhileTheArtworkFrameIsHeld",
     "rendersTheTitleAsteroidAtItsLiveAnchor",

@@ -622,8 +622,8 @@ public final class PortraitGameplayTest {
             waitFor(activity, () -> activity.game.viewport().menu.width > 0);
             var rendererField = RaidenXGame.class.getDeclaredField("renderer");
             rendererField.setAccessible(true);
-            var volley = TitleAnimation.class.getDeclaredField("volleyTick");
-            volley.setAccessible(true);
+            var flashEnd = TitleAnimation.class.getDeclaredField("muzzleEndTick");
+            flashEnd.setAccessible(true);
             onRenderThread(activity, () -> {
                 TitleAnimation animation = new TitleAnimation();
                 animation.reset(150, 245);
@@ -640,11 +640,11 @@ public final class PortraitGameplayTest {
 
                 try {
                     GameRenderer renderer = (GameRenderer) rendererField.get(activity.game);
-                    int activeTick = volley.getInt(animation);
-                    volley.setInt(animation, -1);
+                    int endTick = flashEnd.getInt(animation);
+                    flashEnd.setInt(animation, 0);
                     renderTitleFrame(renderer, animation, input);
                     Pixmap idle = Pixmap.createFromFrameBuffer(centerX - halfWidth, bottomY, 2 * halfWidth, height);
-                    volley.setInt(animation, activeTick);
+                    flashEnd.setInt(animation, endTick);
                     renderTitleFrame(renderer, animation, input);
                     Pixmap firing = Pixmap.createFromFrameBuffer(centerX - halfWidth, bottomY, 2 * halfWidth, height);
                     try {
